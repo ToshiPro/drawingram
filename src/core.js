@@ -1,0 +1,442 @@
+// Chromagram core — clue model, tiered solver, generator. Works in Node and browser.
+(function (root) {
+'use strict';
+
+// ---------- RNG ----------
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+// ---------- Clues ----------
+// For each line: cnt[c] = number of cells of color c; runs[c] = 0 (absent), 1 (one block = circled), 2 (split in 2+ blocks)
+function lineClue(vals, k) {
+  const cnt = new Array(k).fill(0), runs = new Array(k).fill(0);
+  let prev = -1;
+  for (const c of vals) { cnt[c]++; if (c !== prev) runs[c]++; prev = c; }
+  for (let c = 0; c < k; c++) if (runs[c] > 2) runs[c] = 2;
+  return { cnt, runs };
+}
+function makeClues(g, W, H, k) {
+  const rows = [], cols = [];
+  for (let r = 0; r < H; r++) rows.push(lineClue(Array.from(g.slice(r * W, r * W + W)), k));
+  for (let c = 0; c < W; c++) { const v = []; for (let r = 0; r < H; r++) v.push(g[r * W + c]); cols.push(lineClue(v, k)); }
+  return { W, H, k, rows, cols };
+}
+
+// ---------- Tier 1: per-color line logic ----------
+// Binary view of one color x: cell is x or not-x. Exact over that view.
+// Returns false on contradiction, else updates dom in place and returns number of bits removed.
+function colorPass(n, dom, x, c, req) {
+  const bx = 1 << x;
+  const hidden = c < 0; if (hidden) { c = n; req = -1; }
+  const S = (c + 1) * 6;
+  const F = new Uint8Array((n + 1) * S), B = new Uint8Array((n + 1) * S);
+  const id = (j, r, l) => (j * 3 + r) * 2 + l;
+  F[id(0, 0, 0)] = 1;
+  for (let i = 0; i < n; i++) {
+    const m = dom[i], canX = (m & bx) !== 0, canN = (m & ~bx) !== 0;
+    const fo = i * S, fn = (i + 1) * S;
+    for (let j = 0; j <= c; j++) for (let r = 0; r < 3; r++) for (let l = 0; l < 2; l++) {
+      if (!F[fo + id(j, r, l)]) continue;
+      if (canX && j < c) {
+        if (l === 1) F[fn + id(j + 1, r, 1)] = 1;
+        else if (!(req === 1 && r >= 1)) F[fn + id(j + 1, r < 2 ? r + 1 : 2, 1)] = 1;
+      }
+      if (canN) F[fn + id(j, r, 0)] = 1;
+    }
+  }
+  const bo = n * S;
+  let any = false;
+  if (hidden) { for (let s = 0; s < S; s++) if (F[bo + s]) { B[bo + s] = 1; any = true; } }
+  else for (let l = 0; l < 2; l++) { const s = id(c, req, l); if (F[bo + s]) { B[bo + s] = 1; any = true; } }
+  if (!any) return false;
+  let removed = 0;
+  for (let i = n - 1; i >= 0; i--) {
+    const m = dom[i], canX = (m & bx) !== 0, canN = (m & ~bx) !== 0;
+    const fo = i * S, fn = (i + 1) * S;
+    let okX = false, okN = false;
+    for (let j = 0; j <= c; j++) for (let r = 0; r < 3; r++) for (let l = 0; l < 2; l++) {
+      const s = id(j, r, l);
+      let ok = false;
+      if (canX && j < c) {
+        let t = -1;
+        if (l === 1) t = id(j + 1, r, 1);
+        else if (!(req === 1 && r >= 1)) t = id(j + 1, r < 2 ? r + 1 : 2, 1);
+        if (t >= 0 && B[fn + t]) { ok = true; if (F[fo + s]) okX = true; }
+      }
+      if (canN && B[fn + id(j, r, 0)]) { ok = true; if (F[fo + s]) okN = true; }
+      if (ok) B[fo + s] = 1;
+    }
+    if (!okX && !okN) return false;
+    if (!okX && (m & bx)) { dom[i] = m & ~bx; removed++; }
+    else if (!okN && (m & ~bx)) { dom[i] = bx; removed += popcount(m & ~bx); }
+  }
+  return removed;
+}
+
+function popcount(m) { let c = 0; while (m) { m &= m - 1; c++; } return c; }
+
+function tier1Line(n, dom, clue, k) {
+  let total = 0;
+  for (;;) {
+    let ch = 0;
+    for (let x = 0; x < k; x++) {
+      const r = colorPass(n, dom, x, clue.cnt[x], clue.runs[x]);
+      if (r === false) return false;
+      ch += r;
+    }
+    total += ch;
+    if (!ch) return total;
+  }
+}
+
+// ---------- Tier 2: joint line logic (all colors at once), capped ----------
+function jointLine(n, dom, clue, k, cap) {
+  if (clue.cnt.some(v => v < 0)) return 0;
+  const cols = []; for (let x = 0; x < k; x++) if (clue.cnt[x] > 0) cols.push(x);
+  const m = cols.length;
+  const radix = [], cnt = [], req = [];
+  let mul = 1;
+  for (const x of cols) { radix.push(mul); mul *= (clue.cnt[x] + 1); cnt.push(clue.cnt[x]); req.push(clue.runs[x]); }
+  const SM = mul;               // count part
+  const enc = (cpart, sbits, last) => (last * 256 + sbits) * SM + cpart;
+  const layers = [new Map()];
+  layers[0].set(enc(0, 0, m), true); // last=m means none
+  const posIdx = new Array(k).fill(-1); cols.forEach((x, i) => posIdx[x] = i);
+  for (let i = 0; i < n; i++) {
+    const cur = layers[i], nxt = new Map();
+    for (const key of cur.keys()) {
+      const cpart = key % SM, rest = (key - cpart) / SM, sbits = rest % 256, last = (rest - sbits) / 256;
+      for (let t = 0; t < m; t++) {
+        const x = cols[t];
+        if (!(dom[i] >> x & 1)) continue;
+        const jt = Math.floor(cpart / radix[t]) % (cnt[t] + 1);
+        if (jt >= cnt[t]) continue;
+        let sb = sbits;
+        if (t !== last && jt > 0) { if (req[t] === 1) continue; sb |= 1 << t; }
+        nxt.set(enc(cpart + radix[t], sb, t), true);
+      }
+    }
+    if (nxt.size === 0) return false;
+    if (nxt.size > cap) return 0; // too big, skip (sound: no deduction)
+    layers.push(nxt);
+  }
+  let reqBits = 0; for (let t = 0; t < m; t++) if (req[t] === 2) reqBits |= 1 << t;
+  let good = new Set();
+  for (const key of layers[n].keys()) {
+    const cpart = key % SM, rest = (key - cpart) / SM, sbits = rest % 256;
+    if (cpart === SM - 1 && sbits === reqBits) good.add(key);
+  }
+  if (!good.size) return false;
+  const newDom = new Array(n).fill(0);
+  for (let i = n - 1; i >= 0; i--) {
+    const keep = new Set();
+    for (const key of layers[i].keys()) {
+      const cpart = key % SM, rest = (key - cpart) / SM, sbits = rest % 256, last = (rest - sbits) / 256;
+      for (let t = 0; t < m; t++) {
+        const x = cols[t];
+        if (!(dom[i] >> x & 1)) continue;
+        const jt = Math.floor(cpart / radix[t]) % (cnt[t] + 1);
+        if (jt >= cnt[t]) continue;
+        let sb = sbits;
+        if (t !== last && jt > 0) { if (req[t] === 1) continue; sb |= 1 << t; }
+        if (good.has(enc(cpart + radix[t], sb, t))) { keep.add(key); newDom[i] |= 1 << x; }
+      }
+    }
+    good = keep;
+  }
+  let removed = 0;
+  for (let i = 0; i < n; i++) if (newDom[i] !== dom[i]) { removed += popcount(dom[i] & ~newDom[i]); dom[i] = newDom[i]; }
+  return removed;
+}
+
+// ---------- Grid solver ----------
+// opts.joint: allow tier 2; opts.probe: allow tier 3 (contradiction, 1 level)
+function solve(cl, opts) {
+  opts = opts || {};
+  const { W, H, k } = cl;
+  const full = (1 << k) - 1;
+  const D = opts.dom ? Int32Array.from(opts.dom) : new Int32Array(W * H).fill(full);
+  const stats = { rounds: 0, t1Steps: 0, t2Steps: 0, t3Steps: 0, firstRoundCells: 0, contradiction: false };
+  const rowBuf = new Int32Array(W), colBuf = new Int32Array(H);
+  const getLine = (li) => {
+    if (li < H) { for (let c = 0; c < W; c++) rowBuf[c] = D[li * W + c]; return rowBuf; }
+    const c = li - H; for (let r = 0; r < H; r++) colBuf[r] = D[r * W + c]; return colBuf;
+  };
+  const putLine = (li, buf, changedLines) => {
+    if (li < H) { for (let c = 0; c < W; c++) if (D[li * W + c] !== buf[c]) { D[li * W + c] = buf[c]; changedLines.add(H + c); } }
+    else { const c = li - H; for (let r = 0; r < H; r++) if (D[r * W + c] !== buf[r]) { D[r * W + c] = buf[r]; changedLines.add(r); } }
+  };
+  const lineLen = (li) => li < H ? W : H;
+  const lineClueOf = (li) => li < H ? cl.rows[li] : cl.cols[li - H];
+  const unsolvedLine = (li) => { const b = getLine(li); for (let i = 0; i < b.length; i++) if (b[i] & (b[i] - 1)) return true; return false; };
+
+  function propagateT1(dirty) {
+    // synchronous rounds: every dirty line evaluated, changes feed next round
+    while (dirty.size) {
+      stats.rounds++;
+      const next = new Set();
+      for (const li of dirty) {
+        const buf = getLine(li);
+        const r = tier1Line(lineLen(li), buf, lineClueOf(li), k);
+        if (r === false) { stats.contradiction = true; return false; }
+        if (r) { stats.t1Steps++; if (stats.rounds === 1) stats.firstRoundCells += r; putLine(li, buf, next); }
+      }
+      dirty = next;
+    }
+    return true;
+  }
+  const allLines = new Set(); for (let i = 0; i < W + H; i++) allLines.add(i);
+  if (!propagateT1(allLines)) return { solved: false, dom: D, stats };
+  for (;;) {
+    let solved = true; for (let i = 0; i < D.length; i++) if (D[i] & (D[i] - 1)) { solved = false; break; }
+    if (solved) return { solved: true, dom: D, stats };
+    let progressed = false;
+    if (opts.joint) {
+      const next = new Set();
+      for (let li = 0; li < W + H; li++) {
+        if (!unsolvedLine(li)) continue;
+        const buf = getLine(li);
+        const r = jointLine(lineLen(li), buf, lineClueOf(li), k, opts.cap || 40000);
+        if (r === false) { stats.contradiction = true; return { solved: false, dom: D, stats }; }
+        if (r) { stats.t2Steps++; putLine(li, buf, next); progressed = true; break; } // one joint step, then back to tier1
+      }
+      if (progressed) { if (!propagateT1(next)) return { solved: false, dom: D, stats }; continue; }
+    }
+    if (opts.probe) {
+      // try each undecided cell/color; if assuming it leads to contradiction under tier1, eliminate it
+      for (let i = 0; i < D.length && !progressed; i++) {
+        if (!(D[i] & (D[i] - 1))) continue;
+        for (let x = 0; x < k; x++) {
+          if (!(D[i] >> x & 1)) continue;
+          const trial = Int32Array.from(D); trial[i] = 1 << x;
+          const sub = solve(cl, { dom: trial });
+          if (sub.stats.contradiction) {
+            D[i] &= ~(1 << x); stats.t3Steps++; progressed = true;
+            const r = Math.floor(i / W), c = i % W;
+            if (!propagateT1(new Set([r, H + c]))) return { solved: false, dom: D, stats };
+            break;
+          }
+        }
+      }
+      if (progressed) continue;
+    }
+    return { solved: false, dom: D, stats };
+  }
+}
+
+// ---------- Base pattern generators ----------
+function genBase(W, H, k, style, density, rnd) {
+  const g = new Int8Array(W * H);
+  if (style === 'noise') { for (let i = 0; i < g.length; i++) g[i] = Math.floor(rnd() * k); return g; }
+  // organic regions: jittered Voronoi with warped distance
+  const n = Math.max(k, Math.round(W * H * density));
+  const pts = [];
+  const bag = [];
+  for (let i = 0; i < n; i++) { if (!bag.length) { for (let x = 0; x < k; x++) bag.push(x); for (let j = k - 1; j > 0; j--) { const q = Math.floor(rnd() * (j + 1)); [bag[j], bag[q]] = [bag[q], bag[j]]; } } pts.push([rnd() * W, rnd() * H, bag.pop(), 0.6 + rnd() * 0.8]); }
+  for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+    let best = 1e9, col = 0;
+    for (const p of pts) {
+      const dx = p[0] - c - 0.5, dy = p[1] - r - 0.5;
+      const d = (dx * dx + dy * dy) / p[3];
+      if (d < best) { best = d; col = p[2]; }
+    }
+    g[r * W + c] = col;
+  }
+  if (style === 'mirror') { for (let r = 0; r < H; r++) for (let c = 0; c < W >> 1; c++) g[r * W + (W - 1 - c)] = g[r * W + c]; }
+  return g;
+}
+
+function shareCap(k) { return Math.min(0.6, Math.max(0.3, 2.4 / k)); }
+function overCap(g, x, k) { let c = 0; for (let i = 0; i < g.length; i++) if (g[i] === x) c++; return c > shareCap(k) * g.length; }
+function countSolved(D) { let s = 0; for (let i = 0; i < D.length; i++) if (!(D[i] & (D[i] - 1))) s++; return s; }
+
+// ---------- Generator: base pattern + local repair until uniquely solvable ----------
+// level: 1 = tier1 only (human line logic), 2 = needs joint line logic allowed, 3 = probing allowed
+function generate(W, H, k, o) {
+  o = o || {};
+  const rnd = mulberry32(o.seed >>> 0 || (Math.random() * 2 ** 32) >>> 0);
+  const solveOpts = { joint: o.level >= 2, probe: o.level >= 3, cap: 20000 };
+  const maxIter = o.maxIter || 4000;
+  let g = genBase(W, H, k, o.style || 'blobs', o.density || 0.08, rnd);
+  // ensure every color appears
+  let res = solve(makeClues(g, W, H, k), solveOpts);
+  let score = countSolved(res.dom);
+  let iter = 0;
+  const t0 = Date.now();
+  while (!res.solved && iter < maxIter) {
+    iter++;
+    if (o.budgetMs && Date.now() - t0 > o.budgetMs) break;
+    // pick an unsolved cell, recolor it (prefer a neighbor's color to keep regions organic)
+    const un = []; for (let i = 0; i < g.length; i++) if (res.dom[i] & (res.dom[i] - 1)) un.push(i);
+    const g2 = Int8Array.from(g);
+    const edits = 1 + (rnd() < 0.3 ? 1 : 0);
+    for (let e = 0; e < edits; e++) {
+      const i = un[Math.floor(rnd() * un.length)];
+      const r = Math.floor(i / W), c = i % W;
+      const nb = [];
+      if (r > 0) nb.push(g[i - W]); if (r < H - 1) nb.push(g[i + W]); if (c > 0) nb.push(g[i - 1]); if (c < W - 1) nb.push(g[i + 1]);
+      let nc = rnd() < (o.organic ?? 0.75) ? nb[Math.floor(rnd() * nb.length)] : Math.floor(rnd() * k);
+      if (nc === g[i]) nc = (g[i] + 1 + Math.floor(rnd() * (k - 1))) % k;
+      g2[i] = nc;
+    }
+    const r2 = solve(makeClues(g2, W, H, k), solveOpts);
+    const s2 = countSolved(r2.dom);
+    if (r2.solved || s2 >= score || rnd() < 0.02) { g = g2; res = r2; score = s2; }
+  }
+  if (!res.solved) return null;
+  // colors used
+  const used = new Set(g); if (used.size < k && !o.allowMissing) return null;
+  return { W, H, k, grid: Array.from(g), iter, stats: res.stats, seed: o.seed };
+}
+
+// Hardening: mutate a solvable grid, keep mutations that stay uniquely solvable (tier 1)
+// and lengthen the deduction chain / shrink the opening.
+function hardScore(st, cells, k) { return st.rounds * 10 - 40 * st.firstRoundCells / (cells * (k - 1)); }
+function harden(p, iters, seed, organic, opt) {
+  opt = opt || {};
+  const t0 = Date.now();
+  const rnd = mulberry32(seed >>> 0);
+  const { W, H, k } = p;
+  let g = Int8Array.from(p.grid);
+  let best = solve(makeClues(g, W, H, k), {});
+  let score = hardScore(best.stats, W * H, k);
+  for (let it = 0; it < iters; it++) {
+    if (opt.budgetMs && Date.now() - t0 > opt.budgetMs) break;
+    if (opt.onProgress && it % 25 === 0) opt.onProgress(it / iters, best.stats.rounds);
+    const g2 = Int8Array.from(g);
+    const i = Math.floor(rnd() * g.length), r = Math.floor(i / W), c = i % W;
+    const nb = [];
+    if (r > 0) nb.push(g[i - W]); if (r < H - 1) nb.push(g[i + W]); if (c > 0) nb.push(g[i - 1]); if (c < W - 1) nb.push(g[i + 1]);
+    let nc = rnd() < (organic ?? 0.85) ? nb[Math.floor(rnd() * nb.length)] : Math.floor(rnd() * k);
+    if (nc === g[i]) nc = (g[i] + 1 + Math.floor(rnd() * (k - 1))) % k;
+    g2[i] = nc;
+    if (overCap(g2, nc, k)) continue;
+    const r2 = solve(makeClues(g2, W, H, k), {});
+    if (!r2.solved) continue;
+    const s2 = hardScore(r2.stats, W * H, k);
+    if (s2 >= score) { g = g2; score = s2; best = r2; }
+  }
+  if (new Set(g).size < k) return p;
+  return { W, H, k, grid: Array.from(g), stats: best.stats, seed: p.seed };
+}
+
+// Mystery clues: hide (line,color) clues while the puzzle stays line-solvable.
+function addMystery(p, frac, seed) {
+  const rnd = mulberry32(seed >>> 0);
+  const { W, H, k } = p;
+  const cl = makeClues(Int8Array.from(p.grid), W, H, k);
+  const cand = [];
+  cl.rows.forEach((L, i) => L.cnt.forEach((v, x) => { if (v > 0) cand.push([0, i, x]); }));
+  cl.cols.forEach((L, i) => L.cnt.forEach((v, x) => { if (v > 0) cand.push([1, i, x]); }));
+  for (let i = cand.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [cand[i], cand[j]] = [cand[j], cand[i]]; }
+  const target = Math.round(cand.length * frac);
+  const hidden = [];
+  for (const [o, i, x] of cand) {
+    if (hidden.length >= target) break;
+    const L = (o ? cl.cols : cl.rows)[i];
+    const old = L.cnt[x]; L.cnt[x] = -1;
+    const r = solve(cl, {});
+    if (r.solved) hidden.push([o, i, x]); else L.cnt[x] = old;
+  }
+  const fin = solve(cl, {});
+  return Object.assign({}, p, { hidden, stats: fin.stats });
+}
+
+// ---------- Pictures -> puzzles ----------
+// Keep the drawing, but nudge as few cells as possible until line logic alone finishes it.
+// grid: color indices 0..k-1 (all present). Returns {grid, edits, rounds} or null.
+function repairPicture(grid, W, H, k, o) {
+  o = o || {};
+  const rnd = mulberry32((o.seed || 7) >>> 0);
+  let g = Int8Array.from(grid);
+  const maxEdits = o.maxEdits ?? Math.max(3, Math.round(W * H * 0.06));
+  let res = solve(makeClues(g, W, H, k), {});
+  let edits = 0;
+  const t0 = Date.now();
+  while (!res.solved) {
+    if (edits >= maxEdits || (o.budgetMs && Date.now() - t0 > o.budgetMs)) return null;
+    const un = []; for (let i = 0; i < g.length; i++) if (res.dom[i] & (res.dom[i] - 1)) un.push(i);
+    // try candidate single-cell recolors inside the stuck pocket, keep the one that resolves most
+    let best = null, bestScore = -1;
+    const tries = Math.min(o.tries || 40, un.length * 3);
+    for (let t = 0; t < tries; t++) {
+      const i = un[Math.floor(rnd() * un.length)];
+      const r = Math.floor(i / W), c = i % W, nb = new Set();
+      if (r > 0) nb.add(g[i - W]); if (r < H - 1) nb.add(g[i + W]); if (c > 0) nb.add(g[i - 1]); if (c < W - 1) nb.add(g[i + 1]);
+      nb.delete(g[i]); if (!nb.size) continue;
+      const opts = [...nb]; const nc = opts[Math.floor(rnd() * opts.length)];
+      const g2 = Int8Array.from(g); g2[i] = nc;
+      if (new Set(g2).size < k) continue;
+      const r2 = solve(makeClues(g2, W, H, k), {});
+      const sc = r2.solved ? 1e9 : countSolved(r2.dom);
+      if (sc > bestScore) { bestScore = sc; best = { g2, r2 }; }
+    }
+    if (!best) return null;
+    g = best.g2; res = best.r2; edits++;
+  }
+  return { grid: Array.from(g), edits, rounds: res.stats.rounds };
+}
+// Map a picture of arbitrary color ids to 0..k-1 by first appearance order of a palette list.
+function compactColors(grid, palette) {
+  const used = [...new Set(grid)].sort((a, b) => a - b);
+  const map = new Map(used.map((c, i) => [c, i]));
+  return { grid: grid.map(c => map.get(c)), pal: used.map(c => palette[c]), k: used.length };
+}
+
+// One-call recipe used by the game (worker) and the pack builder.
+const DIFFS = {
+  relaxed:  { dens: 0.045, iters: 30,   budget: 1500 },
+  standard: { dens: 0.05,  iters: 150,  budget: 3000 },
+  hard:     { dens: 0.065, iters: 600,  budget: 9000 },
+  fiendish: { dens: 0.075, iters: 2000, budget: 20000 }
+};
+function make(o, onProgress) {
+  const D = DIFFS[o.diff] || DIFFS.standard;
+  const prog = onProgress || (() => {});
+  let dens = D.dens * Math.min(1.6, Math.sqrt(150 / (o.W * o.H))) * (o.k <= 3 ? 0.75 : 1) * (o.k >= 7 ? 1.15 : 1);
+  let p = null, tries = 0;
+  const seed = o.seed >>> 0;
+  while (!p && tries < 40) {
+    prog(0, 'Laying out regions');
+    p = generate(o.W, o.H, o.k, { seed: (seed + tries * 7777) >>> 0, level: 1, density: dens, maxIter: 2500, budgetMs: 2500 });
+    tries++; dens *= 0.9;
+  }
+  if (!p) return null;
+  if (D.iters) p = harden(p, D.iters, seed, 0.85, { budgetMs: o.budgetMs ?? D.budget, onProgress: (f, r) => prog(f, 'Deepening the logic', r) });
+  if (o.myst) p = addMystery(p, o.myst, seed);
+  const fin = solve(cluesWithHidden(p), {});
+  if (!fin.solved) return null; // safety net: never ship an unsolvable puzzle
+  return { W: p.W, H: p.H, k: p.k, grid: p.grid, hidden: p.hidden || [], rounds: fin.stats.rounds, seed };
+}
+function cluesWithHidden(p) {
+  const cl = makeClues(Int8Array.from(p.grid), p.W, p.H, p.k);
+  for (const [o, i, x] of (p.hidden || [])) (o ? cl.cols : cl.rows)[i].cnt[x] = -1;
+  return cl;
+}
+
+// Difficulty profile of a finished grid
+function profile(p) {
+  const cl = makeClues(Int8Array.from(p.grid), p.W, p.H, p.k);
+  const t1 = solve(cl, {});
+  const t2 = t1.solved ? t1 : solve(cl, { joint: true, cap: 20000 });
+  const t3 = t2.solved ? t2 : solve(cl, { joint: true, probe: true, cap: 20000 });
+  let circled = 0, total = 0;
+  for (const L of cl.rows.concat(cl.cols)) for (let x = 0; x < p.k; x++) if (L.cnt[x] >= 2) { total++; if (L.runs[x] === 1) circled++; }
+  return {
+    tier: t1.solved ? 1 : t2.solved ? 2 : t3.solved ? 3 : 4,
+    rounds: (t1.solved ? t1 : t2.solved ? t2 : t3).stats.rounds,
+    firstRoundFrac: t1.stats.firstRoundCells / (p.W * p.H * (p.k - 1)),
+    circledFrac: circled / total,
+    t2: t2.stats.t2Steps, t3: t3.stats.t3Steps
+  };
+}
+
+const api = { repairPicture, compactColors, make, cluesWithHidden, DIFFS, addMystery, harden, hardScore, mulberry32, lineClue, makeClues, solve, genBase, generate, profile, countSolved, popcount, tier1Line, jointLine };
+if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.HC = api;
+})(typeof self !== 'undefined' ? self : this);

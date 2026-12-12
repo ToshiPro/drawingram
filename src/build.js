@@ -1,0 +1,22 @@
+// Builds the installed web app into the repo root: index.html, sw.js, manifest.webmanifest, version.json.
+// Usage: cd src && node build.js
+const fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '..'), S = f => path.join(__dirname, f);
+const J = f => fs.existsSync(S(f)) ? JSON.parse(fs.readFileSync(S(f), 'utf8')) : [];
+const core = fs.readFileSync(S('core.js'), 'utf8'); if (core.includes('</script')) throw new Error('core.js must not contain </script');
+const strip = a => a.map(({ orig, ...x }) => x);
+const packs = J('packs4.json');
+const paint = strip([...J('paintings.json'), ...J('paintings_more.json')]).filter(p => p.k <= 6);
+const fres = strip([...J('frescoes.json'), ...J('frescoes_more.json')]).filter(f => !f.fails && f.tiles.every(t => t.k <= 6));
+const CL = J('changelog.json');
+const now = new Date(Date.now() - 5 * 3600e3); // Montreal time (EST)
+const VER = { v: CL[0].v, d: now.toISOString().slice(5, 16).replace('T', ' '), b: Date.now().toString(36) };
+const html = fs.readFileSync(S('game3.tpl.html'), 'utf8')
+  .replace('/*CORE*/', () => core).replace('/*PACKS*/', () => JSON.stringify(packs)).replace('/*PAINTINGS*/', () => JSON.stringify(paint)).replace('/*FRESCOES*/', () => JSON.stringify(fres))
+  .replace('/*CHANGELOG*/', () => JSON.stringify(CL)).replace('/*VER*/', () => JSON.stringify(VER))
+  .replace('<!--PWA-->', '<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">')
+  .replace('/*SW*/', "initUpdate(); if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});");
+fs.writeFileSync(path.join(ROOT, 'index.html'), html);
+fs.writeFileSync(path.join(ROOT, 'sw.js'), fs.readFileSync(S('sw.tpl.js'), 'utf8').replace(/const C = 'drawingram-[^']*';/, `const C = 'drawingram-${VER.b}';`));
+fs.writeFileSync(path.join(ROOT, 'version.json'), JSON.stringify(VER));
+console.log('built v' + VER.v, 'packs', packs.length, 'grids', packs.reduce((a, p) => a + p.items.length, 0), 'paintings', paint.length, 'frescoes', fres.length);

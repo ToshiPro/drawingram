@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Drawingram">
+<meta name="theme-color" content="#1C1D22" id="themeMeta">
+<title>Drawingram</title>
+<meta name="claude:search" content="Drawingram is a color nonogram logic puzzle game. Each row and column gives how many cells of each color it holds and whether they form one run; you paint the grid until every cell is colored. Pixel paintings, large frescoes split into 10×15 grids, logic grids up to 25×35, hypothesis mode, a line-reveal brush, profiles with separate saves.">
+<!--PWA-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@700&family=Dosis:wght@800&family=Fjalla+One&family=Nunito:wght@700;800;900&family=Oswald:wght@600&family=Teko:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1C1D22;--card:#272830;--card2:#32333C;--txt:#F4F1EA;--mut:#9C9AA3;--acc:#F2B33D;--nf:"Oswald";--nw:600}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg)}
+body{color:var(--txt);font:17px/1.35 "Nunito",system-ui,sans-serif;font-weight:700;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;padding:0}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ MENUS ============ -->
+<style>
+.menu{overflow-y:auto;overflow-x:hidden;padding:calc(max(env(safe-area-inset-top),20px) + 14px) 18px calc(30px + env(safe-area-inset-bottom));background:radial-gradient(1200px 500px at 85% -10%,rgba(242,179,61,.10),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(61,99,200,.12),transparent 60%),var(--bg)}
+.wrapm{max-width:1000px;margin:0 auto}
+.hero{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.logo{flex:1;font:900 clamp(38px,8vw,64px)/1 "Nunito",sans-serif;letter-spacing:-.5px;margin:0}
+.logo span{display:inline-block;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.pix{display:flex;gap:4px;margin:10px 0 22px}.pix i{width:18px;height:18px;border-radius:3px;display:block}
+.chip{display:flex;align-items:center;gap:9px;background:var(--card);border-radius:30px;padding:6px 14px 6px 6px;font-weight:800;min-height:48px;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.chip .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.gear{width:48px;height:48px;border-radius:50%;background:var(--card);display:grid;place-items:center;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.gear svg{width:26px;height:26px}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:620px){.modes{grid-template-columns:1fr}}
+.mode{background:var(--card);border-radius:18px;overflow:hidden;text-align:left;display:grid;box-shadow:0 6px 0 rgba(0,0,0,.28);transition:transform .12s}
+.mode:active{transform:translateY(3px)}
+.mode canvas{width:100%;height:130px;display:block}
+.mode .mt{padding:12px 16px 14px}
+.mode b{font:900 25px/1.1 "Nunito";display:block}
+.mode span{color:var(--mut);font-size:14px}
+.pbar{height:6px;background:rgba(0,0,0,.35);border-radius:3px;margin-top:10px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--acc);border-radius:3px}
+.cnt{font-size:13px;color:var(--mut);margin-top:4px}
+.mhead{display:flex;align-items:center;gap:12px;max-width:1000px;margin:0 auto 6px}
+.mhead h1{font:900 34px/1.1 "Nunito";margin:0;flex:1}
+.back{width:52px;height:52px;border-radius:14px;background:var(--card);display:grid;place-items:center;flex:none;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.back svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.shelf{margin:18px 0 8px}
+.shelf h2{display:flex;align-items:baseline;gap:10px;margin:0 0 2px;font:900 22px/1.2 "Nunito"}
+.shelf h2 small{font-size:14px;color:var(--mut);font-weight:700}
+.shelf h2 em{margin-left:auto;font-style:normal;font-size:14px;color:var(--mut)}
+.track{display:grid;grid-auto-flow:column;grid-auto-columns:max-content;grid-template-rows:auto;gap:16px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;padding:10px 18px 16px;margin:0 -18px;scrollbar-width:none;overscroll-behavior-x:contain;scroll-padding:0 18px}
+.track::-webkit-scrollbar{display:none}
+.sbar{height:4px;border-radius:2px;background:rgba(255,255,255,.08);margin:-6px 0 0;position:relative;overflow:hidden}.sbar i{position:absolute;top:0;bottom:0;border-radius:2px;background:rgba(255,255,255,.45)}
+.track.r2{grid-template-rows:auto auto}
+.tile{scroll-snap-align:start;display:grid;gap:6px;justify-items:center;position:relative}
+.fr{background:#F1ECE1;padding:5px;border-radius:3px;box-shadow:0 0 0 3px #0E0E12,0 8px 16px rgba(0,0,0,.5);position:relative;transition:transform .12s}
+.tile:active .fr{transform:scale(.97)}
+.fr canvas{display:block;height:var(--th,130px);width:auto}
+.tile small{font-size:13px;color:var(--mut);font-weight:800}
+.tile.done small{color:#CFE7A6}
+.tile .bd{position:absolute;right:-7px;top:-7px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:900;box-shadow:0 2px 4px rgba(0,0,0,.4)}
+.tile.done .bd{background:#7CC24A;color:#14250A}
+.tile.wip .bd{background:var(--acc);color:#2A1C00}
+.tile.next .fr{box-shadow:0 0 0 3px #0E0E12,0 0 0 7px var(--acc),0 8px 22px rgba(242,179,61,.45);animation:nx 1.2s ease-in-out infinite}
+@keyframes nx{50%{transform:translateY(-4px)}}
+.note{color:var(--mut);font-size:15px}
+.fwrap{position:relative;margin:10px auto 0;width:max-content;max-width:100%}
+.fwrap .fr{padding:6px}
+#frescoCv{display:block;touch-action:manipulation}
+.thi{position:absolute;border:4px solid var(--acc);border-radius:2px;pointer-events:none;box-shadow:0 0 0 2px rgba(0,0,0,.5),0 0 18px rgba(242,179,61,.7);animation:pu 1.1s ease-in-out infinite}
+@keyframes pu{50%{opacity:.45}}
+.ver{margin-top:26px;font-size:13px;color:var(--mut);background:var(--card);border-radius:20px;padding:8px 14px;min-height:36px}
+.vrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:26px}.vrow .ver{margin-top:0}
+.upd{display:block;width:100%;background:var(--acc);color:#2A1C00;font-weight:900;font-size:17px;border-radius:14px;padding:12px 16px;margin:0 0 18px;text-align:left;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+.cl h3{margin:12px 0 4px;font:900 18px "Nunito"}.cl ul{margin:0;padding-left:20px;color:#D8D5CE;font-size:15px}.cl li{margin:3px 0}
+.stats{display:flex;gap:22px;margin-top:22px;color:var(--mut);font-size:14px}.stats b{display:block;color:var(--txt);font:900 24px "Nunito"}
+</style>
+<div id="home" class="screen menu">
+  <div class="wrapm">
+    <div class="hero"><h1 class="logo" id="logo"></h1><button class="chip" id="profBtn"></button><button class="gear" id="gearBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button></div>
+    <div class="pix" id="pix"></div>
+    <button class="upd hide" id="updBanner"></button>
+    <div id="cont"></div>
+    <div class="modes" id="modes"></div>
+    <div class="stats" id="stats"></div>
+    <div class="vrow"><button class="ver" id="verBtn"></button><button class="ver hide" id="updBtn">↻ Check for update</button></div>
+  </div>
+</div>
+<div id="list" class="screen menu hide">
+  <div class="mhead"><button class="back" data-back aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="listTitle"></h1></div>
+  <div class="wrapm" id="listBody"></div>
+</div>
+
+<!-- ============ PLAY ============ -->
+<style>
+#play{background:#A8A8A8;--tbs:min(64px,12.4vw);--bs:min(92px,calc((100vw - 24px - 72px) / 7))}
+.top{display:flex;align-items:center;gap:8px;padding:calc(max(env(safe-area-inset-top),20px) + 28px) 10px 10px;background:var(--br,#555);position:relative;z-index:2}
+.top .back{background:rgba(0,0,0,.22);width:var(--tbs);height:var(--tbs);box-shadow:none}
+.top .back svg{width:56%;height:56%}
+#timer{font:var(--nw) clamp(24px,5vw,36px)/1 var(--nf),sans-serif;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.6),0 2px 0 rgba(0,0,0,.45);font-variant-numeric:tabular-nums;margin-left:6px;min-width:80px;letter-spacing:.5px}
+.top .sp{flex:1}
+.tb{width:var(--tbs);height:var(--tbs);border-radius:14px;background:#3A3A3A;display:grid;place-items:center;box-shadow:inset 0 -5px 0 rgba(0,0,0,.35),0 2px 3px rgba(0,0,0,.25);position:relative;flex:none}
+.tb svg{width:68%;height:68%}
+.tb.on{background:#F4F4F4}
+.tb[disabled]{opacity:.45}
+.tb .q{font:900 calc(var(--tbs) * .7)/1 "Nunito",sans-serif;color:#2FA8E8;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.tb em{position:absolute;right:-5px;bottom:-5px;font:900 13px/1 "Nunito";font-style:normal;background:#2A2A2A;color:#fff;border-radius:9px;padding:3px 6px;border:2px solid #fff}
+#stage{flex:1;position:relative;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(30,30,30,.92);color:#fff;padding:9px 16px;border-radius:10px;font-weight:800;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;text-align:center}
+#toast.on{opacity:1}
+.bot{display:flex;align-items:center;gap:12px;padding:8px 12px max(8px, calc(env(safe-area-inset-bottom) - 6px));background:var(--br,#555)}
+.bb{width:var(--bs);height:var(--bs);border-radius:50%;background:#F7F7F7;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.28);flex:none;transition:transform .1s,background .1s}
+.bb svg{width:74%;height:74%}
+.bb.on{background:rgba(0,0,0,.2);box-shadow:inset 0 0 0 4px rgba(255,255,255,.8);transform:scale(1.06)}
+.brushes{display:flex;gap:12px;justify-content:flex-end;flex:1;min-width:0}
+</style>
+<div id="play" class="screen hide">
+  <div class="top">
+    <button class="back" id="backBtn" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div id="timer">00:00</div>
+    <div class="sp"></div>
+    <button class="tb" id="bgBtn" aria-label="Background shade"><svg viewBox="0 0 32 32"><rect x="5" y="5" width="11" height="11" fill="#D9D9D9"/><rect x="16" y="5" width="11" height="11" fill="#8C8C8C"/><rect x="5" y="16" width="11" height="11" fill="#111"/><rect x="16" y="16" width="11" height="11" fill="#555"/></svg></button>
+    <button class="tb" id="rbBtn" aria-label="Rainbow brush: reveal a row and column"><svg viewBox="0 0 32 32"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E8433F"/><stop offset=".25" stop-color="#F6B634"/><stop offset=".5" stop-color="#52C15A"/><stop offset=".75" stop-color="#3F8FE8"/><stop offset="1" stop-color="#A75BE0"/></linearGradient></defs><path d="M4 22c2-6 7-11 13-12l4 4c-1 6-6 11-12 13z" fill="url(#rg)"/><path d="M17 10l5-5 5 5-5 5z" fill="#C9C9C9"/><path d="M22 5l3-3 5 5-3 3z" fill="#E59A55"/></svg><em id="rbCount" class="hide">0</em></button>
+    <button class="tb" id="hypBtn" aria-label="Hypothesis"><span class="q">?</span></button>
+    <button class="tb" id="undoBtn" aria-label="Undo"><svg viewBox="0 0 32 32"><path d="M9 9a10 10 0 1 1-2 11" fill="none" stroke="#C548E0" stroke-width="4.5" stroke-linecap="round"/><path d="M3 5l8 1-3 8z" fill="#C548E0"/></svg></button>
+    <button class="tb" id="menuBtn" aria-label="Pause"><svg viewBox="0 0 32 32"><rect x="8" y="7" width="6" height="18" rx="1.5" fill="#F04A4A"/><rect x="18" y="7" width="6" height="18" rx="1.5" fill="#F04A4A"/></svg></button>
+  </div>
+  <div id="stage"><canvas id="cv"></canvas><div id="toast"></div></div>
+  <div class="bot"><button class="bb" id="eraser" aria-label="Eraser"><svg viewBox="0 0 40 40"><g stroke="#C8C8C8" stroke-width="1.2"><path d="M4 12h32M4 20h32M4 28h32M12 4v32M20 4v32M28 4v32"/></g><path d="M9 26l12-12 9 9-8 8H14z" fill="#fff" stroke="#9AA" stroke-width="1.5"/><path d="M21 14l6-6 9 9-6 6z" fill="#3F6FE0"/></svg></button><div class="brushes" id="brushes"></div></div>
+</div>
+
+<!-- ============ OVERLAYS ============ -->
+<style>
+.ov{position:fixed;inset:0;background:rgba(14,14,18,.8);display:grid;place-items:center;padding:16px;z-index:10;overflow-y:auto}
+.dlg{background:#2A2B31;border-radius:16px;padding:22px;width:min(460px,100%);display:grid;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.dlg h2{margin:0 0 4px;font:900 30px/1.1 "Nunito"}
+.dlg .big{background:#3A3B43;border-radius:12px;padding:12px 18px;font:900 22px "Nunito";text-align:left;min-height:56px}
+.dlg label{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:17px;padding:6px 2px}
+.dlg input[type=checkbox]{width:28px;height:28px;accent-color:var(--acc)}
+.btns{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.btns button{background:#3A3B43;border-radius:12px;padding:10px 18px;font-weight:900;font-size:18px;min-height:50px}
+.btns .pri{background:var(--acc);color:#2A1C00}
+#winCv{display:block;margin:6px auto;max-width:100%}
+.stat{display:flex;justify-content:center;gap:26px;font-size:15px;color:var(--mut)}.stat b{display:block;font:900 26px "Nunito";color:#fff}
+.fonts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fonts button{background:#3A3B43;border-radius:12px;padding:8px 4px 6px;display:grid;justify-items:center;gap:2px;min-height:64px}
+.fonts button.on{background:var(--acc);color:#2A1C00}
+.fonts b{font-size:26px;line-height:1.1;font-weight:400}
+.fonts small{font-size:12px}
+#fontPrev{width:100%;border-radius:10px;display:block}
+.sec{font-size:14px;color:var(--mut);margin-top:6px}
+.prow{display:flex;align-items:center;gap:10px;background:#3A3B43;border-radius:12px;padding:8px 10px;min-height:58px}
+.prow.on{box-shadow:inset 0 0 0 3px var(--acc)}
+.prow .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;flex:none}
+.prow .nm{flex:1;text-align:left;font-size:19px;font-weight:900;background:none;min-height:42px}
+.prow .ic{width:42px;height:42px;border-radius:10px;background:rgba(0,0,0,.25);display:grid;place-items:center;font-size:18px}
+</style>
+<div id="pauseOv" class="ov hide"><div class="dlg">
+  <h2>Pause</h2>
+  <button class="big" id="pResume">Resume</button>
+  <button class="big" id="pRestart">Restart</button>
+  <button class="big" id="pSet">Settings</button>
+  <button class="big" id="pMenu">Back to selection</button>
+</div></div>
+<div id="setOv" class="ov hide"><div class="dlg">
+  <h2>Settings</h2>
+  <div class="sec">Clue font</div>
+  <canvas id="fontPrev"></canvas>
+  <div class="fonts" id="fonts"></div>
+  <div class="sec">Play</div>
+  <label>Repaint a tile already colored<input type="checkbox" id="oRepaint"></label>
+  <label>Show mistakes<input type="checkbox" id="oMist"></label>
+  <label>Allow pinch zoom<input type="checkbox" id="oZoom"></label>
+  <div class="btns"><button class="pri" id="setClose">Done</button></div>
+</div></div>
+<div id="profOv" class="ov hide"><div class="dlg">
+  <h2>Who's painting?</h2>
+  <div id="profList" style="display:grid;gap:8px"></div>
+  <div class="btns"><button id="profAdd">Add profile</button><button class="pri" id="profClose">Done</button></div>
+</div></div>
+<div id="logOv" class="ov hide"><div class="dlg"><h2>What's new</h2><div class="cl" id="logBody" style="max-height:60vh;overflow-y:auto"></div><div class="btns"><button class="pri" id="logClose">Close</button></div></div></div>
+<div id="hypOv" class="ov hide"><div class="dlg">
+  <h2>Approve hypothesis?</h2>
+  <div class="note">Approve keeps these cells. Reject puts the grid back the way it was.</div>
+  <div class="btns"><button id="hCancel">Keep testing</button><button id="hNo">Reject</button><button class="pri" id="hOk">Approve</button></div>
+</div></div>
+<div id="winOv" class="ov hide"><div class="dlg" style="text-align:center">
+  <h2>Painted!</h2><canvas id="winCv"></canvas>
+  <div class="stat"><div><b id="wTime"></b>time</div><div><b id="wDepth"></b>logic depth</div></div>
+  <div class="btns" style="justify-content:center"><button class="pri" id="wBack">Back to selection</button></div>
+</div></div>
+
+<script id="core">/*CORE*/</script>
+<script id="dataPacks" type="application/json">/*PACKS*/</script>
+<script id="dataPaint" type="application/json">/*PAINTINGS*/</script>
+<script id="dataFresco" type="application/json">/*FRESCOES*/</script>
+<script>
+{
+const HC = self.HC, $ = id => document.getElementById(id);
+const PACKS = JSON.parse($('dataPacks').textContent), PAINT = JSON.parse($('dataPaint').textContent), FRESCO = JSON.parse($('dataFresco').textContent);
+const MAXK = 6;
+const VER = /*VER*/, CHANGELOG = /*CHANGELOG*/;
+const DEF_PAL = ['#E8433F', '#3D63C8', '#1B1B1B', '#F4B9C9', '#F2B33D', '#3FA65A'];
+const SHADES = [236, 205, 168, 108, 46];
+const FONTS = [['Oswald', 600], ['Fjalla One', 400], ['Barlow Condensed', 700], ['Dosis', 800], ['Anton', 400], ['Teko', 600]];
+const MENU_BG = '#1C1D22';
+
+// ---------- profiles & storage ----------
+const PKEY = 'drawingram.profiles', AV = ['#E8433F', '#3D63C8', '#3FA65A', '#F2B33D', '#8E57C9', '#E07A3A'];
+function loadProfiles() {
+  let p = null; try { p = JSON.parse(localStorage.getItem(PKEY) || 'null'); } catch (e) {}
+  if (!p || !p.list || !p.list.length) {
+    p = { list: [{ id: 'a', name: 'Lucas', c: AV[0] }, { id: 'b', name: 'Aurore', c: AV[1] }], cur: 'a' };
+    try { const old = localStorage.getItem('chromagram.v2'); if (old) localStorage.setItem('drawingram.save.a', old); } catch (e) {}
+    try { localStorage.setItem(PKEY, JSON.stringify(p)); } catch (e) {}
+  }
+  if (!p.list.some(x => x.id === p.cur)) p.cur = p.list[0].id;
+  return p;
+}
+const PR = loadProfiles();
+const saveProfiles = () => { try { localStorage.setItem(PKEY, JSON.stringify(PR)); } catch (e) {} };
+const curProf = () => PR.list.find(x => x.id === PR.cur);
+const skey = () => 'drawingram.save.' + PR.cur;
+function load() { const d = { done: {}, cur: {}, opts: {} }; try { return Object.assign(d, JSON.parse(localStorage.getItem(skey()) || '{}')); } catch (e) { return d; } }
+let S = load(); S.opts.bg ??= 2; S.opts.font ??= 0;
+let saveT = 0; function save() { clearTimeout(saveT); const k = skey(), data = JSON.stringify(S); saveT = setTimeout(() => { try { localStorage.setItem(k, data); } catch (e) {} }, 200); }
+function flush() { clearTimeout(saveT); try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} }
+let DB = null, UID = null; const syncT = {};
+const dbPath = () => 'data/users/' + UID + '/progress';
+function sync(id) { if (!DB) return; const k = PR.cur + '__' + id; clearTimeout(syncT[k]); syncT[k] = setTimeout(() => { try { DB.doc(dbPath() + '/' + k).set({ done: S.done[id] || null, cur: S.cur[id] || null, u: Date.now() }).catch(() => {}); } catch (e) {} }, 2500); }
+async function pull() { if (!DB) return; try { const snap = await DB.collection(dbPath()).get(); const pre = PR.cur + '__'; for (const d of snap.docs) { if (!d.id.startsWith(pre)) continue; const v = d.data(), pid = d.id.slice(pre.length); if (v.done) { const l = S.done[pid]; if (!l || v.done.t < l.t) S.done[pid] = v.done; } if (v.cur && !S.done[pid]) { const l = S.cur[pid]; if (!l || (v.cur.u || 0) > (l.u || 0)) S.cur[pid] = v.cur; } } save(); refresh(); } catch (e) {} }
+(async () => { try { if (typeof claude === 'undefined' || !claude.use) return; const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]); if (!db || !user) return; const id = await user.id(); if (!id) return; DB = db; UID = id; pull(); } catch (e) {} })();
+function switchProfile(id) { flush(); PR.cur = id; saveProfiles(); S = load(); S.opts.bg ??= 2; S.opts.font ??= 0; applyFont(); pull(); }
+
+// ---------- helpers ----------
+function lum(h) { const n = parseInt(h.slice(1), 16), f = v => { v /= 255; return v <= .04 ? v / 12.9 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(n >> 16) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255); }
+const fmt = s => { s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60; return (h ? h + ':' : '') + String(m).padStart(2, '0') + ':' + String(x).padStart(2, '0'); };
+const parseHidden = h => h ? h.split(',').map(s => s.split('.').map(Number)) : [];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+function setBar(c) { $('themeMeta').setAttribute('content', c); document.documentElement.style.background = c; document.body.style.background = c; }
+function show(id) { for (const s of ['home', 'list', 'play']) $(s).classList.toggle('hide', s !== id); if (id !== 'play') setBar(MENU_BG); }
+const open = id => $(id).classList.remove('hide'), close = id => $(id).classList.add('hide');
+const FONT = () => FONTS[S.opts.font] || FONTS[0];
+const fontStr = px => `${FONT()[1]} ${Math.round(px)}px "${FONT()[0]}",system-ui,sans-serif`;
+function applyFont() { const [n, w] = FONT(); document.documentElement.style.setProperty('--nf', `"${n}"`); document.documentElement.style.setProperty('--nw', w); if (document.fonts) document.fonts.load(`${w} 24px "${n}"`).then(() => { draw(); if (!$('setOv').classList.contains('hide')) fontPreview(); }).catch(() => {}); }
+function checker(c, x, y, w, h, n) { const s = Math.max(2, w / n); for (let yy = 0; yy < h; yy += s) for (let xx = 0; xx < w; xx += s) { c.fillStyle = ((xx / s | 0) + (yy / s | 0)) % 2 ? '#E2DED6' : '#FBF9F4'; c.fillRect(x + xx, y + yy, Math.ceil(s), Math.ceil(s)); } }
+// state: 'done' | 'wip' | null ; cur = board string for wip
+function paintCells(c, x0, y0, cs, W, H, str, pal, cur) { for (let i = 0; i < W * H; i++) { const ch = str[i]; if (ch === '.' || ch === undefined) continue; c.fillStyle = pal[+ch] || '#888'; c.fillRect(x0 + (i % W) * cs, y0 + (i / W | 0) * cs, cs + .5, cs + .5); } }
+function drawThumb(cv, W, H, g, pal, h, state, cur) {
+  const d = Math.min(2, devicePixelRatio || 1), w = h * W / H; cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv.style.height = h + 'px'; cv.style.width = w + 'px'; const c = cv.getContext('2d'); c.scale(d, d);
+  const cs = w / W;
+  if (state === 'done') { paintCells(c, 0, 0, cs, W, H, g, pal); return; }
+  checker(c, 0, 0, w, h, Math.max(2, W / 5) * 2);
+  if (state === 'wip' && cur) paintCells(c, 0, 0, cs, W, H, cur, pal);
+}
+const stOf = id => S.done[id] ? 'done' : S.cur[id] ? 'wip' : null;
+const pct = id => { const c = S.cur[id]; if (!c || !c.b) return 0; let n = 0; for (const ch of c.b) if (ch !== '.') n++; return Math.round(100 * n / c.b.length); };
+
+// ---------- puzzle sources ----------
+function paintPuzzle(i) { const p = PAINT[i]; return { id: 'p' + i, name: p.name, W: p.W, H: p.H, k: p.k, g: p.g, pal: p.pal, r: p.r, from: { t: 'paint', i } }; }
+function packPuzzle(pi, i) { const pk = PACKS[pi], it = pk.items[i]; return { id: pk.key + '-' + i, name: pk.name + ' · ' + (i + 1), W: pk.W, H: pk.H, k: pk.k, g: it.g, h: it.h, r: it.r, from: { t: 'pack', pi, i } }; }
+const fTiles = f => f.W / 10 * f.H / 15;
+const tileCache = {};
+function frescoTile(fi, ti) {
+  const key = fi + '-' + ti; if (tileCache[key]) return tileCache[key];
+  const f = FRESCO[fi], tx = f.W / 10, i = ti % tx, j = Math.floor(ti / tx);
+  const sub = []; for (let y = 0; y < 15; y++) for (let x = 0; x < 10; x++) sub.push(+f.g[(j * 15 + y) * f.W + i * 10 + x]);
+  const cc = HC.compactColors(sub, f.pal);
+  return tileCache[key] = { id: 'f' + fi + '-' + ti, name: f.name + ' · ' + (ti + 1), W: 10, H: 15, k: cc.k, g: cc.grid.join(''), pal: cc.pal, r: f.tiles && f.tiles[ti] ? f.tiles[ti].r : 0, from: { t: 'fresco', fi, ti } };
+}
+function puzzleById(id) {
+  let m;
+  if ((m = /^p(\d+)$/.exec(id)) && PAINT[+m[1]]) return paintPuzzle(+m[1]);
+  if ((m = /^f(\d+)-(\d+)$/.exec(id)) && FRESCO[+m[1]] && +m[2] < fTiles(FRESCO[+m[1]])) return frescoTile(+m[1], +m[2]);
+  const k = id.lastIndexOf('-'); if (k > 0) { const pi = PACKS.findIndex(p => p.key === id.slice(0, k)), j = +id.slice(k + 1); if (pi >= 0 && PACKS[pi].items[j]) return packPuzzle(pi, j); }
+  return null;
+}
+const palOf = P => P.pal || DEF_PAL.slice(0, P.k);
+
+// ---------- shelves ----------
+let listView = null, backStack = [], FOCUS = null;
+function tileHTML(n, id, label, extra = '') { const st = stOf(id); return `<button class="tile ${st || ''}" data-n="${n}" data-id="${id}" ${extra}><div class="fr"><canvas></canvas></div><small>${label}</small>${st === 'done' ? '<span class="bd">✓</span>' : st === 'wip' ? '<span class="bd">✎</span>' : ''}</button>`; }
+function shelfHTML(title, sub, count, tiles, rows) { return `<section class="shelf"><h2>${title}${sub ? ` <small>${sub}</small>` : ''}${count ? `<em>${count}</em>` : ''}</h2><div class="track${rows > 1 ? ' r2' : ''}">${tiles}</div><div class="sbar"><i></i></div></section>`; }
+function bars(root) { root.querySelectorAll('.track').forEach(tr => { const sb = tr.nextElementSibling; if (!sb || !sb.classList.contains('sbar')) return; const th = sb.firstElementChild;
+  const upd = () => { const cw = tr.clientWidth, sw = tr.scrollWidth; if (sw <= cw + 2) { sb.style.visibility = 'hidden'; return; } sb.style.visibility = ''; const w = Math.max(24, sb.clientWidth * cw / sw); th.style.width = w + 'px'; th.style.left = (sb.clientWidth - w) * tr.scrollLeft / (sw - cw) + 'px'; };
+  tr.addEventListener('scroll', upd, { passive: true }); upd(); }); }
+function wire(items) { // items[n] = {P (lazy fn), th}
+  $('listBody').querySelectorAll('.tile').forEach(b => { const it = items[+b.dataset.n]; if (!it) return; const P = it.P(), id = P.id, st = stOf(id); drawThumb(b.querySelector('canvas'), P.W, P.H, P.g, palOf(P), it.th, st, S.cur[id] && S.cur[id].b); b.onclick = it.go || (() => start(it.P())); });
+}
+function applyFocus() {
+  if (!FOCUS) return; const f = FOCUS; FOCUS = null;
+  const el = $('listBody').querySelector(`[data-id="${CSS.escape(f.id)}"]`); if (!el) return;
+  if (f.hi) el.classList.add('next');
+  requestAnimationFrame(() => { el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); });
+}
+function openList(title, fn) { $('listTitle').textContent = title; listView = fn; show('list'); $('list').scrollTop = 0; fn(); bars($('listBody')); applyFocus(); }
+$('list').querySelector('[data-back]').onclick = () => { const f = backStack.pop(); if (f) f(); else goHome(); };
+function refresh() { if (!$('home').classList.contains('hide')) renderHome(); else if (!$('list').classList.contains('hide') && listView) { const y = $('list').scrollTop, xs = [...$('listBody').querySelectorAll('.track')].map(t => t.scrollLeft); listView(); bars($('listBody')); $('list').scrollTop = y; $('listBody').querySelectorAll('.track').forEach((t, i) => t.scrollLeft = xs[i] || 0); } }
+
+// ---------- HOME ----------
+function goHome() { backStack = []; listView = null; show('home'); renderHome(); }
+function mosaic(cv, seed, pal, h) {
+  const r = HC.mulberry32(seed), w = cv.clientWidth || 300, d = Math.min(2, devicePixelRatio || 1); cv.width = w * d; cv.height = h * d; const c = cv.getContext('2d'); c.scale(d, d);
+  const cs = 13, W = Math.ceil(w / cs), H = Math.ceil(h / cs); c.fillStyle = '#F1ECE1'; c.fillRect(0, 0, w, h);
+  const seeds = Array.from({ length: 9 }, () => [r() * W, r() * H, pal[Math.floor(r() * pal.length)]]);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let b = null, bd = 1e9; for (const s of seeds) { const dd = (s[0] - x) ** 2 + (s[1] - y) ** 2 * 1.4; if (dd < bd) { bd = dd; b = s; } } c.fillStyle = b[2]; c.fillRect(x * cs, y * cs, cs - 1, cs - 1); }
+}
+function renderHome() {
+  const L = 'Drawingram', lc = ['#E8433F', '#F2B33D', '#3FA65A', '#3D63C8', '#F4B9C9', '#E8433F', '#F2B33D', '#3FA65A', '#3D63C8', '#F4B9C9'];
+  $('logo').innerHTML = [...L].map((ch, i) => `<span style="color:${lc[i]}">${ch}</span>`).join('');
+  $('pix').innerHTML = DEF_PAL.map(c => `<i style="background:${c}"></i>`).join('');
+  const p = curProf(); $('profBtn').innerHTML = `<span class="av" style="background:${p.c}">${esc(p.name[0] || '?').toUpperCase()}</span>${esc(p.name)}`;
+  // continue
+  const wip = Object.entries(S.cur).filter(([id, v]) => !S.done[id] && v && v.b).sort((a, b) => (b[1].u || 0) - (a[1].u || 0)).map(([id]) => puzzleById(id)).filter(Boolean).slice(0, 20);
+  $('cont').innerHTML = wip.length ? `<section class="shelf" style="margin-top:0"><h2>Continue</h2><div class="track" id="contT">${wip.map((P, n) => tileHTML(n, P.id, esc(P.name.length > 22 ? P.name.slice(0, 21) + '…' : P.name) + ' · ' + pct(P.id) + '%')).join('')}</div><div class="sbar"><i></i></div></section>` : '';
+  $('cont').querySelectorAll('.tile').forEach(b => { const P = wip[+b.dataset.n]; drawThumb(b.querySelector('canvas'), P.W, P.H, P.g, palOf(P), 120, 'wip', S.cur[P.id].b); b.onclick = () => start(P); });
+  bars($('cont'));
+  const pDone = PAINT.filter((_, i) => S.done['p' + i]).length;
+  const fT = FRESCO.reduce((a, f) => a + fTiles(f), 0), fD = FRESCO.reduce((a, f, fi) => a + Array.from({ length: fTiles(f) }, (_, t) => S.done['f' + fi + '-' + t] ? 1 : 0).reduce((x, y) => x + y, 0), 0);
+  const gT = PACKS.reduce((a, p) => a + p.items.length, 0), gD = PACKS.reduce((a, p) => a + p.items.filter((_, i) => S.done[p.key + '-' + i]).length, 0);
+  const cards = [['paint', 'Paintings', 'Pixel drawings to uncover.', pDone, PAINT.length, ['#F4B9C9', '#E8433F', '#F2B33D', '#3FA65A', '#7FC8E8']], ['fresco', 'Frescoes', 'Big pictures made of 10×15 grids.', fD, fT, ['#2E4A7A', '#F2B33D', '#E07A3A', '#5A3A6E', '#9FD0E8']], ['grids', 'Logic grids', '10×15 up to 25×35, relaxed to fiendish.', gD, gT, DEF_PAL]];
+  $('modes').innerHTML = cards.map(([k, t, d, a, b]) => `<button class="mode" data-m="${k}"><canvas></canvas><div class="mt"><b>${t}</b><span>${d}</span><div class="pbar"><i style="width:${b ? 100 * a / b : 0}%"></i></div><div class="cnt">${a} / ${b}</div></div></button>`).join('');
+  $('modes').querySelectorAll('.mode').forEach((b, n) => { mosaic(b.querySelector('canvas'), 7 + n * 31, cards[n][5], 130); b.onclick = () => ({ paint: showPaintings, fresco: showFrescoes, grids: showGrids })[b.dataset.m](); });
+  const all = Object.values(S.done), tt = all.reduce((a, v) => a + (v.t || 0), 0);
+  $('verBtn').textContent = 'Version ' + VER.v + ' · ' + VER.d + ' · What\'s new';
+  $('stats').innerHTML = `<div><b>${all.length}</b>grids painted</div><div><b>${fmt(tt)}</b>painting time</div>`;
+}
+$('profBtn').onclick = () => { renderProfiles(); open('profOv'); };
+$('gearBtn').onclick = openSettings;
+function renderProfiles() {
+  $('profList').innerHTML = PR.list.map((p, n) => `<div class="prow${p.id === PR.cur ? ' on' : ''}"><span class="av" style="background:${p.c}">${esc(p.name[0] || '?').toUpperCase()}</span><button class="nm" data-pick="${n}">${esc(p.name)}</button><button class="ic" data-ren="${n}" aria-label="Rename">✎</button>${PR.list.length > 1 ? `<button class="ic" data-del="${n}" aria-label="Delete">✕</button>` : ''}</div>`).join('');
+  $('profList').querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { switchProfile(PR.list[+b.dataset.pick].id); renderProfiles(); renderHome(); });
+  $('profList').querySelectorAll('[data-ren]').forEach(b => b.onclick = () => { const p = PR.list[+b.dataset.ren], n = prompt('Profile name', p.name); if (n && n.trim()) { p.name = n.trim().slice(0, 20); saveProfiles(); renderProfiles(); renderHome(); } });
+  $('profList').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const p = PR.list[+b.dataset.del]; if (!confirm('Delete ' + p.name + ' and all their saves?')) return; try { localStorage.removeItem('drawingram.save.' + p.id); } catch (e) {} PR.list.splice(+b.dataset.del, 1); if (PR.cur === p.id) switchProfile(PR.list[0].id); saveProfiles(); renderProfiles(); renderHome(); });
+}
+$('profAdd').onclick = () => { const n = prompt('New profile name'); if (!n || !n.trim()) return; const id = 'p' + Date.now().toString(36); PR.list.push({ id, name: n.trim().slice(0, 20), c: AV[PR.list.length % AV.length] }); switchProfile(id); renderProfiles(); renderHome(); };
+$('profClose').onclick = () => close('profOv');
+$('verBtn').onclick = () => { $('logBody').innerHTML = CHANGELOG.map(c => `<h3>${c.v}</h3><ul>${c.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`).join(''); open('logOv'); };
+$('logClose').onclick = () => close('logOv');
+// ---------- updates (installed web app) ----------
+let NEWV = null;
+async function checkUpdate(manual) {
+  if (manual) $('updBtn').textContent = 'Checking…';
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0; const j = await r.json();
+    if (j.b !== VER.b) { NEWV = j; $('updBanner').textContent = 'Version ' + j.v + ' is ready · tap to update'; $('updBanner').classList.remove('hide'); if (manual) doUpdate(); }
+    else if (manual) $('updBtn').textContent = '✓ Up to date';
+  } catch (e) { if (manual) $('updBtn').textContent = 'Offline · try again'; }
+  if (manual) setTimeout(() => { $('updBtn').textContent = '↻ Check for update'; }, 2500);
+}
+async function doUpdate() {
+  persist(); flush(); $('updBanner').textContent = 'Updating…';
+  try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); } catch (e) {}
+  try { for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
+  location.replace(location.pathname + '?u=' + (NEWV ? NEWV.b : Date.now()));
+}
+function initUpdate() {
+  $('updBtn').classList.remove('hide'); $('updBtn').onclick = () => checkUpdate(true); $('updBanner').onclick = doUpdate;
+  if (location.search.includes('u=')) history.replaceState(null, '', location.pathname);
+  checkUpdate(false); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(false); });
+}
+
+// ---------- LISTS ----------
+function showPaintings() {
+  backStack = [];
+  openList('Paintings', () => {
+    const groups = {}; PAINT.forEach((p, i) => (groups[p.W + '×' + p.H] ||= []).push(i));
+    const items = []; let html = '';
+    for (const [sz, idx] of Object.entries(groups)) {
+      const big = idx.length > 10, th = sz === '10×15' ? (big ? 120 : 150) : (big ? 128 : 160), d = idx.filter(i => S.done['p' + i]).length;
+      html += shelfHTML(sz, idx.length + ' paintings', d + ' / ' + idx.length, idx.map(i => { const n = items.length, id = 'p' + i; items.push({ P: () => paintPuzzle(i), th }); return tileHTML(n, id, S.done[id] ? esc(PAINT[i].name) : stOf(id) === 'wip' ? pct(id) + '%' : '#' + (i + 1)); }).join(''), big ? 2 : 1);
+    }
+    $('listBody').innerHTML = html; wire(items);
+  });
+}
+function showGrids() {
+  backStack = [];
+  openList('Logic grids', () => {
+    const items = []; let html = '';
+    PACKS.forEach((pk, pi) => {
+      const d = pk.items.filter((_, j) => S.done[pk.key + '-' + j]).length, th = pk.W <= 10 ? 96 : pk.W <= 15 ? 104 : 112;
+      const sub = `${pk.k} colors · ${pk.diff}${pk.myst ? ' · mystery clues' : ''}`;
+      html += shelfHTML(pk.name.replace(/^\d+×\d+ /, m => m), sub, d + ' / ' + pk.items.length, pk.items.map((it, j) => { const n = items.length, id = pk.key + '-' + j; items.push({ P: () => packPuzzle(pi, j), th }); return tileHTML(n, id, S.done[id] ? fmt(S.done[id].t) : stOf(id) === 'wip' ? pct(id) + '%' : '#' + (j + 1)); }).join(''), 1);
+    });
+    $('listBody').innerHTML = html; wire(items);
+  });
+}
+function drawFresco(cv, fi, w) {
+  const f = FRESCO[fi], d = Math.min(2, devicePixelRatio || 1), cs = w / f.W, h = cs * f.H; cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv.style.width = w + 'px'; cv.style.height = h + 'px'; const c = cv.getContext('2d'); c.scale(d, d);
+  const tx = f.W / 10, ty = f.H / 15;
+  for (let j = 0; j < ty; j++) for (let i = 0; i < tx; i++) {
+    const ti = j * tx + i, x0 = i * 10 * cs, y0 = j * 15 * cs, id = 'f' + fi + '-' + ti;
+    if (S.done[id]) { for (let y = 0; y < 15; y++) for (let x = 0; x < 10; x++) { c.fillStyle = f.pal[+f.g[(j * 15 + y) * f.W + i * 10 + x]]; c.fillRect(x0 + x * cs, y0 + y * cs, cs + .5, cs + .5); } }
+    else { checker(c, x0, y0, 10 * cs, 15 * cs, 4); if (S.cur[id] && S.cur[id].b) paintCells(c, x0, y0, cs, 10, 15, S.cur[id].b, frescoTile(fi, ti).pal); }
+  }
+  c.strokeStyle = 'rgba(0,0,0,.3)'; c.lineWidth = 1;
+  for (let i = 1; i < tx; i++) { c.beginPath(); c.moveTo(i * 10 * cs, 0); c.lineTo(i * 10 * cs, h); c.stroke(); }
+  for (let j = 1; j < ty; j++) { c.beginPath(); c.moveTo(0, j * 15 * cs); c.lineTo(w, j * 15 * cs); c.stroke(); }
+  return { cs, tx, ty };
+}
+function showFrescoes() {
+  backStack = [];
+  openList('Frescoes', () => {
+    const groups = {}; FRESCO.forEach((f, fi) => (groups[fTiles(f) <= 9 ? 'Small' : fTiles(f) <= 12 ? 'Medium' : 'Large'] ||= []).push(fi));
+    let html = '';
+    for (const g of ['Small', 'Medium', 'Large']) { const idx = groups[g]; if (!idx) continue;
+      html += shelfHTML(g, idx.length + ' frescoes', '', idx.map(fi => { const f = FRESCO[fi], T = fTiles(f), d = Array.from({ length: T }, (_, t) => S.done['f' + fi + '-' + t] ? 1 : 0).reduce((a, b) => a + b, 0), w = Array.from({ length: T }, (_, t) => S.cur['f' + fi + '-' + t] && !S.done['f' + fi + '-' + t] ? 1 : 0).some(Boolean);
+        return `<button class="tile ${d === T ? 'done' : d || w ? 'wip' : ''}" data-fi="${fi}" data-id="fresco${fi}"><div class="fr"><canvas></canvas></div><small>${esc(f.name)} · ${d}/${T}</small>${d === T ? '<span class="bd">✓</span>' : ''}</button>`; }).join(''), 1); }
+    $('listBody').innerHTML = html;
+    $('listBody').querySelectorAll('.tile').forEach(b => { const fi = +b.dataset.fi, f = FRESCO[fi]; drawFresco(b.querySelector('canvas'), fi, Math.round(210 * f.W / f.H)); b.onclick = () => showFresco(fi); });
+  });
+}
+function showFresco(fi, hiTile) {
+  backStack = [showFrescoes]; const f = FRESCO[fi];
+  openList(f.name, () => {
+    const T = fTiles(f), d = Array.from({ length: T }, (_, t) => S.done['f' + fi + '-' + t] ? 1 : 0).reduce((a, b) => a + b, 0);
+    $('listBody').innerHTML = `<div class="note" style="text-align:center">${d} / ${T} sections painted · tap a section to paint it</div><div class="fwrap"><div class="fr"><canvas id="frescoCv"></canvas></div></div>`;
+    const cv = $('frescoCv'), top = cv.getBoundingClientRect().top, maxW = Math.min(innerWidth - 50, 940), w = Math.floor(Math.min(maxW, (innerHeight - top - 40) * f.W / f.H));
+    const geo = drawFresco(cv, fi, w);
+    if (hiTile != null && hiTile >= 0) { const hi = document.createElement('div'); hi.className = 'thi'; const x = hiTile % geo.tx, y = Math.floor(hiTile / geo.tx); Object.assign(hi.style, { left: 6 + x * 10 * geo.cs - 3 + 'px', top: 6 + y * 15 * geo.cs - 3 + 'px', width: 10 * geo.cs + 6 + 'px', height: 15 * geo.cs + 6 + 'px' }); cv.parentNode.appendChild(hi); }
+    cv.onclick = e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / (10 * geo.cs), y = (e.clientY - r.top) / (15 * geo.cs); const ti = Math.floor(y) * geo.tx + Math.floor(x); if (x >= 0 && y >= 0 && ti >= 0 && ti < geo.tx * geo.ty) start(frescoTile(fi, ti)); };
+  });
+}
+
+// ---------- GAME ----------
+let G = null;
+const cv = $('cv'), ctx = cv.getContext('2d');
+let V = { cs: 30, ox: 0, oy: 0, fitCs: 30, user: false }, CW = 0, CH = 0, DPR = 1;
+const pal = () => palOf(G.P);
+function shade() {
+  const v = SHADES[S.opts.bg], c = x => { x = Math.max(0, Math.min(255, Math.round(x))); return `rgb(${x},${x},${x})`; }, dark = v < 128;
+  return { stage: c(v), grid: c(v), band: [c(v), c(v * .95)], dash: c(v * .945), line: c(v * .86), disc: c(v * .81), rim: c(Math.min(255, v * 1.08 + 4)), shadow: 'rgba(0,0,0,.55)', bad: '#E3263B', dark };
+}
+function start(P) {
+  const sol = Int8Array.from(P.g, ch => +ch), hidden = parseHidden(P.h);
+  const cl = HC.cluesWithHidden({ W: P.W, H: P.H, k: P.k, grid: Array.from(sol), hidden });
+  const B = new Int8Array(P.W * P.H).fill(-1), cur = S.cur[P.id];
+  if (cur && cur.b && cur.b.length === B.length) for (let i = 0; i < B.length; i++) B[i] = cur.b[i] === '.' ? -1 : +cur.b[i];
+  G = { P, sol, cl, B, undo: [], t: cur ? cur.t : 0, brush: 0, won: false, fx: [], grow: new Map(), status: null, hyp: null, hypMark: null, rb: false, rbUsed: cur ? cur.rb || 0 : 0 };
+  close('winOv'); show('play'); buildBrushes(); resize(); fit(); setBrush(0); setHyp(); $('timer').textContent = fmt(G.t);
+  $('rbCount').textContent = G.rbUsed; $('rbCount').classList.toggle('hide', !G.rbUsed);
+  G.needZoom = V.cs < 18; updateStatus(); draw();
+  if (G.needZoom && !S.opts.zoom) setTimeout(() => toast('Bigger than this screen: pinch to zoom'), 400);
+  if (isSolved()) win(true);
+}
+function boardStr() { const b = G.hyp ? G.hyp.base : G.B; let s = ''; for (const v of b) s += v < 0 ? '.' : v; return s; }
+function persist() { if (!G || G.won) return; if (boardStr().replace(/\./g, '') === '' && !S.cur[G.P.id]) return; S.cur[G.P.id] = { b: boardStr(), t: G.t, rb: G.rbUsed, u: Date.now() }; save(); sync(G.P.id); }
+function leave(focusNext) {
+  persist(); const P = G && G.P, f = P && P.from; let nx = null;
+  if (P) { nx = focusNext ? nextOf(f) : P; }
+  G = null;
+  if (f && f.t === 'fresco') { showFresco(f.fi, focusNext && nx && nx.from.fi === f.fi ? nx.from.ti : -1); return; }
+  if (nx) FOCUS = { id: nx.id, hi: !!focusNext };
+  if (f && f.t === 'pack') showGrids(); else if (f && f.t === 'paint') showPaintings(); else goHome();
+}
+$('backBtn').onclick = () => leave(false);
+setInterval(() => { if (G && !G.won && !document.hidden && !$('play').classList.contains('hide') && $('pauseOv').classList.contains('hide') && $('setOv').classList.contains('hide')) { G.t++; $('timer').textContent = fmt(G.t); if (G.t % 10 === 0) persist(); } }, 1000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { persist(); flush(); } });
+addEventListener('pagehide', () => { persist(); flush(); });
+
+// brushes
+const brushSvg = c => `<svg viewBox="0 0 40 40"><g transform="rotate(-28 20 20)"><rect x="16" y="2" width="8" height="15" rx="3" fill="#E8A266"/><rect x="13" y="15" width="14" height="6" rx="1.5" fill="#CFCFCF"/><path d="M11 21h18l1 13c-1.5 2-3 0-4.5 2s-3 0-4.5 2-3 0-4.5-2-3 0-4.5-2z" fill="${c}" stroke="rgba(0,0,0,.25)" stroke-width="1"/></g></svg>`;
+function buildBrushes() { $('brushes').innerHTML = pal().map((c, x) => `<button class="bb" data-b="${x}" aria-label="Color ${x + 1}">${brushSvg(c)}</button>`).join(''); [...$('brushes').children].forEach(b => b.onclick = () => setBrush(+b.dataset.b, 'bar')); }
+$('eraser').onclick = () => setBrush(-1);
+function setBrush(b, src) {
+  if (!G || b >= G.P.k) return;
+  if (b >= 0 && (src === 'bar' || (src === 'clue' && b !== G.brush))) G.pulse = { x: b, t: performance.now() }; G.brush = b; G.rb = false; $('rbBtn').classList.remove('on');
+  [...$('brushes').children].forEach(el => el.classList.toggle('on', +el.dataset.b === b)); $('eraser').classList.toggle('on', b < 0);
+  const col = b < 0 ? '#6E6E6E' : pal()[b]; $('play').style.setProperty('--br', col); setBar(col); draw();
+}
+function updateStatus() { if (!G) return; $('undoBtn').disabled = !G.undo.length; G.status = lineStatus(); }
+function lineStatus() {
+  const { W, H, k } = G.P, B = G.B, out = { rows: [], cols: [] };
+  const ev = (get, n, clue) => {
+    const cnt = new Array(k).fill(0), runs = new Array(k).fill(0), first = new Array(k).fill(-1), last = new Array(k).fill(-1); let prev = -2, filled = 0;
+    for (let i = 0; i < n; i++) { const v = get(i); if (v >= 0) { filled++; cnt[v]++; if (v !== prev) runs[v]++; if (first[v] < 0) first[v] = i; last[v] = i; } prev = v; }
+    const st = [];
+    for (let x = 0; x < k; x++) { const c = clue.cnt[x]; let s = 0;
+      if (c < 0) s = filled === n ? 1 : 0; else if (cnt[x] > c) s = 2;
+      else if (c >= 2 && clue.runs[x] === 1 && cnt[x] > 0 && last[x] - first[x] + 1 > c) s = 3;
+      else if (c >= 2 && clue.runs[x] === 2 && cnt[x] === c && runs[x] === 1) s = 3;
+      else if (cnt[x] === c && c > 0) s = 1;
+      st.push(s); }
+    return st;
+  };
+  for (let r = 0; r < H; r++) out.rows.push(ev(i => B[r * W + i], W, G.cl.rows[r]));
+  for (let c = 0; c < W; c++) out.cols.push(ev(i => B[i * W + c], H, G.cl.cols[c]));
+  return out;
+}
+
+// layout: always MAXK clue slots, clues packed next to the grid
+const ssOf = cs => Math.max(14, Math.min(64, cs * 0.88));
+function metrics(cs) { const ss = ssOf(cs), off = MAXK - G.P.k; return { ss, off, gw: MAXK * ss + 8, gh: MAXK * ss + 8 }; }
+function resize() { const r = $('stage').getBoundingClientRect(); DPR = devicePixelRatio || 1; CW = r.width; CH = r.height; cv.width = Math.round(CW * DPR); cv.height = Math.round(CH * DPR); }
+function fit() { if (!G) return; const { W, H } = G.P; let cs = 30; for (let i = 0; i < 8; i++) { const m = metrics(cs); cs = Math.min((CW - m.gw - 20) / W, (CH - m.gh - 20) / H, 70); } const m = metrics(cs); V.cs = cs; V.fitCs = cs; V.user = false; V.ox = (CW - (m.gw + W * cs)) / 2 + m.gw; V.oy = (CH - (m.gh + H * cs)) / 2 + m.gh; }
+function clampView() { const { W, H } = G.P, m = metrics(V.cs); V.ox = Math.max(Math.min(V.ox, CW - 80), m.gw + 80 - W * V.cs); V.oy = Math.max(Math.min(V.oy, CH - 80), m.gh + 80 - H * V.cs); }
+new ResizeObserver(() => { if (!G) return; resize(); if (!V.user) fit(); else clampView(); draw(); }).observe($('stage'));
+
+// ---------- drawing ----------
+let raf = 0; function draw() { if (!raf) raf = requestAnimationFrame(render); }
+const GROW_MS = 110, HYP_SC = .6, MARK_MS = 2600, MARK_FADE = 600;
+// unit felt tile, built once and scaled per cell
+const TILE = (() => { const p = new Path2D(), g = .022, a = .021, n = 4, N = 48, e = t => g + a * (1 - Math.cos(2 * Math.PI * n * (t - .1)));
+  const pts = []; for (let i = 0; i < N; i++) { const t = i / N; pts.push([t, e(t)]); } for (let i = 0; i < N; i++) { const t = i / N; pts.push([1 - e(t), t]); } for (let i = 0; i < N; i++) { const t = i / N; pts.push([1 - t, 1 - e(t)]); } for (let i = 0; i < N; i++) { const t = i / N; pts.push([e(t), 1 - t]); }
+  pts.forEach(([x, y], i) => i ? p.lineTo(x, y) : p.moveTo(x, y)); p.closePath(); return p; })();
+let SHADE_G = null;
+function tileAt(x, y, w, col) {
+  ctx.setTransform(DPR * w, 0, 0, DPR * w, DPR * x, DPR * y); ctx.fillStyle = col; ctx.fill(TILE);
+  if (!SHADE_G) { SHADE_G = ctx.createLinearGradient(0, 0, 0, 1); SHADE_G.addColorStop(0, 'rgba(255,255,255,.07)'); SHADE_G.addColorStop(.25, 'rgba(255,255,255,0)'); SHADE_G.addColorStop(1, 'rgba(0,0,0,.09)'); }
+  ctx.fillStyle = SHADE_G; ctx.fill(TILE); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+function render() {
+  raf = 0; if (!G) return; if (!G.status) G.status = lineStatus();
+  const { W, H, k } = G.P, t = shade(), P = pal(), { cs, ox, oy } = V, m = metrics(cs), B = G.B, now = performance.now(); let anim = false;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = t.stage; ctx.fillRect(0, 0, CW, CH);
+  const gx = Math.max(0, ox - m.gw), gy = Math.max(0, oy - m.gh);
+  const c0 = Math.max(0, Math.floor(-ox / cs)), c1 = Math.min(W, Math.ceil((CW - ox) / cs)), r0 = Math.max(0, Math.floor(-oy / cs)), r1 = Math.min(H, Math.ceil((CH - oy) / cs));
+  ctx.fillStyle = t.grid; ctx.fillRect(ox, oy, W * cs, H * cs);
+  ctx.strokeStyle = t.dash; ctx.lineWidth = Math.max(1.5, cs * .085); ctx.setLineDash([cs * .14, cs * .064]); ctx.lineDashOffset = -cs * .03; ctx.beginPath();
+  for (let c = 1; c < W; c++) if (c % 5) { ctx.moveTo(ox + c * cs, oy); ctx.lineTo(ox + c * cs, oy + H * cs); }
+  for (let r = 1; r < H; r++) if (r % 5) { ctx.moveTo(ox, oy + r * cs); ctx.lineTo(ox + W * cs, oy + r * cs); }
+  ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
+  const base = G.hyp ? G.hyp.base : null;
+  for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) {
+    const i = r * W + c, v = B[i]; if (v < 0) continue;
+    const hyp = base && base[i] !== v; let sc = hyp ? HYP_SC : 1; const g0 = G.grow.get(i);
+    if (g0 !== undefined) { const f = (now - g0) / GROW_MS; if (f >= 1) G.grow.delete(i); else { sc *= .5 + .5 * (1 - (1 - f) ** 3); anim = true; } }
+    const w = cs * sc, x = ox + c * cs + (cs - w) / 2, y = oy + r * cs + (cs - w) / 2;
+    tileAt(x, y, w, P[v]);
+    if (S.opts.mist && v !== G.sol[i]) { ctx.strokeStyle = lum(P[v]) > .4 ? '#000' : '#fff'; ctx.lineWidth = Math.max(2, cs * .08); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x + w * .3, y + w * .3); ctx.lineTo(x + w * .7, y + w * .7); ctx.moveTo(x + w * .7, y + w * .3); ctx.lineTo(x + w * .3, y + w * .7); ctx.stroke(); }
+  }
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  // after a rejected hypothesis: the first tested cell stays visible a moment, then fades out
+  if (G.hypMark) { const hm = G.hypMark, age = now - hm.t; if (age > MARK_MS + MARK_FADE || B[hm.i] >= 0) G.hypMark = null; else { anim = true; const a = age < MARK_MS ? 1 : 1 - (age - MARK_MS) / MARK_FADE, r = hm.i / W | 0, c = hm.i % W, w = cs * HYP_SC; ctx.globalAlpha = a; tileAt(ox + c * cs + (cs - w) / 2, oy + r * cs + (cs - w) / 2, w, P[hm.c]); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.globalAlpha = 1; } }
+  // paint splash: a few droplets per newly painted cell, no motion
+  if (G.fx.length) { G.fx = G.fx.filter(f => now - f.t < 260); for (const f of G.fx) { const age = now - f.t; if (age < 0) { anim = true; continue; } anim = true; ctx.globalAlpha = age < 90 ? .55 : .55 * (1 - (age - 90) / 170); ctx.fillStyle = P[f.v]; ctx.beginPath(); ctx.arc(ox + f.x * cs, oy + f.y * cs, f.r * cs, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; }
+  ctx.strokeStyle = t.line; ctx.lineWidth = 1.3; ctx.beginPath();
+  for (let c = 5; c < W; c += 5) { ctx.moveTo(ox + c * cs, oy); ctx.lineTo(ox + c * cs, oy + H * cs); }
+  for (let r = 5; r < H; r += 5) { ctx.moveTo(ox, oy + r * cs); ctx.lineTo(ox + W * cs, oy + r * cs); }
+  ctx.stroke(); ctx.lineWidth = 1.5; ctx.strokeRect(ox, oy, W * cs, H * cs);
+  // clue margins, bands carried across
+  ctx.fillStyle = t.stage; ctx.fillRect(0, 0, CW, Math.max(0, gy)); ctx.fillRect(0, 0, Math.max(0, gx), CH);
+  for (let r = r0; r < r1; r++) { ctx.fillStyle = t.band[r & 1]; ctx.fillRect(gx, oy + r * cs, m.gw, cs + .5); }
+  for (let c = c0; c < c1; c++) { ctx.fillStyle = t.band[c & 1]; ctx.fillRect(ox + c * cs, gy, cs + .5, m.gh); }
+  ctx.fillStyle = t.stage; ctx.fillRect(gx, gy, m.gw, m.gh);
+  ctx.strokeStyle = t.line; ctx.lineWidth = 1.5; ctx.strokeRect(gx, oy, m.gw, H * cs); ctx.strokeRect(ox, gy, W * cs, m.gh);
+  ctx.lineWidth = 1.3; ctx.beginPath();
+  for (let r = 5; r < H; r += 5) { ctx.moveTo(gx, oy + r * cs); ctx.lineTo(ox, oy + r * cs); }
+  for (let c = 5; c < W; c += 5) { ctx.moveTo(ox + c * cs, gy); ctx.lineTo(ox + c * cs, oy); }
+  ctx.stroke();
+  const st = G.status, ss = m.ss, d = ss;
+  for (let r = r0; r < r1; r++) { const L = G.cl.rows[r], cy = oy + r * cs + cs / 2; if (cy < gy + m.gh - cs / 2) continue; const S2 = st.rows[r];
+    for (let x = 0; x < k; x++) if (L.cnt[x] !== 0 || S2[x] === 2) clue(gx + 4 + (m.off + x) * ss + ss / 2, cy, d, x, L, S2[x], t); }
+  for (let c = c0; c < c1; c++) { const L = G.cl.cols[c], cx = ox + c * cs + cs / 2; if (cx < gx + m.gw - cs / 2) continue; const S2 = st.cols[c];
+    for (let x = 0; x < k; x++) if (L.cnt[x] !== 0 || S2[x] === 2) clue(cx, gy + 4 + (m.off + x) * ss + ss / 2, d, x, L, S2[x], t); }
+  if (G.pulse) { if (performance.now() - G.pulse.t < PULSE[PULSE.length - 1] + PULSE_MS + 20) anim = true; else G.pulse = null; }
+  if (anim) draw();
+}
+const PULSE = [0], PULSE_MS = 180;
+function pulseScale(x, now) { const p = G && G.pulse; if (!p || p.x !== x) return 1; let s = 1; for (const o of PULSE) { const f = (now - p.t - o) / PULSE_MS; if (f >= 0 && f < 1) s = 1 + .24 * (f < .22 ? f / .22 : 1 - (f - .22) / .78); } return s; }
+const DIGR = {};
+function digitRatio(g) { const k = FONT()[0]; if (DIGR[k]) return DIGR[k]; const f = g.font; g.font = fontStr(100); const m = g.measureText('0123456789'); g.font = f; const r = (m.actualBoundingBoxAscent || 72) / 100; if (document.fonts && document.fonts.check(fontStr(100))) DIGR[k] = r; return r; }
+function clue(cx, cy, d, x, L, state, t, c2d) {
+  const g = c2d || ctx; if (state === 1) return;
+  if (!c2d) { const k = pulseScale(x, performance.now()); if (k !== 1) d *= k; }
+  const col = (c2d ? DEF_PAL : pal())[x], c = L.cnt[x], r = d / 2;
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  const txt0 = c < 0 ? '?' : String(c); let fs = d * .7 / digitRatio(g); g.font = fontStr(fs); let mt = g.measureText(txt0);
+  if (mt.width > d * .9) { fs *= d * .9 / mt.width; g.font = fontStr(fs); mt = g.measureText(txt0); }
+  const ty = cy + ((mt.actualBoundingBoxAscent || fs * .7) - (mt.actualBoundingBoxDescent || 0)) / 2;
+  if (c >= 2 && L.runs[x] === 1) { const rr = d * .47; g.fillStyle = t.disc; g.beginPath(); g.arc(cx, cy, rr, 0, 7); g.fill(); g.strokeStyle = t.rim; g.lineWidth = Math.max(1, d * .028); g.stroke(); }
+  if (c < 0) { g.setLineDash([2.5, 2.5]); g.strokeStyle = col; g.lineWidth = 1.6; g.beginPath(); g.arc(cx, cy, d * .47, 0, 7); g.stroke(); g.setLineDash([]); }
+  const txt = c < 0 ? '?' : String(c);
+  const sh = Math.max(1.2, d * .045); g.fillStyle = t.shadow; g.fillText(txt, cx + sh * .8, ty + sh);
+  g.fillStyle = col; g.fillText(txt, cx, ty);
+  if (state === 2) { g.strokeStyle = t.bad; g.lineWidth = Math.max(2.5, d * .12); g.lineCap = 'round'; g.beginPath(); g.moveTo(cx - r * .8, cy + r * .55); g.lineTo(cx + r * .8, cy - r * .55); g.stroke(); }
+  else if (state === 3) { const br = Math.max(6, d * .26), bx = cx + r * .75, by = cy - r * .75; g.fillStyle = t.bad; g.beginPath(); g.arc(bx, by, br, 0, 7); g.fill(); g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.font = `900 ${Math.round(br * 1.7)}px "Nunito",sans-serif`; g.fillText('!', bx, by + br * .08); }
+}
+
+// ---------- input ----------
+const ptrs = new Map(); let mode = null, stroke = null, pinch = null, pend = null;
+const pt = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+function cellAt(x, y) { const m = metrics(V.cs), gx = Math.max(0, V.ox - m.gw), gy = Math.max(0, V.oy - m.gh); if (x < gx + m.gw || y < gy + m.gh) return -1; const c = Math.floor((x - V.ox) / V.cs), r = Math.floor((y - V.oy) / V.cs); if (c < 0 || r < 0 || c >= G.P.W || r >= G.P.H) return -1; return r * G.P.W + c; }
+function clueAt(px, py) {
+  const { W, H, k } = G.P, m = metrics(V.cs), ss = m.ss, gx = Math.max(0, V.ox - m.gw), gy = Math.max(0, V.oy - m.gh);
+  const pick = (L, slot) => { const x = slot - m.off; return x >= 0 && x < k && L.cnt[x] > 0 ? x : -1; }; // hidden (?) clues are not selectable
+  if (px >= gx && px < gx + m.gw && py >= gy + m.gh) { const r = Math.floor((py - V.oy) / V.cs); if (r < 0 || r >= H) return -1; return pick(G.cl.rows[r], Math.floor((px - gx - 4) / ss)); }
+  if (py >= gy && py < gy + m.gh && px >= gx + m.gw) { const c = Math.floor((px - V.ox) / V.cs); if (c < 0 || c >= W) return -1; return pick(G.cl.cols[c], Math.floor((py - gy - 4) / ss)); }
+  return -1;
+}
+function splash(i, delay) {
+  const W = G.P.W, r = i / W | 0, c = i % W, v = G.B[i], t = performance.now() + (delay || 0), n = 2 + (Math.random() * 2 | 0);
+  for (let q = 0; q < n; q++) { const a = Math.random() * 6.283, d = .5 + Math.random() * .18; G.fx.push({ x: c + .5 + Math.cos(a) * d, y: r + .5 + Math.sin(a) * d, r: .03 + Math.random() * .04, v, t }); }
+}
+function beginStroke(i, ts, p) { stroke = { ch: new Map(), seen: new Set(), nv: G.brush, young: true, ts, last: p }; addCell(i); updateStatus(); draw(); }
+function addCell(i) {
+  if (stroke.seen.has(i)) return; stroke.seen.add(i);
+  const old = G.B[i], repaint = !!S.opts.repaint;
+  if (stroke.nv >= 0) { if (old === stroke.nv || (old >= 0 && !repaint)) return; }
+  else { if (old < 0) return; if (G.hyp && G.hyp.base[i] === old) return; /* in hypothesis mode the eraser only clears hypothesis cells */ }
+  stroke.ch.set(i, old); G.B[i] = stroke.nv;
+  if (stroke.nv >= 0) { splash(i); G.grow.set(i, performance.now()); }
+  if (G.hyp && G.hyp.first < 0 && stroke.nv >= 0) G.hyp.first = i;
+  if (G.hypMark && G.hypMark.i === i) G.hypMark = null;
+}
+function extendStroke(p) { // free path: every cell the finger crosses
+  const a = stroke.last, dx = p.x - a.x, dy = p.y - a.y, n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / (V.cs / 3))); let any = false;
+  for (let s = 1; s <= n; s++) { const i = cellAt(a.x + dx * s / n, a.y + dy * s / n); if (i >= 0) { const before = stroke.ch.size; addCell(i); if (stroke.ch.size !== before) any = true; } }
+  stroke.last = p; if (Math.hypot(dx, dy) > 2) stroke.young = false; if (any) { updateStatus(); draw(); }
+}
+function commitStroke() { if (!stroke) return; if (stroke.ch.size) { for (const [i, old] of stroke.ch) G.undo.push([[i, old, G.B[i]]]); afterChange(); } stroke = null; }
+function revertStroke() { if (!stroke) return; for (const [i, old] of stroke.ch) G.B[i] = old; stroke = null; G.fx = []; updateStatus(); draw(); }
+function afterChange() { updateStatus(); draw(); persist(); if (isSolved()) { if (G.hyp) G.hyp = null, setHyp(); win(false); } }
+function isSolved() { const B = G.B, s = G.sol; for (let i = 0; i < B.length; i++) if (B[i] !== s[i]) return false; return true; }
+const zoomOK = () => !!(S.opts.zoom || (G && G.needZoom));
+cv.addEventListener('pointerdown', e => {
+  if (!G || G.won) return; try { cv.setPointerCapture(e.pointerId); } catch (_) {} const p = pt(e); ptrs.set(e.pointerId, p);
+  if (ptrs.size === 2) { if (mode === 'paint') { if (stroke && stroke.young && e.timeStamp - stroke.ts < 350) revertStroke(); else commitStroke(); } pend = null; if (!zoomOK()) { mode = 'idle'; return; } const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; mode = 'pinch'; return; }
+  if (ptrs.size > 2) return;
+  const i = cellAt(p.x, p.y);
+  if (i >= 0 && G.rb) { reveal(i); mode = 'idle'; return; }
+  if (i >= 0) { mode = 'paint'; beginStroke(i, e.timeStamp, p); }
+  else { mode = 'pend'; pend = { clue: clueAt(p.x, p.y), ts: e.timeStamp }; }
+});
+cv.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId) || !G) return; const p = pt(e); ptrs.set(e.pointerId, p);
+  if (mode === 'paint' && stroke) extendStroke(p);
+  else if (mode === 'pend' && !G.rb) { const i = cellAt(p.x, p.y); if (i >= 0) { mode = 'paint'; pend = null; beginStroke(i, e.timeStamp, p); stroke.young = false; } }
+  else if (mode === 'pinch' && ptrs.size >= 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; zoomAt(pinch.mx, pinch.my, d / pinch.d); V.ox += mx - pinch.mx; V.oy += my - pinch.my; pinch = { d, mx, my }; clampView(); draw(); }
+});
+function up(e) { if (!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); if (mode === 'paint') commitStroke(); else if (mode === 'pend' && pend && pend.clue >= 0 && e.type === 'pointerup') setBrush(pend.clue, 'clue'); if (!ptrs.size) { mode = null; pinch = null; pend = null; } else if (mode === 'pinch') mode = 'idle'; }
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('contextmenu', e => e.preventDefault());
+function zoomAt(x, y, f) { const n = Math.max(V.fitCs * .6, Math.min(90, V.cs * f)); f = n / V.cs; V.ox = x - (x - V.ox) * f; V.oy = y - (y - V.oy) * f; V.cs = n; V.user = true; }
+cv.addEventListener('wheel', e => { if (!G) return; e.preventDefault(); if (!zoomOK()) return; const p = pt(e); if (e.ctrlKey || e.metaKey) zoomAt(p.x, p.y, Math.exp(-e.deltaY * .01)); else { V.ox -= e.deltaX; V.oy -= e.deltaY; V.user = true; } clampView(); draw(); }, { passive: false });
+['gesturestart', 'gesturechange'].forEach(tp => document.addEventListener(tp, e => e.preventDefault()));
+
+// ---------- toolbar ----------
+function doUndo() { if (!G) return; if (G.hyp && G.undo.length <= G.hyp.undoLen) return; const s = G.undo.pop(); if (!s) return; for (const [i, old] of s) G.B[i] = old; if (G.hyp && G.hyp.first >= 0 && G.B[G.hyp.first] === G.hyp.base[G.hyp.first]) G.hyp.first = -1; afterChange(); }
+$('undoBtn').onclick = doUndo;
+$('bgBtn').onclick = () => { S.opts.bg = (S.opts.bg + 1) % SHADES.length; save(); draw(); };
+$('rbBtn').onclick = () => { if (!G || G.hyp) return; G.rb = !G.rb; $('rbBtn').classList.toggle('on', G.rb); toast(G.rb ? 'Tap a cell: its row and column get painted' : ''); };
+function reveal(i) {
+  const { W, H } = G.P, r = i / W | 0, c = i % W, ch = [];
+  const cells = []; for (let q = 0; q < W; q++) cells.push(r * W + q); for (let q = 0; q < H; q++) if (q !== r) cells.push(q * W + c);
+  for (const j of cells) if (G.B[j] !== G.sol[j]) { ch.push([j, G.B[j], G.sol[j]]); G.B[j] = G.sol[j]; splash(j, (Math.abs((j / W | 0) - r) + Math.abs(j % W - c)) * 18); }
+  if (ch.length) G.undo.push(ch);
+  G.rb = false; G.rbUsed++; $('rbBtn').classList.remove('on'); $('rbCount').textContent = G.rbUsed; $('rbCount').classList.toggle('hide', !G.rbUsed);
+  afterChange();
+}
+function setHyp() { $('hypBtn').classList.toggle('on', !!(G && G.hyp)); $('rbBtn').disabled = !!(G && G.hyp); }
+$('hypBtn').onclick = () => { if (!G) return; if (!G.hyp) { G.hyp = { base: Int8Array.from(G.B), undoLen: G.undo.length, first: -1 }; G.rb = false; $('rbBtn').classList.remove('on'); G.hypMark = null; setHyp(); toast('Hypothesis: paint to test an idea'); } else if (!Array.from(G.B).some((v, i) => v !== G.hyp.base[i])) { G.hyp = null; setHyp(); draw(); } else open('hypOv'); };
+$('hOk').onclick = () => { close('hypOv'); G.hyp = null; setHyp(); draw(); persist(); };
+$('hNo').onclick = () => { close('hypOv'); const h = G.hyp, first = h.first, col = first >= 0 ? G.B[first] : -1; G.B.set(h.base); G.undo.length = h.undoLen; G.hyp = null; G.hypMark = first >= 0 && col >= 0 && G.B[first] < 0 ? { i: first, c: col, t: performance.now() } : null; setHyp(); afterChange(); };
+$('hCancel').onclick = () => close('hypOv');
+$('menuBtn').onclick = () => open('pauseOv');
+$('pResume').onclick = () => close('pauseOv');
+$('pRestart').onclick = () => { close('pauseOv'); const P = G.P; delete S.cur[P.id]; save(); start(P); };
+$('pSet').onclick = () => { close('pauseOv'); openSettings(); };
+$('pMenu').onclick = () => { close('pauseOv'); leave(false); };
+// settings
+function openSettings() {
+  $('oRepaint').checked = !!S.opts.repaint; $('oMist').checked = !!S.opts.mist; $('oZoom').checked = !!S.opts.zoom;
+  $('fonts').innerHTML = FONTS.map(([n, w], i) => `<button data-f="${i}" class="${i === S.opts.font ? 'on' : ''}"><b style="font-family:'${n}';font-weight:${w}">1 2 5 8 12</b><small>${n}</small></button>`).join('');
+  $('fonts').querySelectorAll('button').forEach(b => b.onclick = () => { S.opts.font = +b.dataset.f; save(); $('fonts').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); applyFont(); fontPreview(); });
+  open('setOv'); fontPreview();
+}
+function fontPreview() {
+  const cvp = $('fontPrev'), w = cvp.clientWidth || 400, h = 150, d = devicePixelRatio || 1; cvp.width = w * d; cvp.height = h * d; cvp.style.height = h + 'px'; const c = cvp.getContext('2d'); c.scale(d, d);
+  const t = shade(), ss = 34, rows = [{ cnt: [3, 12, 0, 5, 0, 1], runs: [1, 2, 0, 1, 0, 1] }, { cnt: [0, 7, 2, 0, 10, 0], runs: [0, 1, 2, 0, 1, 0] }, { cnt: [4, 0, 1, 9, 0, 6], runs: [2, 0, 1, 1, 0, 1] }, { cnt: [0, 2, 8, 0, 11, 4], runs: [0, 1, 1, 0, 2, 1] }];
+  c.fillStyle = t.stage; c.fillRect(0, 0, w, h);
+  const x0 = 10, cs = ss, gxw = 6 * ss + 8;
+  rows.forEach((L, r) => { const y = 7 + r * cs; c.fillStyle = t.band[r & 1]; c.fillRect(x0, y, w - 20, cs);
+    for (let q = 0; q < Math.floor((w - 20 - gxw) / cs); q++) { const cx = x0 + gxw + q * cs; c.fillStyle = t.grid; c.fillRect(cx, y, cs, cs); if ((q + r * 2) % 5 < 2) { c.fillStyle = DEF_PAL[(q + r) % 6]; c.fillRect(cx, y, cs, cs); } }
+    for (let x = 0; x < 6; x++) if (L.cnt[x]) clue(x0 + 4 + x * ss + ss / 2, y + cs / 2, ss * .9, x, L, 0, t, c); });
+  c.strokeStyle = t.line; c.lineWidth = 1.5; c.strokeRect(x0, 7, gxw, cs * 4); c.strokeRect(x0 + gxw, 7, w - 20 - gxw, cs * 4);
+}
+$('setClose').onclick = () => close('setOv');
+$('oRepaint').onchange = e => { S.opts.repaint = e.target.checked; save(); };
+$('oMist').onchange = e => { S.opts.mist = e.target.checked; save(); draw(); };
+$('oZoom').onchange = e => { S.opts.zoom = e.target.checked; save(); if (G && !zoomOK()) { fit(); draw(); } };
+document.addEventListener('keydown', e => { if (!G || $('play').classList.contains('hide')) return; const k = e.key.toLowerCase(); if ((e.metaKey || e.ctrlKey) && k === 'z') { e.preventDefault(); doUndo(); return; } if (k >= '1' && k <= '6') setBrush(+k - 1, 'bar'); else if (k === '0' || k === 'e') setBrush(-1); else if (k === 'z') doUndo(); });
+let toastT = 0; function toast(m) { const el = $('toast'); if (!m) { el.classList.remove('on'); return; } el.textContent = m; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2400); }
+
+// ---------- win ----------
+function win(silent) {
+  G.won = true; G.hypMark = null; const id = G.P.id, prev = S.done[id]; S.done[id] = { t: prev ? Math.min(prev.t, G.t) : G.t }; delete S.cur[id]; save(); sync(id); draw();
+  const w = Math.min(240, innerWidth - 80), h = Math.min(w * G.P.H / G.P.W, innerHeight * .45);
+  drawThumb($('winCv'), G.P.W, G.P.H, Array.from(G.sol).join(''), pal(), h, 'done');
+  $('wTime').textContent = fmt(G.t); $('wDepth').textContent = G.P.r || '–';
+  $('wBack').textContent = G.P.from && G.P.from.t === 'fresco' ? 'Back to fresco' : 'Back to selection';
+  setTimeout(() => open('winOv'), silent ? 0 : 700);
+}
+function nextOf(f) { // next logical puzzle, never started automatically
+  if (!f) return null;
+  if (f.t === 'pack') { for (let pi = f.pi; pi < PACKS.length; pi++) { const pk = PACKS[pi]; for (let j = pi === f.pi ? f.i + 1 : 0; j < pk.items.length; j++) if (!S.done[pk.key + '-' + j]) return packPuzzle(pi, j); } return null; }
+  if (f.t === 'paint') { for (let q = 1; q <= PAINT.length; q++) { const i = (f.i + q) % PAINT.length; if (!S.done['p' + i]) return paintPuzzle(i); } return null; }
+  if (f.t === 'fresco') { const T = fTiles(FRESCO[f.fi]); for (let q = 1; q <= T; q++) { const ti = (f.ti + q) % T; if (!S.done['f' + f.fi + '-' + ti]) return frescoTile(f.fi, ti); } return null; }
+  return null;
+}
+$('wBack').onclick = () => { close('winOv'); leave(true); };
+
+// ---------- boot ----------
+self.__cg = { get G() { return G; }, get V() { return V; }, get S() { return S; }, PR, start, puzzleById };
+document.fonts && document.fonts.ready.then(() => { if (G) draw(); });
+let rzT = 0; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(refresh, 150); });
+applyFont(); goHome();
+/*SW*/
+}
+</script>
+</body>
+</html>

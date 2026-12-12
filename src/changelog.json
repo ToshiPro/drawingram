@@ -1,0 +1,62 @@
+[
+ {
+  "v": "0.7",
+  "notes": [
+   "Clues sized like the original: slot is 88% of a cell, digits 70% of the slot whatever the font",
+   "Painted cells grow in from half size over 0.1 s, like the original",
+   "Thin scroll bar under every sideways list",
+   "Toolbar moved further below the blurred status strip; bottom bar thinner"
+  ]
+ },
+ {
+  "v": "0.6",
+  "notes": [
+   "Update check on the home screen: a banner appears when a new version is out, tap it to load it without closing the app",
+   "“Check for update” button next to the version"
+  ]
+ },
+ {
+  "v": "0.5.1",
+  "notes": [
+   "Picking a color pops its clues once"
+  ]
+ },
+ {
+  "v": "0.5",
+  "notes": [
+   "Picking a color pops its clues twice like the original: always from the paint buttons, from a clue only when the color changes",
+   "Paint splash is subtler",
+   "Undo goes back one cell at a time",
+   "65 new paintings (50 at 10×15, 15 at 15×20) and 16 new frescoes"
+  ]
+ },
+ {
+  "v": "0.4",
+  "notes": [
+   "Version number and changelog on the home screen"
+  ]
+ },
+ {
+  "v": "0.3",
+  "notes": [
+   "Painted cells use the original felt tile (small scallops, light-to-dark shading)",
+   "Empty grid is one flat color with thick dashed lines; bands only in the clue areas",
+   "Clue circles darker with a light rim, numbers centered with a drop shadow",
+   "297 logic grids up to 25×35, 85 paintings, 21 frescoes"
+  ]
+ },
+ {
+  "v": "0.2",
+  "notes": [
+   "Free swipe painting; swipes can start outside the board",
+   "Profiles with separate saves",
+   "Clue font picker with live preview",
+   "Always 6 clue slots; max 6 colors per grid",
+   "Bigger top and paint buttons",
+   "Hypothesis: first cell looks like the others, fades after a reject",
+   "Win: back to selection with the next puzzle highlighted",
+   "New home and sideways-scrolling selection; started grids show progress",
+   "Workshop removed"
+  ]
+ }
+]
