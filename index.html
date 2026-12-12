@@ -667,7 +667,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = api; else 
 const HC = self.HC, $ = id => document.getElementById(id);
 const PACKS = JSON.parse($('dataPacks').textContent), PAINT = JSON.parse($('dataPaint').textContent), FRESCO = JSON.parse($('dataFresco').textContent);
 const MAXK = 6;
-const VER = {"v":"0.8.2","d":"12-12 18:50","b":"mxl2if4q"}, CHANGELOG = [{"v":"0.8.2","notes":["A painting's name stays hidden until it is solved (shown as “Painting #n” on the home page and its card); the name appears on the finished picture"]},{"v":"0.8.1","notes":["The puzzle screen now reaches the bottom of the screen: no colored band under the grey strip","The board starts below the top buttons, which no longer cover the first clues","Selection pages: the title and back button stay in place while you scroll","Home: tapping a started grid opens a card with its details, Continue, or Erase progress"]},{"v":"0.8","notes":["Puzzle screen rebuilt from a frame-by-frame comparison with the original (60 fps): same bar heights, button sizes and positions, cell, clue and circle proportions","Tiles fill the whole cell with the original wavy edge and a thin seam; grid lines are the thick pale dashes (5 per cell) with solid lines every 5","Painting: the tile grows from half size in 10 frames with a paw stamp and three bubbles; erasing fades the tile out","A finished clue spins away and shrinks; a clue that comes back or goes wrong pops in; the red slash is a double brush stroke under the number, and a color that is not in the line shows a slashed 0","Picking a color: clues swell to 1.31 and settle in 12 frames, the bottom bar fills with the new color as a circle growing from the button; with the eraser the bars take the background shade","Clue slots sit against the grid; first band of each clue area is the darker one; digits use Anton, the closest font to the original (the picker in Settings still changes it)","End of grid: the picture appears 0.93 s after the last cell and spins in","52 new logic grids: 10×15 six colors, 15×20 six colors, 20×25 mystery","Every grid is now checked by the solver at build time"]},{"v":"0.7","notes":["Clues sized like the original: slot is 88% of a cell, digits 70% of the slot whatever the font","Painted cells grow in from half size over 0.1 s, like the original","Thin scroll bar under every sideways list","Toolbar moved further below the blurred status strip; bottom bar thinner"]},{"v":"0.6","notes":["Update check on the home screen: a banner appears when a new version is out, tap it to load it without closing the app","“Check for update” button next to the version"]},{"v":"0.5.1","notes":["Picking a color pops its clues once"]},{"v":"0.5","notes":["Picking a color pops its clues twice like the original: always from the paint buttons, from a clue only when the color changes","Paint splash is subtler","Undo goes back one cell at a time","65 new paintings (50 at 10×15, 15 at 15×20) and 16 new frescoes"]},{"v":"0.4","notes":["Version number and changelog on the home screen"]},{"v":"0.3","notes":["Painted cells use the original felt tile (small scallops, light-to-dark shading)","Empty grid is one flat color with thick dashed lines; bands only in the clue areas","Clue circles darker with a light rim, numbers centered with a drop shadow","297 logic grids up to 25×35, 85 paintings, 21 frescoes"]},{"v":"0.2","notes":["Free swipe painting; swipes can start outside the board","Profiles with separate saves","Clue font picker with live preview","Always 6 clue slots; max 6 colors per grid","Bigger top and paint buttons","Hypothesis: first cell looks like the others, fades after a reject","Win: back to selection with the next puzzle highlighted","New home and sideways-scrolling selection; started grids show progress","Workshop removed"]}];
+const VER = {"v":"0.8.3","d":"12-12 18:57","b":"mxl2qt74"}, CHANGELOG = [{"v":"0.8.3","notes":["Frescoes: one sideways row, easiest first, each fresco as large as the screen allows","Check for update: confirms the new version is really online, then removes the installed copy before reloading; says so when the version is still being published"]},{"v":"0.8.2","notes":["A painting's name stays hidden until it is solved (shown as “Painting #n” on the home page and its card); the name appears on the finished picture"]},{"v":"0.8.1","notes":["The puzzle screen now reaches the bottom of the screen: no colored band under the grey strip","The board starts below the top buttons, which no longer cover the first clues","Selection pages: the title and back button stay in place while you scroll","Home: tapping a started grid opens a card with its details, Continue, or Erase progress"]},{"v":"0.8","notes":["Puzzle screen rebuilt from a frame-by-frame comparison with the original (60 fps): same bar heights, button sizes and positions, cell, clue and circle proportions","Tiles fill the whole cell with the original wavy edge and a thin seam; grid lines are the thick pale dashes (5 per cell) with solid lines every 5","Painting: the tile grows from half size in 10 frames with a paw stamp and three bubbles; erasing fades the tile out","A finished clue spins away and shrinks; a clue that comes back or goes wrong pops in; the red slash is a double brush stroke under the number, and a color that is not in the line shows a slashed 0","Picking a color: clues swell to 1.31 and settle in 12 frames, the bottom bar fills with the new color as a circle growing from the button; with the eraser the bars take the background shade","Clue slots sit against the grid; first band of each clue area is the darker one; digits use Anton, the closest font to the original (the picker in Settings still changes it)","End of grid: the picture appears 0.93 s after the last cell and spins in","52 new logic grids: 10×15 six colors, 15×20 six colors, 20×25 mystery","Every grid is now checked by the solver at build time"]},{"v":"0.7","notes":["Clues sized like the original: slot is 88% of a cell, digits 70% of the slot whatever the font","Painted cells grow in from half size over 0.1 s, like the original","Thin scroll bar under every sideways list","Toolbar moved further below the blurred status strip; bottom bar thinner"]},{"v":"0.6","notes":["Update check on the home screen: a banner appears when a new version is out, tap it to load it without closing the app","“Check for update” button next to the version"]},{"v":"0.5.1","notes":["Picking a color pops its clues once"]},{"v":"0.5","notes":["Picking a color pops its clues twice like the original: always from the paint buttons, from a clue only when the color changes","Paint splash is subtler","Undo goes back one cell at a time","65 new paintings (50 at 10×15, 15 at 15×20) and 16 new frescoes"]},{"v":"0.4","notes":["Version number and changelog on the home screen"]},{"v":"0.3","notes":["Painted cells use the original felt tile (small scallops, light-to-dark shading)","Empty grid is one flat color with thick dashed lines; bands only in the clue areas","Clue circles darker with a light rim, numbers centered with a drop shadow","297 logic grids up to 25×35, 85 paintings, 21 frescoes"]},{"v":"0.2","notes":["Free swipe painting; swipes can start outside the board","Profiles with separate saves","Clue font picker with live preview","Always 6 clue slots; max 6 colors per grid","Bigger top and paint buttons","Hypothesis: first cell looks like the others, fades after a reject","Win: back to selection with the next puzzle highlighted","New home and sideways-scrolling selection; started grids show progress","Workshop removed"]}];
 const DEF_PAL = ['#E8433F', '#3D63C8', '#1B1B1B', '#F4B9C9', '#F2B33D', '#3FA65A'];
 const SHADES = [236, 205, 168, 105, 46];
 const FONTS = [['Oswald', 600], ['Fjalla One', 400], ['Barlow Condensed', 700], ['Dosis', 800], ['Anton', 400], ['Teko', 600]], DEF_FONT = 4; // Anton is the closest match to the original's clue digits
@@ -822,20 +822,27 @@ $('verBtn').onclick = () => { $('logBody').innerHTML = CHANGELOG.map(c => `<h3>$
 $('logClose').onclick = () => close('logOv');
 // ---------- updates (installed web app) ----------
 let NEWV = null;
+const within = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]);
 async function checkUpdate(manual) {
-  if (manual) $('updBtn').textContent = 'Checking…';
+  const btn = $('updBtn'); if (manual) btn.textContent = 'Checking…';
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0; const j = await r.json();
-    if (j.b !== VER.b) { NEWV = j; $('updBanner').textContent = 'Version ' + j.v + ' is ready · tap to update'; $('updBanner').classList.remove('hide'); if (manual) doUpdate(); }
-    else if (manual) $('updBtn').textContent = '✓ Up to date';
-  } catch (e) { if (manual) $('updBtn').textContent = 'Offline · try again'; }
-  if (manual) setTimeout(() => { $('updBtn').textContent = '↻ Check for update'; }, 2500);
+    if (j.b !== VER.b) { NEWV = j; $('updBanner').textContent = 'Version ' + j.v + ' is ready · tap to update'; $('updBanner').classList.remove('hide'); if (manual) { btn.textContent = 'Updating to ' + j.v + '…'; await doUpdate(); } }
+    else if (manual) btn.textContent = '✓ Up to date · ' + VER.v;
+  } catch (e) { if (manual) btn.textContent = 'Offline · try again'; }
+  if (manual) setTimeout(() => { btn.textContent = '↻ Check for update'; }, 3000);
 }
 async function doUpdate() {
-  persist(); flush(); $('updBanner').textContent = 'Updating…';
-  try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); } catch (e) {}
-  try { for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
-  location.replace(location.pathname + '?u=' + (NEWV ? NEWV.b : Date.now()));
+  persist(); flush(); const say = t => { $('updBanner').textContent = t; $('updBanner').classList.remove('hide'); }; say('Updating…');
+  const b = NEWV ? NEWV.b : Date.now().toString(36);
+  try { // only drop the installed copy once the server really hands out the new page
+    const r = await fetch('index.html?u=' + b + '&t=' + Date.now(), { cache: 'no-store' }), txt = r.ok ? await r.text() : '';
+    if (NEWV && !txt.includes('"b":"' + NEWV.b + '"')) { say('Version ' + NEWV.v + ' is still being published · tap to retry in a minute'); return; }
+  } catch (e) { say('Offline · tap to retry'); return; }
+  // remove the service worker and its cache so the reload cannot be answered by the old copy; the new page installs a fresh one
+  try { const regs = navigator.serviceWorker ? await within(navigator.serviceWorker.getRegistrations(), 2000) : []; for (const g of regs || []) await within(g.unregister(), 2000); } catch (e) {}
+  try { for (const k of (await within(caches.keys(), 2000)) || []) await within(caches.delete(k), 2000); } catch (e) {}
+  location.replace(location.pathname + '?u=' + b);
 }
 function initUpdate() {
   $('updBtn').classList.remove('hide'); $('updBtn').onclick = () => checkUpdate(true); $('updBanner').onclick = doUpdate;
@@ -881,16 +888,17 @@ function drawFresco(cv, fi, w) {
   for (let j = 1; j < ty; j++) { c.beginPath(); c.moveTo(0, j * 15 * cs); c.lineTo(w, j * 15 * cs); c.stroke(); }
   return { cs, tx, ty };
 }
+// frescoes: a single sideways row, easiest first (average logic depth of the tiles, then fewer tiles), each drawn as large as the screen allows
+const fDiff = f => f.tiles && f.tiles.length ? f.tiles.reduce((a, t) => a + ((t && t.r) || 0), 0) / f.tiles.length : 0;
+const fOrder = () => FRESCO.map((f, fi) => fi).sort((a, b) => fDiff(FRESCO[a]) - fDiff(FRESCO[b]) || fTiles(FRESCO[a]) - fTiles(FRESCO[b]) || a - b);
 function showFrescoes() {
   backStack = [];
   openList('Frescoes', () => {
-    const groups = {}; FRESCO.forEach((f, fi) => (groups[fTiles(f) <= 9 ? 'Small' : fTiles(f) <= 12 ? 'Medium' : 'Large'] ||= []).push(fi));
-    let html = '';
-    for (const g of ['Small', 'Medium', 'Large']) { const idx = groups[g]; if (!idx) continue;
-      html += shelfHTML(g, idx.length + ' frescoes', '', idx.map(fi => { const f = FRESCO[fi], T = fTiles(f), d = Array.from({ length: T }, (_, t) => S.done['f' + fi + '-' + t] ? 1 : 0).reduce((a, b) => a + b, 0), w = Array.from({ length: T }, (_, t) => S.cur['f' + fi + '-' + t] && !S.done['f' + fi + '-' + t] ? 1 : 0).some(Boolean);
-        return `<button class="tile ${d === T ? 'done' : d || w ? 'wip' : ''}" data-fi="${fi}" data-id="fresco${fi}"><div class="fr"><canvas></canvas></div><small>${esc(f.name)} · ${d}/${T}</small>${d === T ? '<span class="bd">✓</span>' : ''}</button>`; }).join(''), 1); }
-    $('listBody').innerHTML = html;
-    $('listBody').querySelectorAll('.tile').forEach(b => { const fi = +b.dataset.fi, f = FRESCO[fi]; drawFresco(b.querySelector('canvas'), fi, Math.round(210 * f.W / f.H)); b.onclick = () => showFresco(fi); });
+    const order = fOrder();
+    $('listBody').innerHTML = `<section class="shelf" style="margin:0"><div class="track" style="align-items:center;gap:26px">${order.map((fi, n) => { const f = FRESCO[fi], T = fTiles(f), d = Array.from({ length: T }, (_, t) => S.done['f' + fi + '-' + t] ? 1 : 0).reduce((a, b) => a + b, 0), w = Array.from({ length: T }, (_, t) => S.cur['f' + fi + '-' + t] && !S.done['f' + fi + '-' + t] ? 1 : 0).some(Boolean);
+      return `<button class="tile ${d === T ? 'done' : d || w ? 'wip' : ''}" data-fi="${fi}" data-id="fresco${fi}"><div class="fr"><canvas></canvas></div><small style="font-size:16px">${n + 1}. ${esc(f.name)} · ${d}/${T}</small>${d === T ? '<span class="bd">✓</span>' : ''}</button>`; }).join('')}</div><div class="sbar"><i></i></div></section>`;
+    const top = $('listBody').getBoundingClientRect().top + $('list').scrollTop, maxH = Math.max(180, innerHeight - top - 104), maxW = Math.max(160, Math.min(innerWidth - 70, 940));
+    $('listBody').querySelectorAll('.tile').forEach(b => { const fi = +b.dataset.fi, f = FRESCO[fi]; drawFresco(b.querySelector('canvas'), fi, Math.floor(Math.min(maxW, maxH * f.W / f.H))); b.onclick = () => showFresco(fi); });
   });
 }
 function showFresco(fi, hiTile) {
@@ -1259,7 +1267,7 @@ function nextOf(f) { // next logical puzzle, never started automatically
 $('wBack').onclick = () => { close('winOv'); leave(true); };
 
 // ---------- boot ----------
-self.__cg = { get G() { return G; }, get V() { return V; }, get S() { return S; }, get U() { return U; }, PR, start, puzzleById, cluePos, edges };
+self.__cg = { VER, get G() { return G; }, get V() { return V; }, get S() { return S; }, get U() { return U; }, PR, start, puzzleById, cluePos, edges };
 document.fonts && document.fonts.ready.then(() => { timerFont(); if (G) draw(); });
 let rzT = 0; addEventListener('resize', () => { setUnit(); layoutBrushes(); clearTimeout(rzT); rzT = setTimeout(refresh, 150); });
 setUnit(); applyFont(); goHome();

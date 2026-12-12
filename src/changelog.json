@@ -1,5 +1,12 @@
 [
  {
+  "v": "0.8.3",
+  "notes": [
+   "Frescoes: one sideways row, easiest first, each fresco as large as the screen allows",
+   "Check for update: confirms the new version is really online, then removes the installed copy before reloading; says so when the version is still being published"
+  ]
+ },
+ {
   "v": "0.8.2",
   "notes": [
    "A painting's name stays hidden until it is solved (shown as “Painting #n” on the home page and its card); the name appears on the finished picture"

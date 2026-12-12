@@ -8,6 +8,6 @@ self.addEventListener('fetch', e => {
   // pages: network first so updates arrive; everything else (fonts, icons): cache first
   const page = e.request.mode === 'navigate';
   e.respondWith(page
-    ? fetch(e.request, { cache: 'no-cache' }).then(r => { const cp = r.clone(); caches.open(C).then(c => c.put('index.html', cp)); return r; }).catch(() => caches.match('index.html'))
+    ? fetch(e.request.url, { cache: 'no-store' }).then(r => { if (r.ok) { const cp = r.clone(); caches.open(C).then(c => c.put('index.html', cp)); } return r; }).catch(() => caches.match('index.html'))
     : caches.match(e.request).then(r => r || fetch(e.request).then(res => { const cp = res.clone(); caches.open(C).then(c => c.put(e.request, cp)); return res; })));
 });
