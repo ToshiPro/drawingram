@@ -60,6 +60,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .shelf h2 em{margin-left:auto;font-style:normal;font-size:14px;color:var(--mut)}
 .track{display:grid;grid-auto-flow:column;grid-auto-columns:max-content;grid-template-rows:auto;gap:16px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;padding:10px 18px 16px;margin:0 -18px;scrollbar-width:none;overscroll-behavior-x:contain;scroll-padding:0 18px}
 .track::-webkit-scrollbar{display:none}
+.sbar{height:4px;border-radius:2px;background:rgba(255,255,255,.08);margin:-6px 0 0;position:relative;overflow:hidden}.sbar i{position:absolute;top:0;bottom:0;border-radius:2px;background:rgba(255,255,255,.45)}
 .track.r2{grid-template-rows:auto auto}
 .tile{scroll-snap-align:start;display:grid;gap:6px;justify-items:center;position:relative}
 .fr{background:#F1ECE1;padding:5px;border-radius:3px;box-shadow:0 0 0 3px #0E0E12,0 8px 16px rgba(0,0,0,.5);position:relative;transition:transform .12s}
@@ -103,7 +104,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <!-- ============ PLAY ============ -->
 <style>
 #play{background:#A8A8A8;--tbs:min(64px,12.4vw);--bs:min(92px,calc((100vw - 24px - 72px) / 7))}
-.top{display:flex;align-items:center;gap:8px;padding:calc(max(env(safe-area-inset-top),20px) + 14px) 10px 10px;background:var(--br,#555);position:relative;z-index:2}
+.top{display:flex;align-items:center;gap:8px;padding:calc(max(env(safe-area-inset-top),20px) + 28px) 10px 10px;background:var(--br,#555);position:relative;z-index:2}
 .top .back{background:rgba(0,0,0,.22);width:var(--tbs);height:var(--tbs);box-shadow:none}
 .top .back svg{width:56%;height:56%}
 #timer{font:var(--nw) clamp(24px,5vw,36px)/1 var(--nf),sans-serif;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.6),0 2px 0 rgba(0,0,0,.45);font-variant-numeric:tabular-nums;margin-left:6px;min-width:80px;letter-spacing:.5px}
@@ -118,7 +119,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(30,30,30,.92);color:#fff;padding:9px 16px;border-radius:10px;font-weight:800;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;text-align:center}
 #toast.on{opacity:1}
-.bot{display:flex;align-items:center;gap:12px;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:var(--br,#555)}
+.bot{display:flex;align-items:center;gap:12px;padding:8px 12px max(8px, calc(env(safe-area-inset-bottom) - 6px));background:var(--br,#555)}
 .bb{width:var(--bs);height:var(--bs);border-radius:50%;background:#F7F7F7;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.28);flex:none;transition:transform .1s,background .1s}
 .bb svg{width:74%;height:74%}
 .bb.on{background:rgba(0,0,0,.2);box-shadow:inset 0 0 0 4px rgba(255,255,255,.8);transform:scale(1.06)}
@@ -651,7 +652,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = api; else 
 const HC = self.HC, $ = id => document.getElementById(id);
 const PACKS = JSON.parse($('dataPacks').textContent), PAINT = JSON.parse($('dataPaint').textContent), FRESCO = JSON.parse($('dataFresco').textContent);
 const MAXK = 6;
-const VER = {"v":"0.6","d":"12-12 17:22","b":"mxkzd2em"}, CHANGELOG = [{"v":"0.6","notes":["Update check on the home screen: a banner appears when a new version is out, tap it to load it without closing the app","“Check for update” button next to the version"]},{"v":"0.5.1","notes":["Picking a color pops its clues once"]},{"v":"0.5","notes":["Picking a color pops its clues twice like the original: always from the paint buttons, from a clue only when the color changes","Paint splash is subtler","Undo goes back one cell at a time","65 new paintings (50 at 10×15, 15 at 15×20) and 16 new frescoes"]},{"v":"0.4","notes":["Version number and changelog on the home screen"]},{"v":"0.3","notes":["Painted cells use the original felt tile (small scallops, light-to-dark shading)","Empty grid is one flat color with thick dashed lines; bands only in the clue areas","Clue circles darker with a light rim, numbers centered with a drop shadow","297 logic grids up to 25×35, 85 paintings, 21 frescoes"]},{"v":"0.2","notes":["Free swipe painting; swipes can start outside the board","Profiles with separate saves","Clue font picker with live preview","Always 6 clue slots; max 6 colors per grid","Bigger top and paint buttons","Hypothesis: first cell looks like the others, fades after a reject","Win: back to selection with the next puzzle highlighted","New home and sideways-scrolling selection; started grids show progress","Workshop removed"]}];
+const VER = {"v":"0.7","d":"12-12 17:32","b":"mxkzpkqd"}, CHANGELOG = [{"v":"0.7","notes":["Clues sized like the original: slot is 88% of a cell, digits 70% of the slot whatever the font","Painted cells grow in from half size over 0.1 s, like the original","Thin scroll bar under every sideways list","Toolbar moved further below the blurred status strip; bottom bar thinner"]},{"v":"0.6","notes":["Update check on the home screen: a banner appears when a new version is out, tap it to load it without closing the app","“Check for update” button next to the version"]},{"v":"0.5.1","notes":["Picking a color pops its clues once"]},{"v":"0.5","notes":["Picking a color pops its clues twice like the original: always from the paint buttons, from a clue only when the color changes","Paint splash is subtler","Undo goes back one cell at a time","65 new paintings (50 at 10×15, 15 at 15×20) and 16 new frescoes"]},{"v":"0.4","notes":["Version number and changelog on the home screen"]},{"v":"0.3","notes":["Painted cells use the original felt tile (small scallops, light-to-dark shading)","Empty grid is one flat color with thick dashed lines; bands only in the clue areas","Clue circles darker with a light rim, numbers centered with a drop shadow","297 logic grids up to 25×35, 85 paintings, 21 frescoes"]},{"v":"0.2","notes":["Free swipe painting; swipes can start outside the board","Profiles with separate saves","Clue font picker with live preview","Always 6 clue slots; max 6 colors per grid","Bigger top and paint buttons","Hypothesis: first cell looks like the others, fades after a reject","Win: back to selection with the next puzzle highlighted","New home and sideways-scrolling selection; started grids show progress","Workshop removed"]}];
 const DEF_PAL = ['#E8433F', '#3D63C8', '#1B1B1B', '#F4B9C9', '#F2B33D', '#3FA65A'];
 const SHADES = [236, 205, 168, 108, 46];
 const FONTS = [['Oswald', 600], ['Fjalla One', 400], ['Barlow Condensed', 700], ['Dosis', 800], ['Anton', 400], ['Teko', 600]];
@@ -732,7 +733,10 @@ const palOf = P => P.pal || DEF_PAL.slice(0, P.k);
 // ---------- shelves ----------
 let listView = null, backStack = [], FOCUS = null;
 function tileHTML(n, id, label, extra = '') { const st = stOf(id); return `<button class="tile ${st || ''}" data-n="${n}" data-id="${id}" ${extra}><div class="fr"><canvas></canvas></div><small>${label}</small>${st === 'done' ? '<span class="bd">✓</span>' : st === 'wip' ? '<span class="bd">✎</span>' : ''}</button>`; }
-function shelfHTML(title, sub, count, tiles, rows) { return `<section class="shelf"><h2>${title}${sub ? ` <small>${sub}</small>` : ''}${count ? `<em>${count}</em>` : ''}</h2><div class="track${rows > 1 ? ' r2' : ''}">${tiles}</div></section>`; }
+function shelfHTML(title, sub, count, tiles, rows) { return `<section class="shelf"><h2>${title}${sub ? ` <small>${sub}</small>` : ''}${count ? `<em>${count}</em>` : ''}</h2><div class="track${rows > 1 ? ' r2' : ''}">${tiles}</div><div class="sbar"><i></i></div></section>`; }
+function bars(root) { root.querySelectorAll('.track').forEach(tr => { const sb = tr.nextElementSibling; if (!sb || !sb.classList.contains('sbar')) return; const th = sb.firstElementChild;
+  const upd = () => { const cw = tr.clientWidth, sw = tr.scrollWidth; if (sw <= cw + 2) { sb.style.visibility = 'hidden'; return; } sb.style.visibility = ''; const w = Math.max(24, sb.clientWidth * cw / sw); th.style.width = w + 'px'; th.style.left = (sb.clientWidth - w) * tr.scrollLeft / (sw - cw) + 'px'; };
+  tr.addEventListener('scroll', upd, { passive: true }); upd(); }); }
 function wire(items) { // items[n] = {P (lazy fn), th}
   $('listBody').querySelectorAll('.tile').forEach(b => { const it = items[+b.dataset.n]; if (!it) return; const P = it.P(), id = P.id, st = stOf(id); drawThumb(b.querySelector('canvas'), P.W, P.H, P.g, palOf(P), it.th, st, S.cur[id] && S.cur[id].b); b.onclick = it.go || (() => start(it.P())); });
 }
@@ -742,9 +746,9 @@ function applyFocus() {
   if (f.hi) el.classList.add('next');
   requestAnimationFrame(() => { el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); });
 }
-function openList(title, fn) { $('listTitle').textContent = title; listView = fn; show('list'); $('list').scrollTop = 0; fn(); applyFocus(); }
+function openList(title, fn) { $('listTitle').textContent = title; listView = fn; show('list'); $('list').scrollTop = 0; fn(); bars($('listBody')); applyFocus(); }
 $('list').querySelector('[data-back]').onclick = () => { const f = backStack.pop(); if (f) f(); else goHome(); };
-function refresh() { if (!$('home').classList.contains('hide')) renderHome(); else if (!$('list').classList.contains('hide') && listView) { const y = $('list').scrollTop, xs = [...$('listBody').querySelectorAll('.track')].map(t => t.scrollLeft); listView(); $('list').scrollTop = y; $('listBody').querySelectorAll('.track').forEach((t, i) => t.scrollLeft = xs[i] || 0); } }
+function refresh() { if (!$('home').classList.contains('hide')) renderHome(); else if (!$('list').classList.contains('hide') && listView) { const y = $('list').scrollTop, xs = [...$('listBody').querySelectorAll('.track')].map(t => t.scrollLeft); listView(); bars($('listBody')); $('list').scrollTop = y; $('listBody').querySelectorAll('.track').forEach((t, i) => t.scrollLeft = xs[i] || 0); } }
 
 // ---------- HOME ----------
 function goHome() { backStack = []; listView = null; show('home'); renderHome(); }
@@ -761,8 +765,9 @@ function renderHome() {
   const p = curProf(); $('profBtn').innerHTML = `<span class="av" style="background:${p.c}">${esc(p.name[0] || '?').toUpperCase()}</span>${esc(p.name)}`;
   // continue
   const wip = Object.entries(S.cur).filter(([id, v]) => !S.done[id] && v && v.b).sort((a, b) => (b[1].u || 0) - (a[1].u || 0)).map(([id]) => puzzleById(id)).filter(Boolean).slice(0, 20);
-  $('cont').innerHTML = wip.length ? `<section class="shelf" style="margin-top:0"><h2>Continue</h2><div class="track" id="contT">${wip.map((P, n) => tileHTML(n, P.id, esc(P.name.length > 22 ? P.name.slice(0, 21) + '…' : P.name) + ' · ' + pct(P.id) + '%')).join('')}</div></section>` : '';
+  $('cont').innerHTML = wip.length ? `<section class="shelf" style="margin-top:0"><h2>Continue</h2><div class="track" id="contT">${wip.map((P, n) => tileHTML(n, P.id, esc(P.name.length > 22 ? P.name.slice(0, 21) + '…' : P.name) + ' · ' + pct(P.id) + '%')).join('')}</div><div class="sbar"><i></i></div></section>` : '';
   $('cont').querySelectorAll('.tile').forEach(b => { const P = wip[+b.dataset.n]; drawThumb(b.querySelector('canvas'), P.W, P.H, P.g, palOf(P), 120, 'wip', S.cur[P.id].b); b.onclick = () => start(P); });
+  bars($('cont'));
   const pDone = PAINT.filter((_, i) => S.done['p' + i]).length;
   const fT = FRESCO.reduce((a, f) => a + fTiles(f), 0), fD = FRESCO.reduce((a, f, fi) => a + Array.from({ length: fTiles(f) }, (_, t) => S.done['f' + fi + '-' + t] ? 1 : 0).reduce((x, y) => x + y, 0), 0);
   const gT = PACKS.reduce((a, p) => a + p.items.length, 0), gD = PACKS.reduce((a, p) => a + p.items.filter((_, i) => S.done[p.key + '-' + i]).length, 0);
@@ -884,7 +889,7 @@ function start(P) {
   const cl = HC.cluesWithHidden({ W: P.W, H: P.H, k: P.k, grid: Array.from(sol), hidden });
   const B = new Int8Array(P.W * P.H).fill(-1), cur = S.cur[P.id];
   if (cur && cur.b && cur.b.length === B.length) for (let i = 0; i < B.length; i++) B[i] = cur.b[i] === '.' ? -1 : +cur.b[i];
-  G = { P, sol, cl, B, undo: [], t: cur ? cur.t : 0, brush: 0, won: false, fx: [], status: null, hyp: null, hypMark: null, rb: false, rbUsed: cur ? cur.rb || 0 : 0 };
+  G = { P, sol, cl, B, undo: [], t: cur ? cur.t : 0, brush: 0, won: false, fx: [], grow: new Map(), status: null, hyp: null, hypMark: null, rb: false, rbUsed: cur ? cur.rb || 0 : 0 };
   close('winOv'); show('play'); buildBrushes(); resize(); fit(); setBrush(0); setHyp(); $('timer').textContent = fmt(G.t);
   $('rbCount').textContent = G.rbUsed; $('rbCount').classList.toggle('hide', !G.rbUsed);
   G.needZoom = V.cs < 18; updateStatus(); draw();
@@ -937,7 +942,7 @@ function lineStatus() {
 }
 
 // layout: always MAXK clue slots, clues packed next to the grid
-const ssOf = cs => Math.max(14, Math.min(34, cs * 0.95));
+const ssOf = cs => Math.max(14, Math.min(64, cs * 0.88));
 function metrics(cs) { const ss = ssOf(cs), off = MAXK - G.P.k; return { ss, off, gw: MAXK * ss + 8, gh: MAXK * ss + 8 }; }
 function resize() { const r = $('stage').getBoundingClientRect(); DPR = devicePixelRatio || 1; CW = r.width; CH = r.height; cv.width = Math.round(CW * DPR); cv.height = Math.round(CH * DPR); }
 function fit() { if (!G) return; const { W, H } = G.P; let cs = 30; for (let i = 0; i < 8; i++) { const m = metrics(cs); cs = Math.min((CW - m.gw - 20) / W, (CH - m.gh - 20) / H, 70); } const m = metrics(cs); V.cs = cs; V.fitCs = cs; V.user = false; V.ox = (CW - (m.gw + W * cs)) / 2 + m.gw; V.oy = (CH - (m.gh + H * cs)) / 2 + m.gh; }
@@ -946,7 +951,7 @@ new ResizeObserver(() => { if (!G) return; resize(); if (!V.user) fit(); else cl
 
 // ---------- drawing ----------
 let raf = 0; function draw() { if (!raf) raf = requestAnimationFrame(render); }
-const HYP_SC = .6, MARK_MS = 2600, MARK_FADE = 600;
+const GROW_MS = 110, HYP_SC = .6, MARK_MS = 2600, MARK_FADE = 600;
 // unit felt tile, built once and scaled per cell
 const TILE = (() => { const p = new Path2D(), g = .022, a = .021, n = 4, N = 48, e = t => g + a * (1 - Math.cos(2 * Math.PI * n * (t - .1)));
   const pts = []; for (let i = 0; i < N; i++) { const t = i / N; pts.push([t, e(t)]); } for (let i = 0; i < N; i++) { const t = i / N; pts.push([1 - e(t), t]); } for (let i = 0; i < N; i++) { const t = i / N; pts.push([1 - t, 1 - e(t)]); } for (let i = 0; i < N; i++) { const t = i / N; pts.push([e(t), 1 - t]); }
@@ -971,7 +976,9 @@ function render() {
   const base = G.hyp ? G.hyp.base : null;
   for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) {
     const i = r * W + c, v = B[i]; if (v < 0) continue;
-    const hyp = base && base[i] !== v, sc = hyp ? HYP_SC : 1, w = cs * sc, x = ox + c * cs + (cs - w) / 2, y = oy + r * cs + (cs - w) / 2;
+    const hyp = base && base[i] !== v; let sc = hyp ? HYP_SC : 1; const g0 = G.grow.get(i);
+    if (g0 !== undefined) { const f = (now - g0) / GROW_MS; if (f >= 1) G.grow.delete(i); else { sc *= .5 + .5 * (1 - (1 - f) ** 3); anim = true; } }
+    const w = cs * sc, x = ox + c * cs + (cs - w) / 2, y = oy + r * cs + (cs - w) / 2;
     tileAt(x, y, w, P[v]);
     if (S.opts.mist && v !== G.sol[i]) { ctx.strokeStyle = lum(P[v]) > .4 ? '#000' : '#fff'; ctx.lineWidth = Math.max(2, cs * .08); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x + w * .3, y + w * .3); ctx.lineTo(x + w * .7, y + w * .7); ctx.moveTo(x + w * .7, y + w * .3); ctx.lineTo(x + w * .3, y + w * .7); ctx.stroke(); }
   }
@@ -994,7 +1001,7 @@ function render() {
   for (let r = 5; r < H; r += 5) { ctx.moveTo(gx, oy + r * cs); ctx.lineTo(ox, oy + r * cs); }
   for (let c = 5; c < W; c += 5) { ctx.moveTo(ox + c * cs, gy); ctx.lineTo(ox + c * cs, oy); }
   ctx.stroke();
-  const st = G.status, ss = m.ss, d = Math.min(ss, cs) * .95;
+  const st = G.status, ss = m.ss, d = ss;
   for (let r = r0; r < r1; r++) { const L = G.cl.rows[r], cy = oy + r * cs + cs / 2; if (cy < gy + m.gh - cs / 2) continue; const S2 = st.rows[r];
     for (let x = 0; x < k; x++) if (L.cnt[x] !== 0 || S2[x] === 2) clue(gx + 4 + (m.off + x) * ss + ss / 2, cy, d, x, L, S2[x], t); }
   for (let c = c0; c < c1; c++) { const L = G.cl.cols[c], cx = ox + c * cs + cs / 2; if (cx < gx + m.gw - cs / 2) continue; const S2 = st.cols[c];
@@ -1004,14 +1011,18 @@ function render() {
 }
 const PULSE = [0], PULSE_MS = 180;
 function pulseScale(x, now) { const p = G && G.pulse; if (!p || p.x !== x) return 1; let s = 1; for (const o of PULSE) { const f = (now - p.t - o) / PULSE_MS; if (f >= 0 && f < 1) s = 1 + .24 * (f < .22 ? f / .22 : 1 - (f - .22) / .78); } return s; }
+const DIGR = {};
+function digitRatio(g) { const k = FONT()[0]; if (DIGR[k]) return DIGR[k]; const f = g.font; g.font = fontStr(100); const m = g.measureText('0123456789'); g.font = f; const r = (m.actualBoundingBoxAscent || 72) / 100; if (document.fonts && document.fonts.check(fontStr(100))) DIGR[k] = r; return r; }
 function clue(cx, cy, d, x, L, state, t, c2d) {
   const g = c2d || ctx; if (state === 1) return;
   if (!c2d) { const k = pulseScale(x, performance.now()); if (k !== 1) d *= k; }
   const col = (c2d ? DEF_PAL : pal())[x], c = L.cnt[x], r = d / 2;
-  g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = fontStr(d * (c >= 10 ? .8 : .9));
-  const txt0 = c < 0 ? '?' : String(c), mt = g.measureText(txt0), ty = cy + ((mt.actualBoundingBoxAscent || d * .62) - (mt.actualBoundingBoxDescent || 0)) / 2;
-  if (c >= 2 && L.runs[x] === 1) { const rr = r * .9; g.fillStyle = t.disc; g.beginPath(); g.arc(cx, cy, rr, 0, 7); g.fill(); g.strokeStyle = t.rim; g.lineWidth = Math.max(1, d * .028); g.stroke(); }
-  if (c < 0) { g.setLineDash([2.5, 2.5]); g.strokeStyle = col; g.lineWidth = 1.6; g.beginPath(); g.arc(cx, cy, r - 1, 0, 7); g.stroke(); g.setLineDash([]); }
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  const txt0 = c < 0 ? '?' : String(c); let fs = d * .7 / digitRatio(g); g.font = fontStr(fs); let mt = g.measureText(txt0);
+  if (mt.width > d * .9) { fs *= d * .9 / mt.width; g.font = fontStr(fs); mt = g.measureText(txt0); }
+  const ty = cy + ((mt.actualBoundingBoxAscent || fs * .7) - (mt.actualBoundingBoxDescent || 0)) / 2;
+  if (c >= 2 && L.runs[x] === 1) { const rr = d * .47; g.fillStyle = t.disc; g.beginPath(); g.arc(cx, cy, rr, 0, 7); g.fill(); g.strokeStyle = t.rim; g.lineWidth = Math.max(1, d * .028); g.stroke(); }
+  if (c < 0) { g.setLineDash([2.5, 2.5]); g.strokeStyle = col; g.lineWidth = 1.6; g.beginPath(); g.arc(cx, cy, d * .47, 0, 7); g.stroke(); g.setLineDash([]); }
   const txt = c < 0 ? '?' : String(c);
   const sh = Math.max(1.2, d * .045); g.fillStyle = t.shadow; g.fillText(txt, cx + sh * .8, ty + sh);
   g.fillStyle = col; g.fillText(txt, cx, ty);
@@ -1041,7 +1052,7 @@ function addCell(i) {
   if (stroke.nv >= 0) { if (old === stroke.nv || (old >= 0 && !repaint)) return; }
   else { if (old < 0) return; if (G.hyp && G.hyp.base[i] === old) return; /* in hypothesis mode the eraser only clears hypothesis cells */ }
   stroke.ch.set(i, old); G.B[i] = stroke.nv;
-  if (stroke.nv >= 0) splash(i);
+  if (stroke.nv >= 0) { splash(i); G.grow.set(i, performance.now()); }
   if (G.hyp && G.hyp.first < 0 && stroke.nv >= 0) G.hyp.first = i;
   if (G.hypMark && G.hypMark.i === i) G.hypMark = null;
 }
@@ -1113,7 +1124,7 @@ function fontPreview() {
   const x0 = 10, cs = ss, gxw = 6 * ss + 8;
   rows.forEach((L, r) => { const y = 7 + r * cs; c.fillStyle = t.band[r & 1]; c.fillRect(x0, y, w - 20, cs);
     for (let q = 0; q < Math.floor((w - 20 - gxw) / cs); q++) { const cx = x0 + gxw + q * cs; c.fillStyle = t.grid; c.fillRect(cx, y, cs, cs); if ((q + r * 2) % 5 < 2) { c.fillStyle = DEF_PAL[(q + r) % 6]; c.fillRect(cx, y, cs, cs); } }
-    for (let x = 0; x < 6; x++) if (L.cnt[x]) clue(x0 + 4 + x * ss + ss / 2, y + cs / 2, ss * .95, x, L, 0, t, c); });
+    for (let x = 0; x < 6; x++) if (L.cnt[x]) clue(x0 + 4 + x * ss + ss / 2, y + cs / 2, ss * .9, x, L, 0, t, c); });
   c.strokeStyle = t.line; c.lineWidth = 1.5; c.strokeRect(x0, 7, gxw, cs * 4); c.strokeRect(x0 + gxw, 7, w - 20 - gxw, cs * 4);
 }
 $('setClose').onclick = () => close('setOv');
