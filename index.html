@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chromagram">
+<meta name="theme-color" content="#242424">
+<title>Chromagram</title>
+<meta name="claude:search" content="Chromagram is a color nonogram logic puzzle game. Each row and column gives how many cells of each color it holds and whether they form one run; you paint the grid until every cell is colored. It has pixel paintings, large frescoes split into tiles, logic grids from 10×15 up to 25×35, a workshop that turns any picture into a puzzle, hypothesis mode and a line-reveal brush.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dosis:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--menu:#242424;--card:#333333;--card2:#3D3D3D;--txt:#F2F2F2;--mut:#A8A8A8;--acc:#8BD32A}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--menu);color:var(--txt);font:17px/1.35 "Dosis",system-ui,sans-serif;font-weight:600;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;padding:0}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ MENUS ============ -->
+<style>
+.menu{overflow-y:auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom))}
+.mhead{display:flex;align-items:center;gap:10px;max-width:980px;margin:0 auto 14px}
+.mhead h1{font-size:30px;margin:0;font-weight:800;letter-spacing:.3px;flex:1}
+.back{width:44px;height:44px;border-radius:12px;background:var(--card);display:grid;place-items:center;flex:none}
+.back svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.wrapm{max-width:980px;margin:0 auto}
+.modes{display:grid;gap:12px}
+.mode{background:var(--card);border-radius:6px;padding:16px 18px;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;border-bottom:4px solid #1b1b1b}
+.mode b{font-size:26px;font-weight:700;display:block;line-height:1.1}
+.mode span{color:var(--mut);font-size:15px}
+.mode i{font-style:normal;font-size:18px;color:var(--mut)}
+.pbar{height:5px;background:#222;border-radius:3px;margin-top:8px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--acc)}
+.sub{font-size:15px;color:var(--mut);margin:18px 2px 8px;font-weight:700}
+.frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px}
+.frame{background:#151515;padding:7px;border-radius:3px;box-shadow:0 4px 10px rgba(0,0,0,.4);display:grid;gap:5px;justify-items:center}
+.frame canvas{width:100%;aspect-ratio:2/3;background:#fff;border:5px solid #fff}
+.frame.wide canvas{aspect-ratio:auto}
+.frame small{font-size:13px;color:var(--mut)}
+.packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.lv{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
+.lv button{background:var(--card);border-radius:6px;padding:8px 4px;display:grid;justify-items:center;gap:4px;font-weight:700}
+.lv canvas{width:56px;height:56px}
+.lv small{font-size:12px;color:var(--mut)}
+.row{display:grid;grid-template-columns:100px minmax(0,1fr);gap:10px;align-items:center;margin:10px 0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{background:var(--card2);border-radius:8px;padding:6px 12px;min-height:40px;font-weight:700}
+.seg button.on{background:var(--acc);color:#1b1b1b}
+.go{background:var(--acc);color:#1b1b1b;font-weight:800;font-size:19px;border-radius:8px;padding:12px 22px;min-height:50px}
+.go[disabled]{opacity:.5}
+.panel{background:var(--card);border-radius:8px;padding:16px;margin-bottom:14px}
+.panel h3{margin:0 0 4px;font-size:22px}
+.note{color:var(--mut);font-size:15px}
+.prog{height:10px;border-radius:5px;background:#222;overflow:hidden;margin:12px 0 6px}.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+#frescoCv{display:block;margin:0 auto;touch-action:manipulation;max-width:100%}
+</style>
+<div id="home" class="screen menu">
+  <div class="mhead"><h1>Chromagram</h1></div>
+  <div class="wrapm modes" id="modes"></div>
+</div>
+<div id="list" class="screen menu hide">
+  <div class="mhead"><button class="back" data-back aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="listTitle"></h1></div>
+  <div class="wrapm" id="listBody"></div>
+</div>
+
+<!-- ============ PLAY ============ -->
+<style>
+#play{background:#A8A8A8}
+.top{display:flex;align-items:center;gap:7px;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;background:var(--br,#555);transition:background .15s;position:relative;z-index:2}
+.top .back{background:rgba(0,0,0,.22)}
+#timer{font:800 26px/1 "Dosis",sans-serif;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.55),0 2px 0 rgba(0,0,0,.45);font-variant-numeric:tabular-nums;margin-left:4px;min-width:70px}
+.top .sp{flex:1}
+.tb{width:50px;height:50px;border-radius:12px;background:#3A3A3A;display:grid;place-items:center;box-shadow:inset 0 -4px 0 rgba(0,0,0,.35),0 2px 3px rgba(0,0,0,.25);position:relative;flex:none}
+.tb svg{width:32px;height:32px}
+.tb.on{background:#F4F4F4}
+.tb[disabled]{opacity:.45}
+.tb .q{font:800 36px/1 "Dosis",sans-serif;color:#2FA8E8;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.tb em{position:absolute;right:-4px;bottom:-4px;font:800 13px/1 "Dosis";font-style:normal;background:#2A2A2A;color:#fff;border-radius:9px;padding:3px 6px;border:2px solid #fff}
+#stage{flex:1;position:relative;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(30,30,30,.92);color:#fff;padding:9px 16px;border-radius:10px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;text-align:center}
+#toast.on{opacity:1}
+.bot{display:flex;align-items:center;gap:12px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--br,#555);transition:background .15s}
+.bot .sp{flex:1}
+.bb{width:64px;height:64px;border-radius:50%;background:#F7F7F7;display:grid;place-items:center;box-shadow:0 3px 0 rgba(0,0,0,.28);flex:0 1 64px;aspect-ratio:1;transition:transform .12s,background .12s}
+.bb svg{width:72%;height:72%}
+.bb.on{background:rgba(0,0,0,.2);box-shadow:inset 0 0 0 3px rgba(255,255,255,.75);transform:scale(1.08)}
+.brushes{display:flex;gap:12px;justify-content:flex-end;flex:1;min-width:0}
+</style>
+<div id="play" class="screen hide">
+  <div class="top">
+    <button class="back" id="backBtn" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div id="timer">00:00</div>
+    <div class="sp"></div>
+    <button class="tb" id="bgBtn" aria-label="Background shade"><svg viewBox="0 0 32 32"><rect x="5" y="5" width="11" height="11" fill="#D9D9D9"/><rect x="16" y="5" width="11" height="11" fill="#8C8C8C"/><rect x="5" y="16" width="11" height="11" fill="#111"/><rect x="16" y="16" width="11" height="11" fill="#555"/></svg></button>
+    <button class="tb" id="rbBtn" aria-label="Rainbow brush: reveal a row and column"><svg viewBox="0 0 32 32"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E8433F"/><stop offset=".25" stop-color="#F6B634"/><stop offset=".5" stop-color="#52C15A"/><stop offset=".75" stop-color="#3F8FE8"/><stop offset="1" stop-color="#A75BE0"/></linearGradient></defs><path d="M4 22c2-6 7-11 13-12l4 4c-1 6-6 11-12 13z" fill="url(#rg)"/><path d="M17 10l5-5 5 5-5 5z" fill="#C9C9C9"/><path d="M22 5l3-3 5 5-3 3z" fill="#E59A55"/></svg><em id="rbCount" class="hide">0</em></button>
+    <button class="tb" id="hypBtn" aria-label="Hypothesis"><span class="q">?</span></button>
+    <button class="tb" id="undoBtn" aria-label="Undo"><svg viewBox="0 0 32 32"><path d="M9 9a10 10 0 1 1-2 11" fill="none" stroke="#C548E0" stroke-width="4.5" stroke-linecap="round"/><path d="M3 5l8 1-3 8z" fill="#C548E0"/></svg></button>
+    <button class="tb" id="menuBtn" aria-label="Pause"><svg viewBox="0 0 32 32"><rect x="8" y="7" width="6" height="18" rx="1.5" fill="#F04A4A"/><rect x="18" y="7" width="6" height="18" rx="1.5" fill="#F04A4A"/></svg></button>
+  </div>
+  <div id="stage"><canvas id="cv"></canvas><div id="toast"></div></div>
+  <div class="bot"><button class="bb" id="eraser" aria-label="Eraser"><svg viewBox="0 0 40 40"><g stroke="#C8C8C8" stroke-width="1.2"><path d="M4 12h32M4 20h32M4 28h32M12 4v32M20 4v32M28 4v32"/></g><path d="M9 26l12-12 9 9-8 8H14z" fill="#fff" stroke="#9AA" stroke-width="1.5"/><path d="M21 14l6-6 9 9-6 6z" fill="#3F6FE0"/></svg></button><div class="brushes" id="brushes"></div></div>
+</div>
+
+<!-- ============ OVERLAYS ============ -->
+<style>
+.ov{position:fixed;inset:0;background:rgba(20,20,20,.78);display:grid;place-items:center;padding:16px;z-index:10}
+.dlg{background:#2A2A2A;border-radius:8px;padding:20px;width:min(420px,100%);display:grid;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.dlg h2{margin:0 0 4px;font-size:28px;font-weight:800}
+.dlg .big{background:#3A3A3A;border-radius:6px;padding:12px 16px;font-size:24px;font-weight:800;text-align:left;min-height:54px}
+.dlg label{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:17px;padding:6px 2px}
+.dlg input[type=checkbox]{width:26px;height:26px;accent-color:var(--acc)}
+.btns{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.btns button{background:#3A3A3A;border-radius:6px;padding:10px 18px;font-weight:800;font-size:18px;min-height:46px}
+.btns .pri{background:var(--acc);color:#1b1b1b}
+#winCv{display:block;margin:6px auto;max-width:100%;image-rendering:pixelated}
+.stat{display:flex;justify-content:center;gap:26px;font-size:15px;color:var(--mut)}.stat b{display:block;font-size:26px;color:#fff}
+</style>
+<div id="pauseOv" class="ov hide"><div class="dlg">
+  <h2>Pause</h2>
+  <button class="big" id="pResume">Resume</button>
+  <button class="big" id="pRestart">Restart</button>
+  <button class="big" id="pMenu">Back to menu</button>
+  <label>Repaint a tile already colored<input type="checkbox" id="oRepaint"></label>
+  <label>Show mistakes<input type="checkbox" id="oMist"></label>
+  <label>Allow pinch zoom<input type="checkbox" id="oZoom"></label>
+</div></div>
+<div id="hypOv" class="ov hide"><div class="dlg">
+  <h2>Approve hypothesis?</h2>
+  <div class="note">Approve keeps these cells. Reject puts the grid back the way it was and marks your first hypothesis cell.</div>
+  <div class="btns"><button id="hCancel">Keep testing</button><button id="hNo">Reject</button><button class="pri" id="hOk">Approve</button></div>
+</div></div>
+<div id="winOv" class="ov hide"><div class="dlg" style="text-align:center">
+  <h2>Painted!</h2><canvas id="winCv"></canvas>
+  <div class="stat"><div><b id="wTime"></b>time</div><div><b id="wDepth"></b>logic depth</div></div>
+  <div class="btns" style="justify-content:center"><button id="wBack">Back</button><button class="pri" id="wNext">Next</button></div>
+</div></div>
+
+<script id="core">// Chromagram core — clue model, tiered solver, generator. Works in Node and browser.
+(function (root) {
+'use strict';
+
+// ---------- RNG ----------
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+// ---------- Clues ----------
+// For each line: cnt[c] = number of cells of color c; runs[c] = 0 (absent), 1 (one block = circled), 2 (split in 2+ blocks)
+function lineClue(vals, k) {
+  const cnt = new Array(k).fill(0), runs = new Array(k).fill(0);
+  let prev = -1;
+  for (const c of vals) { cnt[c]++; if (c !== prev) runs[c]++; prev = c; }
+  for (let c = 0; c < k; c++) if (runs[c] > 2) runs[c] = 2;
+  return { cnt, runs };
+}
+function makeClues(g, W, H, k) {
+  const rows = [], cols = [];
+  for (let r = 0; r < H; r++) rows.push(lineClue(Array.from(g.slice(r * W, r * W + W)), k));
+  for (let c = 0; c < W; c++) { const v = []; for (let r = 0; r < H; r++) v.push(g[r * W + c]); cols.push(lineClue(v, k)); }
+  return { W, H, k, rows, cols };
+}
+
+// ---------- Tier 1: per-color line logic ----------
+// Binary view of one color x: cell is x or not-x. Exact over that view.
+// Returns false on contradiction, else updates dom in place and returns number of bits removed.
+function colorPass(n, dom, x, c, req) {
+  const bx = 1 << x;
+  const hidden = c < 0; if (hidden) { c = n; req = -1; }
+  const S = (c + 1) * 6;
+  const F = new Uint8Array((n + 1) * S), B = new Uint8Array((n + 1) * S);
+  const id = (j, r, l) => (j * 3 + r) * 2 + l;
+  F[id(0, 0, 0)] = 1;
+  for (let i = 0; i < n; i++) {
+    const m = dom[i], canX = (m & bx) !== 0, canN = (m & ~bx) !== 0;
+    const fo = i * S, fn = (i + 1) * S;
+    for (let j = 0; j <= c; j++) for (let r = 0; r < 3; r++) for (let l = 0; l < 2; l++) {
+      if (!F[fo + id(j, r, l)]) continue;
+      if (canX && j < c) {
+        if (l === 1) F[fn + id(j + 1, r, 1)] = 1;
+        else if (!(req === 1 && r >= 1)) F[fn + id(j + 1, r < 2 ? r + 1 : 2, 1)] = 1;
+      }
+      if (canN) F[fn + id(j, r, 0)] = 1;
+    }
+  }
+  const bo = n * S;
+  let any = false;
+  if (hidden) { for (let s = 0; s < S; s++) if (F[bo + s]) { B[bo + s] = 1; any = true; } }
+  else for (let l = 0; l < 2; l++) { const s = id(c, req, l); if (F[bo + s]) { B[bo + s] = 1; any = true; } }
+  if (!any) return false;
+  let removed = 0;
+  for (let i = n - 1; i >= 0; i--) {
+    const m = dom[i], canX = (m & bx) !== 0, canN = (m & ~bx) !== 0;
+    const fo = i * S, fn = (i + 1) * S;
+    let okX = false, okN = false;
+    for (let j = 0; j <= c; j++) for (let r = 0; r < 3; r++) for (let l = 0; l < 2; l++) {
+      const s = id(j, r, l);
+      let ok = false;
+      if (canX && j < c) {
+        let t = -1;
+        if (l === 1) t = id(j + 1, r, 1);
+        else if (!(req === 1 && r >= 1)) t = id(j + 1, r < 2 ? r + 1 : 2, 1);
+        if (t >= 0 && B[fn + t]) { ok = true; if (F[fo + s]) okX = true; }
+      }
+      if (canN && B[fn + id(j, r, 0)]) { ok = true; if (F[fo + s]) okN = true; }
+      if (ok) B[fo + s] = 1;
+    }
+    if (!okX && !okN) return false;
+    if (!okX && (m & bx)) { dom[i] = m & ~bx; removed++; }
+    else if (!okN && (m & ~bx)) { dom[i] = bx; removed += popcount(m & ~bx); }
+  }
+  return removed;
+}
+
+function popcount(m) { let c = 0; while (m) { m &= m - 1; c++; } return c; }
+
+function tier1Line(n, dom, clue, k) {
+  let total = 0;
+  for (;;) {
+    let ch = 0;
+    for (let x = 0; x < k; x++) {
+      const r = colorPass(n, dom, x, clue.cnt[x], clue.runs[x]);
+      if (r === false) return false;
+      ch += r;
+    }
+    total += ch;
+    if (!ch) return total;
+  }
+}
+
+// ---------- Tier 2: joint line logic (all colors at once), capped ----------
+function jointLine(n, dom, clue, k, cap) {
+  if (clue.cnt.some(v => v < 0)) return 0;
+  const cols = []; for (let x = 0; x < k; x++) if (clue.cnt[x] > 0) cols.push(x);
+  const m = cols.length;
+  const radix = [], cnt = [], req = [];
+  let mul = 1;
+  for (const x of cols) { radix.push(mul); mul *= (clue.cnt[x] + 1); cnt.push(clue.cnt[x]); req.push(clue.runs[x]); }
+  const SM = mul;               // count part
+  const enc = (cpart, sbits, last) => (last * 256 + sbits) * SM + cpart;
+  const layers = [new Map()];
+  layers[0].set(enc(0, 0, m), true); // last=m means none
+  const posIdx = new Array(k).fill(-1); cols.forEach((x, i) => posIdx[x] = i);
+  for (let i = 0; i < n; i++) {
+    const cur = layers[i], nxt = new Map();
+    for (const key of cur.keys()) {
+      const cpart = key % SM, rest = (key - cpart) / SM, sbits = rest % 256, last = (rest - sbits) / 256;
+      for (let t = 0; t < m; t++) {
+        const x = cols[t];
+        if (!(dom[i] >> x & 1)) continue;
+        const jt = Math.floor(cpart / radix[t]) % (cnt[t] + 1);
+        if (jt >= cnt[t]) continue;
+        let sb = sbits;
+        if (t !== last && jt > 0) { if (req[t] === 1) continue; sb |= 1 << t; }
+        nxt.set(enc(cpart + radix[t], sb, t), true);
+      }
+    }
+    if (nxt.size === 0) return false;
+    if (nxt.size > cap) return 0; // too big, skip (sound: no deduction)
+    layers.push(nxt);
+  }
+  let reqBits = 0; for (let t = 0; t < m; t++) if (req[t] === 2) reqBits |= 1 << t;
+  let good = new Set();
+  for (const key of layers[n].keys()) {
+    const cpart = key % SM, rest = (key - cpart) / SM, sbits = rest % 256;
+    if (cpart === SM - 1 && sbits === reqBits) good.add(key);
+  }
+  if (!good.size) return false;
+  const newDom = new Array(n).fill(0);
+  for (let i = n - 1; i >= 0; i--) {
+    const keep = new Set();
+    for (const key of layers[i].keys()) {
+      const cpart = key % SM, rest = (key - cpart) / SM, sbits = rest % 256, last = (rest - sbits) / 256;
+      for (let t = 0; t < m; t++) {
+        const x = cols[t];
+        if (!(dom[i] >> x & 1)) continue;
+        const jt = Math.floor(cpart / radix[t]) % (cnt[t] + 1);
+        if (jt >= cnt[t]) continue;
+        let sb = sbits;
+        if (t !== last && jt > 0) { if (req[t] === 1) continue; sb |= 1 << t; }
+        if (good.has(enc(cpart + radix[t], sb, t))) { keep.add(key); newDom[i] |= 1 << x; }
+      }
+    }
+    good = keep;
+  }
+  let removed = 0;
+  for (let i = 0; i < n; i++) if (newDom[i] !== dom[i]) { removed += popcount(dom[i] & ~newDom[i]); dom[i] = newDom[i]; }
+  return removed;
+}
+
+// ---------- Grid solver ----------
+// opts.joint: allow tier 2; opts.probe: allow tier 3 (contradiction, 1 level)
+function solve(cl, opts) {
+  opts = opts || {};
+  const { W, H, k } = cl;
+  const full = (1 << k) - 1;
+  const D = opts.dom ? Int32Array.from(opts.dom) : new Int32Array(W * H).fill(full);
+  const stats = { rounds: 0, t1Steps: 0, t2Steps: 0, t3Steps: 0, firstRoundCells: 0, contradiction: false };
+  const rowBuf = new Int32Array(W), colBuf = new Int32Array(H);
+  const getLine = (li) => {
+    if (li < H) { for (let c = 0; c < W; c++) rowBuf[c] = D[li * W + c]; return rowBuf; }
+    const c = li - H; for (let r = 0; r < H; r++) colBuf[r] = D[r * W + c]; return colBuf;
+  };
+  const putLine = (li, buf, changedLines) => {
+    if (li < H) { for (let c = 0; c < W; c++) if (D[li * W + c] !== buf[c]) { D[li * W + c] = buf[c]; changedLines.add(H + c); } }
+    else { const c = li - H; for (let r = 0; r < H; r++) if (D[r * W + c] !== buf[r]) { D[r * W + c] = buf[r]; changedLines.add(r); } }
+  };
+  const lineLen = (li) => li < H ? W : H;
+  const lineClueOf = (li) => li < H ? cl.rows[li] : cl.cols[li - H];
+  const unsolvedLine = (li) => { const b = getLine(li); for (let i = 0; i < b.length; i++) if (b[i] & (b[i] - 1)) return true; return false; };
+
+  function propagateT1(dirty) {
+    // synchronous rounds: every dirty line evaluated, changes feed next round
+    while (dirty.size) {
+      stats.rounds++;
+      const next = new Set();
+      for (const li of dirty) {
+        const buf = getLine(li);
+        const r = tier1Line(lineLen(li), buf, lineClueOf(li), k);
+        if (r === false) { stats.contradiction = true; return false; }
+        if (r) { stats.t1Steps++; if (stats.rounds === 1) stats.firstRoundCells += r; putLine(li, buf, next); }
+      }
+      dirty = next;
+    }
+    return true;
+  }
+  const allLines = new Set(); for (let i = 0; i < W + H; i++) allLines.add(i);
+  if (!propagateT1(allLines)) return { solved: false, dom: D, stats };
+  for (;;) {
+    let solved = true; for (let i = 0; i < D.length; i++) if (D[i] & (D[i] - 1)) { solved = false; break; }
+    if (solved) return { solved: true, dom: D, stats };
+    let progressed = false;
+    if (opts.joint) {
+      const next = new Set();
+      for (let li = 0; li < W + H; li++) {
+        if (!unsolvedLine(li)) continue;
+        const buf = getLine(li);
+        const r = jointLine(lineLen(li), buf, lineClueOf(li), k, opts.cap || 40000);
+        if (r === false) { stats.contradiction = true; return { solved: false, dom: D, stats }; }
+        if (r) { stats.t2Steps++; putLine(li, buf, next); progressed = true; break; } // one joint step, then back to tier1
+      }
+      if (progressed) { if (!propagateT1(next)) return { solved: false, dom: D, stats }; continue; }
+    }
+    if (opts.probe) {
+      // try each undecided cell/color; if assuming it leads to contradiction under tier1, eliminate it
+      for (let i = 0; i < D.length && !progressed; i++) {
+        if (!(D[i] & (D[i] - 1))) continue;
+        for (let x = 0; x < k; x++) {
+          if (!(D[i] >> x & 1)) continue;
+          const trial = Int32Array.from(D); trial[i] = 1 << x;
+          const sub = solve(cl, { dom: trial });
+          if (sub.stats.contradiction) {
+            D[i] &= ~(1 << x); stats.t3Steps++; progressed = true;
+            const r = Math.floor(i / W), c = i % W;
+            if (!propagateT1(new Set([r, H + c]))) return { solved: false, dom: D, stats };
+            break;
+          }
+        }
+      }
+      if (progressed) continue;
+    }
+    return { solved: false, dom: D, stats };
+  }
+}
+
+// ---------- Base pattern generators ----------
+function genBase(W, H, k, style, density, rnd) {
+  const g = new Int8Array(W * H);
+  if (style === 'noise') { for (let i = 0; i < g.length; i++) g[i] = Math.floor(rnd() * k); return g; }
+  // organic regions: jittered Voronoi with warped distance
+  const n = Math.max(k, Math.round(W * H * density));
+  const pts = [];
+  const bag = [];
+  for (let i = 0; i < n; i++) { if (!bag.length) { for (let x = 0; x < k; x++) bag.push(x); for (let j = k - 1; j > 0; j--) { const q = Math.floor(rnd() * (j + 1)); [bag[j], bag[q]] = [bag[q], bag[j]]; } } pts.push([rnd() * W, rnd() * H, bag.pop(), 0.6 + rnd() * 0.8]); }
+  for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+    let best = 1e9, col = 0;
+    for (const p of pts) {
+      const dx = p[0] - c - 0.5, dy = p[1] - r - 0.5;
+      const d = (dx * dx + dy * dy) / p[3];
+      if (d < best) { best = d; col = p[2]; }
+    }
+    g[r * W + c] = col;
+  }
+  if (style === 'mirror') { for (let r = 0; r < H; r++) for (let c = 0; c < W >> 1; c++) g[r * W + (W - 1 - c)] = g[r * W + c]; }
+  return g;
+}
+
+function shareCap(k) { return Math.min(0.6, Math.max(0.3, 2.4 / k)); }
+function overCap(g, x, k) { let c = 0; for (let i = 0; i < g.length; i++) if (g[i] === x) c++; return c > shareCap(k) * g.length; }
+function countSolved(D) { let s = 0; for (let i = 0; i < D.length; i++) if (!(D[i] & (D[i] - 1))) s++; return s; }
+
+// ---------- Generator: base pattern + local repair until uniquely solvable ----------
+// level: 1 = tier1 only (human line logic), 2 = needs joint line logic allowed, 3 = probing allowed
+function generate(W, H, k, o) {
+  o = o || {};
+  const rnd = mulberry32(o.seed >>> 0 || (Math.random() * 2 ** 32) >>> 0);
+  const solveOpts = { joint: o.level >= 2, probe: o.level >= 3, cap: 20000 };
+  const maxIter = o.maxIter || 4000;
+  let g = genBase(W, H, k, o.style || 'blobs', o.density || 0.08, rnd);
+  // ensure every color appears
+  let res = solve(makeClues(g, W, H, k), solveOpts);
+  let score = countSolved(res.dom);
+  let iter = 0;
+  const t0 = Date.now();
+  while (!res.solved && iter < maxIter) {
+    iter++;
+    if (o.budgetMs && Date.now() - t0 > o.budgetMs) break;
+    // pick an unsolved cell, recolor it (prefer a neighbor's color to keep regions organic)
+    const un = []; for (let i = 0; i < g.length; i++) if (res.dom[i] & (res.dom[i] - 1)) un.push(i);
+    const g2 = Int8Array.from(g);
+    const edits = 1 + (rnd() < 0.3 ? 1 : 0);
+    for (let e = 0; e < edits; e++) {
+      const i = un[Math.floor(rnd() * un.length)];
+      const r = Math.floor(i / W), c = i % W;
+      const nb = [];
+      if (r > 0) nb.push(g[i - W]); if (r < H - 1) nb.push(g[i + W]); if (c > 0) nb.push(g[i - 1]); if (c < W - 1) nb.push(g[i + 1]);
+      let nc = rnd() < (o.organic ?? 0.75) ? nb[Math.floor(rnd() * nb.length)] : Math.floor(rnd() * k);
+      if (nc === g[i]) nc = (g[i] + 1 + Math.floor(rnd() * (k - 1))) % k;
+      g2[i] = nc;
+    }
+    const r2 = solve(makeClues(g2, W, H, k), solveOpts);
+    const s2 = countSolved(r2.dom);
+    if (r2.solved || s2 >= score || rnd() < 0.02) { g = g2; res = r2; score = s2; }
+  }
+  if (!res.solved) return null;
+  // colors used
+  const used = new Set(g); if (used.size < k && !o.allowMissing) return null;
+  return { W, H, k, grid: Array.from(g), iter, stats: res.stats, seed: o.seed };
+}
+
+// Hardening: mutate a solvable grid, keep mutations that stay uniquely solvable (tier 1)
+// and lengthen the deduction chain / shrink the opening.
+function hardScore(st, cells, k) { return st.rounds * 10 - 40 * st.firstRoundCells / (cells * (k - 1)); }
+function harden(p, iters, seed, organic, opt) {
+  opt = opt || {};
+  const t0 = Date.now();
+  const rnd = mulberry32(seed >>> 0);
+  const { W, H, k } = p;
+  let g = Int8Array.from(p.grid);
+  let best = solve(makeClues(g, W, H, k), {});
+  let score = hardScore(best.stats, W * H, k);
+  for (let it = 0; it < iters; it++) {
+    if (opt.budgetMs && Date.now() - t0 > opt.budgetMs) break;
+    if (opt.onProgress && it % 25 === 0) opt.onProgress(it / iters, best.stats.rounds);
+    const g2 = Int8Array.from(g);
+    const i = Math.floor(rnd() * g.length), r = Math.floor(i / W), c = i % W;
+    const nb = [];
+    if (r > 0) nb.push(g[i - W]); if (r < H - 1) nb.push(g[i + W]); if (c > 0) nb.push(g[i - 1]); if (c < W - 1) nb.push(g[i + 1]);
+    let nc = rnd() < (organic ?? 0.85) ? nb[Math.floor(rnd() * nb.length)] : Math.floor(rnd() * k);
+    if (nc === g[i]) nc = (g[i] + 1 + Math.floor(rnd() * (k - 1))) % k;
+    g2[i] = nc;
+    if (overCap(g2, nc, k)) continue;
+    const r2 = solve(makeClues(g2, W, H, k), {});
+    if (!r2.solved) continue;
+    const s2 = hardScore(r2.stats, W * H, k);
+    if (s2 >= score) { g = g2; score = s2; best = r2; }
+  }
+  if (new Set(g).size < k) return p;
+  return { W, H, k, grid: Array.from(g), stats: best.stats, seed: p.seed };
+}
+
+// Mystery clues: hide (line,color) clues while the puzzle stays line-solvable.
+function addMystery(p, frac, seed) {
+  const rnd = mulberry32(seed >>> 0);
+  const { W, H, k } = p;
+  const cl = makeClues(Int8Array.from(p.grid), W, H, k);
+  const cand = [];
+  cl.rows.forEach((L, i) => L.cnt.forEach((v, x) => { if (v > 0) cand.push([0, i, x]); }));
+  cl.cols.forEach((L, i) => L.cnt.forEach((v, x) => { if (v > 0) cand.push([1, i, x]); }));
+  for (let i = cand.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [cand[i], cand[j]] = [cand[j], cand[i]]; }
+  const target = Math.round(cand.length * frac);
+  const hidden = [];
+  for (const [o, i, x] of cand) {
+    if (hidden.length >= target) break;
+    const L = (o ? cl.cols : cl.rows)[i];
+    const old = L.cnt[x]; L.cnt[x] = -1;
+    const r = solve(cl, {});
+    if (r.solved) hidden.push([o, i, x]); else L.cnt[x] = old;
+  }
+  const fin = solve(cl, {});
+  return Object.assign({}, p, { hidden, stats: fin.stats });
+}
+
+// ---------- Pictures -> puzzles ----------
+// Keep the drawing, but nudge as few cells as possible until line logic alone finishes it.
+// grid: color indices 0..k-1 (all present). Returns {grid, edits, rounds} or null.
+function repairPicture(grid, W, H, k, o) {
+  o = o || {};
+  const rnd = mulberry32((o.seed || 7) >>> 0);
+  let g = Int8Array.from(grid);
+  const maxEdits = o.maxEdits ?? Math.max(3, Math.round(W * H * 0.06));
+  let res = solve(makeClues(g, W, H, k), {});
+  let edits = 0;
+  const t0 = Date.now();
+  while (!res.solved) {
+    if (edits >= maxEdits || (o.budgetMs && Date.now() - t0 > o.budgetMs)) return null;
+    const un = []; for (let i = 0; i < g.length; i++) if (res.dom[i] & (res.dom[i] - 1)) un.push(i);
+    // try candidate single-cell recolors inside the stuck pocket, keep the one that resolves most
+    let best = null, bestScore = -1;
+    const tries = Math.min(o.tries || 40, un.length * 3);
+    for (let t = 0; t < tries; t++) {
+      const i = un[Math.floor(rnd() * un.length)];
+      const r = Math.floor(i / W), c = i % W, nb = new Set();
+      if (r > 0) nb.add(g[i - W]); if (r < H - 1) nb.add(g[i + W]); if (c > 0) nb.add(g[i - 1]); if (c < W - 1) nb.add(g[i + 1]);
+      nb.delete(g[i]); if (!nb.size) continue;
+      const opts = [...nb]; const nc = opts[Math.floor(rnd() * opts.length)];
+      const g2 = Int8Array.from(g); g2[i] = nc;
+      if (new Set(g2).size < k) continue;
+      const r2 = solve(makeClues(g2, W, H, k), {});
+      const sc = r2.solved ? 1e9 : countSolved(r2.dom);
+      if (sc > bestScore) { bestScore = sc; best = { g2, r2 }; }
+    }
+    if (!best) return null;
+    g = best.g2; res = best.r2; edits++;
+  }
+  return { grid: Array.from(g), edits, rounds: res.stats.rounds };
+}
+// Map a picture of arbitrary color ids to 0..k-1 by first appearance order of a palette list.
+function compactColors(grid, palette) {
+  const used = [...new Set(grid)].sort((a, b) => a - b);
+  const map = new Map(used.map((c, i) => [c, i]));
+  return { grid: grid.map(c => map.get(c)), pal: used.map(c => palette[c]), k: used.length };
+}
+
+// One-call recipe used by the game (worker) and the pack builder.
+const DIFFS = {
+  relaxed:  { dens: 0.045, iters: 30,   budget: 1500 },
+  standard: { dens: 0.05,  iters: 150,  budget: 3000 },
+  hard:     { dens: 0.065, iters: 600,  budget: 9000 },
+  fiendish: { dens: 0.075, iters: 2000, budget: 20000 }
+};
+function make(o, onProgress) {
+  const D = DIFFS[o.diff] || DIFFS.standard;
+  const prog = onProgress || (() => {});
+  let dens = D.dens * Math.min(1.6, Math.sqrt(150 / (o.W * o.H))) * (o.k <= 3 ? 0.75 : 1) * (o.k >= 7 ? 1.15 : 1);
+  let p = null, tries = 0;
+  const seed = o.seed >>> 0;
+  while (!p && tries < 40) {
+    prog(0, 'Laying out regions');
+    p = generate(o.W, o.H, o.k, { seed: (seed + tries * 7777) >>> 0, level: 1, density: dens, maxIter: 2500, budgetMs: 2500 });
+    tries++; dens *= 0.9;
+  }
+  if (!p) return null;
+  if (D.iters) p = harden(p, D.iters, seed, 0.85, { budgetMs: o.budgetMs ?? D.budget, onProgress: (f, r) => prog(f, 'Deepening the logic', r) });
+  if (o.myst) p = addMystery(p, o.myst, seed);
+  const fin = solve(cluesWithHidden(p), {});
+  if (!fin.solved) return null; // safety net: never ship an unsolvable puzzle
+  return { W: p.W, H: p.H, k: p.k, grid: p.grid, hidden: p.hidden || [], rounds: fin.stats.rounds, seed };
+}
+function cluesWithHidden(p) {
+  const cl = makeClues(Int8Array.from(p.grid), p.W, p.H, p.k);
+  for (const [o, i, x] of (p.hidden || [])) (o ? cl.cols : cl.rows)[i].cnt[x] = -1;
+  return cl;
+}
+
+// Difficulty profile of a finished grid
+function profile(p) {
+  const cl = makeClues(Int8Array.from(p.grid), p.W, p.H, p.k);
+  const t1 = solve(cl, {});
+  const t2 = t1.solved ? t1 : solve(cl, { joint: true, cap: 20000 });
+  const t3 = t2.solved ? t2 : solve(cl, { joint: true, probe: true, cap: 20000 });
+  let circled = 0, total = 0;
+  for (const L of cl.rows.concat(cl.cols)) for (let x = 0; x < p.k; x++) if (L.cnt[x] >= 2) { total++; if (L.runs[x] === 1) circled++; }
+  return {
+    tier: t1.solved ? 1 : t2.solved ? 2 : t3.solved ? 3 : 4,
+    rounds: (t1.solved ? t1 : t2.solved ? t2 : t3).stats.rounds,
+    firstRoundFrac: t1.stats.firstRoundCells / (p.W * p.H * (p.k - 1)),
+    circledFrac: circled / total,
+    t2: t2.stats.t2Steps, t3: t3.stats.t3Steps
+  };
+}
+
+const api = { repairPicture, compactColors, make, cluesWithHidden, DIFFS, addMystery, harden, hardScore, mulberry32, lineClue, makeClues, solve, genBase, generate, profile, countSolved, popcount, tier1Line, jointLine };
+if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.HC = api;
+})(typeof self !== 'undefined' ? self : this);
+</script>
+<script id="dataPacks" type="application/json">[{"key":"g-std","name":"10×15 standard","W":10,"H":15,"k":4,"diff":"standard","myst":0,"items":[{"g":"000110000020000020002222232220232322022222322232222222333222223333033322311333113211131311101111111111113111311011011233111111132011113112231111111333","h":"","r":15},{"g":"101133333331333331220033333333001003333211000233321112220222112112022210122222021122222222112223222213132222221111222030013112020011311000200011130300","h":"","r":16},{"g":"211003020210100001001102030030100300003023000000000110000002001002222212222212223122210232301122222331111122333311113333311121131131311221111231311112","h":"","r":19},{"g":"330100000000000001010000000000233100000210322000030302200003330022221200200232131003122123000111133300111332330021111233222200111323222011132222211111","h":"","r":25},{"g":"322322202230222221220030222212300022222030000022023330200222333320222133233322322233332222133333323133333211103333321130033331111131300111110300021111","h":"","r":26},{"g":"000000002130202200220000000022000000022200002000023001230032110100002211102011121111111211111131111333113331331112233333122233033320232000312222033331","h":"","r":27},{"g":"112333332012222323331233333133131333313311300033223011003022100000222210002022221100322022110102222213122222211212200222110222022212100200321100001030","h":"","r":28},{"g":"323022222322212223332333223333331023303333133230032333322000233113200021331120001003112122110011121201030100210000012331020232222100000321311203020211","h":"","r":29},{"g":"313332212203333222033033222221333202222211002222201103023222110022222202030222210203111222000111112000002211200103222223003222221202022222223333222111","h":"","r":29},{"g":"010003333302000303310002003333000003332300000311332000102323200001223200003122020001112203000011112301100113132120000111233321111122222221102221221200","h":"","r":31},{"g":"000003003200020330330010223333200232333302222203312012232121202222211312222221112222131111222233112133003111113333321110003333301113000232010001000000","h":"","r":31},{"g":"111102010013020002201200022223222202222232022222222222022022000000222221000022221010002232111010233311313033331113333031111123333111133333131133320331","h":"","r":38}]},{"key":"g-hard","name":"10×15 hard","W":10,"H":15,"k":4,"diff":"hard","myst":0,"items":[{"g":"003330100120230221101233301111222303312110022333110103033301310333233300000333330000023313000001211100012121110013222112001103110121111113232111111113","h":"","r":27},{"g":"330333233323022123332323011303322001123312203033032220000033100001300012001023002211101001111111200211121110002113301000211333001011113300031213033300","h":"","r":28},{"g":"030023001103331021210113031001200000220111322222113332220231333222223230222222303303203332320320333121111133331111111133111210221111123321011111111113","h":"","r":28},{"g":"330000033303300103230000000323000002013201203333110003333311000031310122222222112200231222222313122322001322001300121222000101220000010011221111221311","h":"","r":31},{"g":"332212230211222112221122223321112011112011221012301002002000120000000010200000331130000333111313330311013222330000312333000031223300133133312000332333","h":"","r":34},{"g":"000010000010000103300003010200000111300200101112212100111101220113333332220331332220003333222000222322220022121131002213112203220201333331221333333122","h":"","r":35},{"g":"330332022133002222213320202222303222221130031212212333321111233111110333331323000333333102333213303213331331301000333331000010333303003123300000000031","h":"","r":36},{"g":"122333332201233332200122322220331121322010122333201112230033111211101201011130101113111011001113333313200130000120130000200000000001133331020003000100","h":"","r":36},{"g":"222222303020223333300222223330002122320030222220003333022011130123300311111233331111101013311111120323111321132222111001223311111022222111122022231111","h":"","r":36},{"g":"131330333311122030321111131303012203033311110120331122222013133222200211212221001112303003131131003022221130012121111020222133331022033333302001333333","h":"","r":39},{"g":"223100002021333000002013010000111300000333331100033333000313322303001033330003123222221013233222221123323222012312322200222223301302222000002330010000","h":"","r":40},{"g":"201133333100213333310022201031002221333311222130331122221031131222103313000200003100000003020000000020020333013000020111222022213121202233333222230023","h":"","r":43}]},{"key":"g-myst","name":"10×15 mystery","W":10,"H":15,"k":4,"diff":"standard","myst":0.3,"items":[{"g":"122333332222233332221112333220131303322211122333201112233333121211112211011132231112133333001213333310111130333030130000000200100002033000020000000000","h":"0.6.1,0.4.0,1.5.1,1.4.0,0.0.1,1.1.3,0.4.2,1.1.1,1.3.0,0.9.1,1.6.3,0.11.3,1.7.1,0.3.1,0.7.0,0.0.2,1.0.3,0.1.2,1.7.3,0.12.0,0.14.0,1.1.0,1.9.0,0.5.2,0.2.2","r":23},{"g":"330320111100301002110002001111200002211102112221112212220231222223333022122233332323233213222223333110111333331111110033111122111113121302111111121111","h":"0.10.1,0.6.3,1.0.3,0.13.1,0.4.1,1.1.2,0.14.2,1.1.0,0.8.3,1.1.3,0.5.3,0.2.0,1.5.3,1.9.3,0.1.3,1.4.1,1.7.1,1.1.1,1.5.0,0.3.2,1.2.3,0.11.3,0.9.2,1.8.1,1.7.2","r":23},{"g":"223103002021330100202333300001123303002313030000003333000001323303001133330001120333221113333222221122222222112322222201322222001002222000202210010022","h":"1.1.3,0.6.3,1.2.1,1.7.0,1.0.3,0.10.1,1.5.0,0.6.1,0.8.0,0.7.3,0.14.0,0.12.1,1.1.1,0.3.2,0.12.2,1.8.0,1.4.0,0.11.3,0.2.2,0.6.0,1.0.2,1.5.1,1.3.1,1.6.0,0.3.3,0.11.0","r":24},{"g":"201333111120333101112222101111223322311132000333112000033333300033331130000333330030023332000213133111201111111113131111111311111122111111132110011111","h":"0.9.1,0.10.1,1.5.2,0.9.2,1.4.0,1.1.1,0.1.0,1.5.3,0.4.3,0.5.0,1.7.1,1.1.2,0.14.2,0.12.1,0.8.2,1.0.2,1.8.3,0.2.0,0.5.3,1.2.0,0.3.3,1.2.1,1.3.0,0.6.3","r":26},{"g":"112232232211222212221012222232111222112210120231222000010000120000000010100020031130000333110033330311033323301300333331200011133310103333310310333333","h":"0.5.2,1.3.3,0.7.3,0.4.1,1.7.3,0.13.1,0.0.3,0.3.1,1.5.3,1.4.3,0.2.2,1.6.3,0.6.2,1.9.3,0.11.1,1.2.1,0.11.3,0.14.3,0.7.2,1.2.0,0.1.2,0.4.3,1.6.0,1.4.2,0.10.2,1.1.0","r":27},{"g":"101122000011113030101110110002111113120211211110221111111101111121333200003331320000033132311000223211110122231011002223213333211301333331221333333222","h":"1.5.1,1.6.3,0.3.0,1.2.2,1.7.1,0.11.0,1.3.1,0.10.3,0.3.3,0.8.3,1.1.0,0.4.2,0.13.0,0.0.0,0.1.1,0.10.0,0.7.1,1.9.2,1.7.2,1.8.1,1.4.2,1.0.1,1.0.0,0.6.1,0.7.3,1.3.0,0.6.2","r":29},{"g":"102122003022202333300222233230222113322030222300033032222210131111200021111221101101111111311111112221111121111111111001111111110311011311121111111001","h":"1.8.2,0.8.0,0.1.0,1.0.3,1.4.2,0.0.3,0.10.1,1.5.1,0.7.1,1.8.1,0.4.3,0.12.3,0.13.3,0.6.1,0.2.0,1.7.1,0.13.0,0.0.2,1.2.3,1.9.0,1.6.1,0.12.0,0.7.0,0.13.2,0.9.3","r":29},{"g":"200222112202232222213222222220323022221130331022123313321221333331130133333323000333133302333333303233331333300000033331000000333003300223320000000033","h":"0.8.0,1.1.0,0.4.1,1.0.0,1.7.1,1.2.1,0.11.1,0.2.3,0.4.2,1.7.0,1.4.3,0.1.1,0.8.3,0.11.0,0.10.3,0.9.0,0.2.0,0.14.3,1.3.0,0.1.0,1.6.1,0.7.3,1.5.2,1.9.1,0.5.1","r":32},{"g":"222133333022223233332222233303202121333311222110331122221033111222100313000000033301000000012000000000300330003122200100232122003322202233322200223223","h":"0.7.1,0.9.0,0.3.2,1.0.2,1.6.3,0.5.1,0.5.0,1.1.3,0.3.0,0.0.1,0.12.1,1.8.3,1.9.0,1.9.3,1.3.1,1.5.2,1.5.0,1.2.3,1.7.3,0.2.0,0.1.2,0.6.3,1.4.2,0.11.0,0.10.3,0.0.0","r":34},{"g":"330333233333332123332223033333222031123322200003132200000333202001301310111000001211101002111111010211121000001111100000213110000211310000222111000000","h":"1.0.1,1.2.0,0.4.1,0.3.2,1.8.1,1.3.2,0.11.0,1.2.3,0.6.0,1.2.1,0.5.3,1.5.0,1.4.0,1.9.0,0.13.1,0.3.0,0.0.3,0.1.1,0.1.2,0.7.0,0.8.1,1.7.1,0.14.2,1.6.0,0.9.1,0.5.2","r":36}]},{"key":"g-fiend","name":"10×15 fiendish","W":10,"H":15,"k":4,"diff":"fiendish","myst":0,"items":[{"g":"233333313023333333312333333303003322333320002323323000032333301033331300233333310103222130211320221011332130101131201210112111111122231313112222011110","h":"","r":37},{"g":"103233222211311220221111122033111100013321213333332222223130322223331332000313332222001333220000333322222100330233130233223112320022010333002111033101","h":"","r":37},{"g":"001111102000101102220003312211012200111033300331110132313311013033321100023333300002330313020033321330033333330100233333113023033312322233112022223331","h":"","r":37},{"g":"323100001033312000313302200111333220211133311101213311100101120100333131110033221010033333210100300332111000033210100220322320000022002203301222221300","h":"","r":40},{"g":"213331112213333111120323121112022231112203303111323333101022333211102033021112223200121132330330133232200012223131012120333133200303111121110322300101","h":"","r":41},{"g":"111110000113001202002101022233000002233120112233311300222211133320021333333323113302323221130223322230123222221011112322101111132211211102220021110222","h":"","r":46},{"g":"320223000023222201101111121330312212133033321203003331113300221111031331220103333122210303332230110203311301220301130022031213002233333030323322321232","h":"","r":48},{"g":"000000222031000002201120000020101003202021110022231111032222103303021030333011203033333311111333311111133112122111333332200032222323312202222131322212","h":"","r":48}]},{"key":"g-15s","name":"15×20 standard","W":15,"H":20,"k":5,"diff":"standard","myst":0,"items":[{"g":"111200030044411111110000043422123120004044443014222000014444333322100012044333331000044443331113000044444333333300444444333333302444444333441330444444333333330424144033333030014000333333331000000333333303300000143333333000000333344333030000233333333010000333332333300400333333333030000033333333000000","h":"","r":23},{"g":"000000000002221000000000020222000004432022223000000000222223000002002022223400000002222222000110032222222011000022224224000344422222233001444114223333044044442433303444444444433244444444444423433444444444423333043444444433133044411233333332034141332331133411111303433333100213333333333111132333333333","h":"","r":23},{"g":"111111111111000111111111411100111111111411000111111111114000111111111024403111111011124000114111413011400111111000000430111112032000440131112000001444310111100000444331111100103434333111100033333311111100133330131110232033433410221222233332111222222423433111222220002333221222222222223122433222222242","h":"","r":24},{"g":"424444444011113044444444111111114444401111110113340441111010111122241111111102224441114111100222441111111000023444111211000021441111124100000433300322303033333202222000003133332222000003333022242000000333323222100000003222223400000002222220000000000222220000004400222222200444404022222004444444412223","h":"","r":27},{"g":"333333322244044303333222224442323333222224422130333222224424111332022224434111322322224434111222142244444141102222244443110000222244434000000000204000000000011002000104020210004400000001111100000000300010111000000022111111020034442210111100234440211111111334442311111111330441111023111334444141011111","h":"","r":28},{"g":"222200000002200222222000410000212223222000000222223322020000222223332000000222423332200300112222332200000222222334440010333242144444444333331444444434333031144444424333312144444441333111114444414131311111444444311212114444444000000044043411420000044444111020000004443111000000143441311013000000444111","h":"","r":29},{"g":"111111222224223114111222222333111111022000003211131000000003111121001000010111111020000000114110000000000444440200000010444444000001000444440000111111444443330021113111444400111111111131001441011211111211111111411111121440111441131133333331442420244333033414422233333323442212233333333420222223344331","h":"","r":30},{"g":"411003333000000113100004000003442100001000333421100000001333444400000033333404400003333333444440133323333444141333333333111011333333303121111433133133111314433333330121114143333122111114440324222311144444222222144444444221122444434414122222244444444421242222222444421222222022444422222020322422222232","h":"","r":32},{"g":"133311113333222333311113332220333311110332342333313113322422343331112222224333324322222222431331000223222333310004000222303004000000000443300200000000403333000000000044333000100000224433333000040224443333000011224043330011111222223330111131221212233011124222022211111144222222211400114222222010020004","h":"","r":35},{"g":"200030013130000010002033330000000033333310000000033333310040003333333100200003333330000002003333200004021444032222200222442000200404222444430000022122444444002322422444444433022222404444430322422444444423322224144444133332222444444413332222441421411333022144111111113322211111111111122211111411111111","h":"","r":37}]},{"key":"g-15h","name":"15×20 hard","W":15,"H":20,"k":5,"diff":"hard","myst":0,"items":[{"g":"110110000044111121020000044421111320000044442014222000044334333322201044444333301000444443034333044444144333300044444441333334340444444334331144444144433333144434444333323014400100334333044104000333332300300000133333333000000333444333001000233333333210000333332323303000333333333031000033333000000000","h":"","r":40},{"g":"410000033003000414100044000103411100004000333411100000103333442200000133333444200223000033433240033333333414442222443333411011123433333111111323443333111142222023333122122220204122111122222204122111141222211130144444400110230443444441111230244444424112222222244421112232222222444402222212242422222232","h":"","r":40},{"g":"333333324234044333333422224314303332222224114100332222224224111132332234444111321322244441111110242211411131431222213011111000223311111000330330311111040443333300001100423333300010000414021310000200244423110000000444331012200234444211111200334422211111111334442110013211334432111011111331244111011111","h":"","r":46},{"g":"000011111421122000011111111113000231131111130000113333110000003333333010000043333333000000043333200000000144032222000000442400220200000244440030000400404444330300022444444330022222404444433322222444442423322222244444133332224444444413334222441441411333222444411111410323241411110110312211111111111131","h":"","r":47},{"g":"121111222022333111111322224333101111022004403221131000000043111111001003003033011000000000130040020000000111440220000000044440000010000044440000311100444444030111200114444000111110111111001111122222111111111422411111112421422441111133321322401322234333322444422233333402442210233333333420222223344333","h":"","r":49},{"g":"010000000002220000000000200220030040132022222000000100222222202240102222222122000002222212222321022232211222222224224011222022222222411222222244221111224223244223301222224444443310444224434223412044441414433333043341434413133044114334433332014444334303333411111300333433101203333333333411132333334333","h":"","r":50},{"g":"133313111333222333313113332220333311110332342433313414222222343311412222222333321421222222443334314022222334444414000222444444440003000444440440000000402440400000000444444444200000444433344000040420433333001011224030334001211222223333112241224230333042231222033221122224222222210401114222222011000004","h":"","r":52},{"g":"332233311111000333333141101000334432111111000333032311144000334434334124403111111431124100311111400011400010111000000430111112030000440311112100420444330111101000334331111220001334334112222233320333122222333330111114222423430110222222223330111222222442333111222222202233224222322421423222222202222223","h":"","r":53},{"g":"444344444111111034444444111112114142401111111113342441111011111121241111111102222441114111102222441111122000333444111122000003341111124330034343103302330033333232203033033333112222000333331141242000144441433203100000011211223000000000111220000000000013242000000000001323202044010000002000040200000002","h":"","r":58},{"g":"220220000222222222222240010000222223222000000222423342020000222023342220100242423332200300142222332200000222222334444010133232034444444333331444244422333031144444444333332114440441334111114244412131311111444442301201114444442000000123444413440000044444122020000444444311204040444441112013000441333111","h":"","r":65}]},{"key":"g-duo","name":"15×20 duotone","W":15,"H":20,"k":2,"diff":"hard","myst":0,"items":[{"g":"000000011111110000000011111110100001111111111000011111111110100000111111111011111111111110001111111111111001111101111011000110111111111000110001000011000010000000001000111000000000111111110000001000111111110000111111111110001111111110000000111111111000001111111111100001111111110000001111111111000001","h":"","r":12},{"g":"011111111111111000111111111111111111111110111100111111111111110001111111111100000011110111100000111111111100000001110111100001001110111000000001110111000000001010100100000001000000101101001100000111111110000000111111110000000101101011100000001111111100000000111110000000000111111100000111111110000011","h":"","r":18},{"g":"111111111000111111111011100010111111111000011111111111100011011111110000000011111110000000011111111000000111111000000001111100000000000110000000111111000000001111111000000011111110000000001111100111001111111111111001111111111111000001111111111111011110110110000000011111000000000011110000000000001110","h":"","r":18},{"g":"011101000000000111111100000000111111100000000111111100000000011101000000011111111000000011011111100010011111110000000011111110000000111100010100010111000000000100011000000001111100000000011111110000000011111110000000011111110000010011111011000000111111110000000011111011000000011101011011100010100000","h":"","r":20},{"g":"111000100000001111000100100101111100000011111111111100001111111111110101101111111111100111011111111111111011111111111100111111000100001011111100000001011111000000001011111110000000111111111101001000111111110000000001111100000000001111110000000001111110000000000111111000000000111100000111000111101011","h":"","r":21},{"g":"000010100000000000011100000000000011000010000000011100010000000001000010000000011100010010000011101000000000011101110000000111111111100111111111100010111111111111010111111111100000111111110100000111111110010000111111110010010111101000000000111101000000000111111000010000111111100011010111101100000001","h":"","r":22},{"g":"000000000000000000000000000100000000000010000000000000101111100000000010100110000001111111111000001111111111100001111111111010001111111110000001111110110000111111111111000111111111111001110111111111111111111110111111111111111011111111111110001110111111111000011111111110000011111111110000001111111110","h":"","r":22},{"g":"100111111110011000111111100010000101111000000000011110010000000001100000000010001110000000010001110000000000001111000000000000110000000000000000001100000000001111111100000011111111000000011111111100001111111111100001111111111100000111111111100000111111111101011111111111000011111100111101111111110011","h":"","r":28}]},{"key":"g-20s","name":"20×25 standard","W":20,"H":25,"k":6,"diff":"standard","myst":0,"items":[{"g":"04444444445554444400004444444445244140300004414444444444000000004444444444400000000004444422222150000002005422122220000000000055242222200000000000555532220000000000005355111110500000000555551111333000000000555114114000000011155555511351550011111525555355555530111115533333555533331131003333313555533320000003333333553333200000033333222233130000000303322242330300000000332222223323000044440322222223330044444444222222233344444444442222222323444424434222222223444444444444222222332324414444442222223433","h":"","r":26},{"g":"44454400000005444114444440000305554444434445405000555544444444444555555555444444444455555555554044444444255555555240444414445555455555444444424455555504322444444415555255052222444440055555555522202444000535532555222222440011555555421222222400011555455522221222000115555555522222220011115555555522222200211115555555525221001111115555555551110011111133333333511100111112333333334511001111352333233311110011133223333351111101113332223331011111013333322221111011110133330222011111111043543332221111111110","h":"","r":27},{"g":"22322222555555555555322222243011550555550222222225152555555422222121222555555544222222522222255444440222222222222244414422322222222224444444222222222222444444433322222202214444445435332222222444434444323332122244444444443333332222144144444431433311511414444442333023111111111242223333301341141111212232300001411111123222320000001111111122220000000001111044222200000000011144034252005000000033344442223000000200303344442233111000033333352422320110000333333555523303310003133333555533300000033343555555","h":"","r":30},{"g":"33444414414444411000334454444444444000003334444444442440000433334444444444440000333333444444444003005543334444444440001333333334434425400000355333334444444000053333303333444222040033333333333220202200333333333332322224000333333333322222211110333333330022222111003033333333222221111000222333225242111100002242355555221111000000223055552251110040022252555555515100000353355555555511400033335555555511110033353334455555211100333333344455555121033333304444455515013333333342440555551133333033144555505511","h":"","r":31},{"g":"33333231111311215555333333010111011155523500000411110111515500300034111111152550001000441111111555550000444441111150555400044444441115555555000444443441255555551544444443335555555555444334333355552123555333333133555522225555333333333522252255554335333332224222555552303333322222241554222225332222222211522222222212022222105222222225222222220002222220120002222240022222200000000222444022221200000000224444222220000500000243442222000000000000444423220030000000004444422020300000000044440220000000000000","h":"","r":31},{"g":"22222022444444444444252222224444442434434222222244444444454422222222444444444444232222224444444445402422222224444440044422222225555555003200222205550211400000002222543504555500000022555555555555300001225555555555533000012555552555555333300025555555555533033000225555555523223333002255555553343333333022555555514333331000225555551133323000012525553511133300100022255051115443000000222555511144442004002225351144444411000025245111143443111141212551114444331111112225111142433351211122251115444531111111","h":"","r":33},{"g":"22555553555551555222222555452555515542222222555555555553422222222555115555422222222222551155544422222252224411554444224422222243444344432202221212411433444222222221110043333442222212511100033333222522103100000330333222220111100000333332222210141050003331332222222220000033333322422222200000333343222222222220003353333222222222300000333332222222230000000334332222243300000000333332424433400000000333334444433220003000333344444333000000033333444444333300033333334414443333333133333244444233333233333333","h":"","r":34},{"g":"33330001111115111111333350001111001111112333000011111111111133300220111111121112333315000111111112224400000001113122222244000040011112222222444444444442222222224444244414422224332245444444444222222222454444444403202222224444444444422244222244442144442222222252442421444431222222224422222211330222225544442222113330222554444422211133332255554444222113333343555044444421133353335555444445000233331555554344000033333333555034443320023333333555004555001333333335550001555555333033335530055555555333133335","h":"","r":38}]},{"key":"g-20h","name":"20×30 hard","W":20,"H":30,"k":6,"diff":"hard","myst":0,"items":[{"g":"000000000111222244550000000001121222244400020050011122222444155000001111121111145555533311111111114355555530111223111114255505323022551114445552553334255512144423333034144555511444223333444440000114442223433444000000144432223334440000001444000000344400003222340000000044000220223200000000042222222221000000500422222222220000002002022222222200000530022222222222000000022222222322220000000111222222522200000011111333222222000001114113333322220440011111011333233200020111111033333333104001111111333303330000011111013333333300004111411333333333020011115111333333330000111111113333335300001111110113333333","h":"","r":41},{"g":"551114334445444444444511114444404444444455111144444444444222551111133444442222225501133355554422021255513333555542222224555333331555222223445553551555550222244405533333355522124441335333333315223444445500333333544444044400000000334244444444000000000001444443440000000000004444454400000030000000544444000000000000003344440502022050500023333400010010040003333333000000000000024333330000000000000223333300000000000012233322000000000111122332220000033111111320002211111333011033200205111111333333330000551115511333333331045511114113333331111555111151100000011115551111511000000011155511114110000000001455","h":"","r":44},{"g":"504555555555522222225555555555555222252255555545455552212222555555555552222222325555505552222220223255555522223002222233222222222222222222243222222222222221022232222242222223311222332222222222343411123332225222213311011133334255233333111522333344441333333111113333544411331111111533033444511311311115433333331111111111553332333311111111155533333331101441111555333003311114411155553040000111242445555500000020144444455553444000500044444554552440000555444445555522400055535444455055222005555555445440002220105555554444420022000055555344444100222003333335244400002200033333354454400002033333333344444000","h":"","r":48},{"g":"255555553555555555502555555555555555550022355555555555555000222555515152555500102222555511555554401024222551111254444022222522444445444402322222224444444444022222220044144344442522222222441433300022222211110003333000022211111100033343000222515513000333300000005511000000333130000055550000533333333000553550000333333333004455500003333333333055222201333343333333222222203333335333332222220000333353333322222300000333333334244233004000555555552044333040005555555544443430000555555545441443310055555555554413433300555555555520444133100555555555444444330001555255154444444400010555555544444410000001555555","h":"","r":49},{"g":"255555553355333333332515555551333333333325555555531434333343555555545111103333535555555501113133333355255000021111333333552000500101113333335550000000001333333555000000000003333322333300000000000242223333555550200002222230355555555500022222333335555550110222223333355555004122242233335440000000422222333334000000000422222233430000000514442422233330005005544014222232311111555554441233343111111555544433333331101110000344233333001111100000042233305001134000000022233000411140404140222204500011444441212225540444111141114132555444444011111111225544444444111351112555444444444411111125254444444111115111","h":"","r":53},{"g":"333333333131333333333333233331333333334303332033333333333343113223003333333223333332224000333222222332222200000021222222222222020000222222222222220100002224222222222200000022222222222235555550002225252233305555555555555533333555555555555155333331550555555545553331115555555555555511115155055555505555113111155555551155551111114555311111111511111120000055511010111111110000001110045111111000000001004455551510000000002344555551100000000043445555050000000444444455554400000054444444555555110004424444405111111000444444400011111151444444444000111111112242444400001101112122222222000011111141222222542044","h":"","r":55},{"g":"555545555555555225005555440550525555000055555522255555050050515522222155000000005322221212200000000022222202222141001000222222042222200000042222223222222204444422222212222224444424222222222222444443443022221212244044444433431111122444444444332311111114444444413333511111144444444433321111102144444444333111111111114414443343111110111444444433321111111111104444333001111411111444443000003111111111111405000000111111444442000000005111144422220000000001124444422520000000222241444422000000022222341445225111000222223334444233111442222333335555330114442223333555553330244442333335055533334444343335555555","h":"","r":57},{"g":"222232044444550000042002222244455555404420212222444445510444222422224444455544441222222244444555443422222222244445554434222222222244455544442221222255555550000422225055053550000000251555555545540020003355555555555500040005555555555555000001544455555555533000015555555555542330000055555555555533230000555553555553333332305533333350333333033033333335543333333333333335555333333432003333355551333330000022335555111303000000202555552114300020112222555111422220000022255511114424220000222555111444220220502222511114445212101122251111444422201111222511554444331110012225111424434311111122221114411111111111","h":"","r":60}]},{"key":"g-25s","name":"25×35 standard","W":25,"H":35,"k":6,"diff":"standard","myst":0,"items":[{"g":"44440000000011111100000004444400005011111113000000344444000011111111000000033444440000111111100000003344444300011111110000000533424440001111111000020055544144111111111140000005555444441111111111100022555544444111111111112222254555544111111111111222225553444441111111113322222444404444411111113333222244444444442211133333322224444444444222233333332222444444444423222111333222244444444422222111111332224444244243422222111133222444444444222222201000202244444444422222221000000024444444444222222100000000444444444422222210000000044444444442222210000004004444444444222221100000004444455444442225510004444445551555333355555544444442555551533335555534444444255555553033555555444444425555555333355555554444142055555533335555555444444225555533333555555544444422255552333335555554444442212255333233555555444443222232233333355552544444422222223333333555554444442222222533533355555404444","h":"","r":20},{"g":"33333333333000000000000003333333333330000000000004333333323333000000010000033333333333330020000020003333313333433000000000000333333333333300000000030033333333333333000000400003333333333333300000100000222333333322222555000000022222222222222455555555552222222222232455555555555222222222222445555555555512322222222444555555555553222222222244555555555555310030222244455555555555533000000044405555555555553330000000445515555353555333000000045511155555511133335000000444445111111113333300000444444111411111333333000044444111111111133333530054441111311111020033333355555511111211110003333122555555511121111100003332222555555222113110000032222225555222211311000044522222255522221111104444422222225522222211114444444222222222222221111444444422222222222222215144445445222233232222222114444445552333332222222221444444555533333322222522244444555553333332222222224044455555333333322202222","h":"","r":21},{"g":"44444444433333333111113334444444444333331111111333444434444233311111111333344444444411111121111133334454444411111111111133333444444411111101111111333344442442111111111111133334444431111111111111153333444441111111101011115533344441111111111000005555534441111513111000100555553341111111111100002555255341111111414100000055555541111111111110000000444444221222222222200004444444420222222222222244444444452222222222222124444441444222222222222222244454044422222242222222444440000042212222222222444400000000222222222223244444000000055222222222241444535000005252222222224444455545500555552222033344445155555555355550103333334555555555555555000033333355555555555555550000333335555555555555555500033331555555555555255552211111115555545555555555221111111151555555555555522111114111555555555555522211111111515555515555222221111113111155555555222222211121111111555555222222222211111111115","h":"","r":22},{"g":"44443333300003332333335554444333330000033333333555444433333350000333333355544444333330000003133333354444433333000000113233333444443433330000011121333344444333333210001111111134444444333300000111111111244443333330000051111111125444433333030001111111112244444533343300111111112224444444444444411121112222241455445404444111122222224441114400044441002222222441111140000440000022222222111111100444000002222222021111114442000000022222232251111144400000002222222221222222240200000222222222222222222000000000122222222222222200000000042222222222222211100055552212522522232211211555555222222222222221111115550122222222222220111111553552222222222221111111355555222222222222111111115555522222222222211111111555552222222202221111111055555222222222221111111115555522222222220011111144444442222222222211111444444444222222222221114444444444422222222322444444444444442520222222444443444414440","h":"","r":26},{"g":"45555505500400000000002225555555555000000000000222555555555500400000000022155555555550000003000522221555554555500000000002222155555555300000000000202211155555050000000000022221111555555000005000002222111111555500000000000552225111115522220000000102221111111112222220400000222111111112222212200000022211111111222222222200002221111114422222222222000444211114442222222222220004211112444444222222222444441144440444422222222234444344444444444222222224444433444444444442222324444443344444444444422222344444333444443442444222333340433334444444444433333333333333444444444443333333333333434444441244332333333333333444444444333133333333222344444441133334333333222240541111111334414333312222000111111134444433332222000011111511444443333222000201112101134443333325000000011211113333333535550000001111111133333333555500000111111103333333355555000011111111333333335515500001111141411333333","h":"","r":29},{"g":"00000000033333333333155550000000000003333333311555400000000000333333311155544020000000003333333111554100000040000033333311155444000030000000333311111144442000000000003331111114440250000000000035111000444442222000000003110000344444522222222222401000004444445522222222444000000444415552222255444443003044142555522222244444000004444455552222222444440000444442055552222444444000044444205552222224444400004444422555422224444440000444442555522222222000000044144555552322322000000034343445552222222000000000444441111122222200000000044411111151112201000000004311111311411550000000003331111111441150000000003333331114144545533000033333333311114555553333343333333333111455555333333333333333335155555533333333333333333155555533333333333333333335555553353333333333333333555555333333333333333333355555533333333333333333355555053333333303333333325555555333323333133333333555555533333333333","h":"","r":30}]}]</script>
+<script id="dataPaint" type="application/json">[{"name":"Lighthouse","W":10,"H":15,"k":6,"pal":["#1E2A4A","#F7D96B","#D8434B","#F2EEE6","#6B6F7A","#3A7CA5"],"g":"000000000000002200001112332111000222200000003300000000220000000333300000022220000003333000000222200000333333000444444400444444444555544445555555555555","r":4},{"name":"Cactus","W":10,"H":15,"k":5,"pal":["#F4D6A0","#4E9A5B","#2F6B3A","#E07A4F","#B4532E"],"g":"000000000000001100000000120000010011010001001201000111111100000012110000001100000000120000000011000003333333300044444400004444440000044440000000000000","r":6},{"name":"Rocket","W":10,"H":15,"k":6,"pal":["#22223A","#FFE27A","#D94A4A","#E8E8EE","#5DA9E9","#F5A623"],"g":"010000000000002200000002222000000333300000034430000003443000000333300000032230000003333000002333320002233332200223223320000055000001005500000000050000","r":4},{"name":"Mushroom","W":10,"H":15,"k":6,"pal":["#BFE3F2","#D9433F","#FFFFFF","#F2E2C4","#5FA34A","#3C7A33"],"g":"000000000000011110000011211100011111121001111111101111221111121111112100033330000003333000000333300000033330000403333040444333344445444445445555555555","r":7},{"name":"Owl","W":10,"H":15,"k":8,"pal":["#2B3A55","#E8E4D8","#8A6A4A","#F2C94C","#1E1E1E","#E07B39","#D9C29A","#5A3E2B"],"g":"000000011000000001100020000200002222220002332233200234224320022255222002666666200266666620022666622000222222007775775777777777777700000007700000000000","r":3},{"name":"Ice cream","W":10,"H":15,"k":7,"pal":["#F6C6D0","#D93A3A","#7B4A2E","#F06292","#FFF3D6","#E3A857","#B9772E"],"g":"000000000000000000000000110000000222200000222222000022222200033333333003334333300333333330005655560000656565000005656000000656500000005600000000000000","r":7},{"name":"House","W":10,"H":15,"k":8,"pal":["#9FD3F0","#FFFFFF","#C0504D","#8C8C8C","#F3E3C3","#F7D35C","#6B4226","#6DBF4B"],"g":"000000000001100000000000220030000222203000222222000222222220044444444004554455400455445540044444444004446644400444664440744466444777777777777777777777","r":3},{"name":"Sailboat","W":10,"H":15,"k":7,"pal":["#8ECDF0","#FFD45E","#E04F4F","#8B5A2B","#FAFAFA","#2E6FB0","#5FA8DD"],"g":"000000001100002200110000300000000434000000443440000444344400044434444044443444400000300000033333333000333333005555555555565555655555555555555555555555","r":4},{"name":"Coffee","W":10,"H":15,"k":6,"pal":["#F2E6D8","#C9C2BA","#3D7EA6","#5B3A29","#2C5E7C","#D9C2A7"],"g":"000100100000100100000000011000001001000000000000002222222200233333320022222222442222222204222222220422222222442222222200022222200055555555555555555555","r":3},{"name":"Balloon","W":10,"H":15,"k":5,"pal":["#BEE5F7","#F9D56E","#E8505B","#7A5230","#FFFFFF"],"g":"000112200000211221000221122110022112211002211221100021122100000112200000030030000003003000000333300000033330000000000000044000000044400004440000004444","r":4},{"name":"Penguin","W":10,"H":15,"k":5,"pal":["#CFEFFF","#1F2633","#FFFFFF","#F29E38","#7FB8DA"],"g":"000000000000011110000011111100001211210000113311000112222110012222221011222222111122222211012222221001222222100012222100003311330044444444444444444444","r":3},{"name":"Fox","W":10,"H":15,"k":5,"pal":["#7FB46A","#E8782F","#B9551C","#2A2A2A","#FFF4E6"],"g":"000000000001000000100210000120021111112001111111100113113110041111114004411114400044444400000433000000004400000000000000020200020002000000000000000000","r":7},{"name":"Potion","W":10,"H":15,"k":6,"pal":["#3B2E5A","#A0522D","#FFF1A8","#D9F0FF","#7DDB7A","#3E9E4A"],"g":"000000000000001100000000110002000033000000003300000003333000003333330003444444300345444430034444453003454444300344444430003333330000000000000200000000","r":5},{"name":"Snowman","W":10,"H":15,"k":6,"pal":["#26365A","#F7FBFF","#222222","#F08A2E","#C9383E","#A9C7E8"],"g":"010000001000022220000022222200001111110000123121000011331100004444440001111411100111211110011111111001112111101111111111111121111155555555555555555555","r":4},{"name":"Whale","W":10,"H":15,"k":7,"pal":["#CDEFFD","#FFFFFF","#2F4F7F","#111111","#3E8ED0","#E9F1F7","#8FD3F4"],"g":"001011000000011000000000100000002222000002222220004223222242422222222245555522424455552444444444444444444444444444444444444644446444444444444644444444","r":3},{"name":"Candle","W":10,"H":15,"k":6,"pal":["#2A2433","#FFD966","#F29A3A","#F1E7D0","#D9C9A8","#8E4A3B"],"g":"000000000000000100000000110000000111100000012210000000110000000333300000033340000003334000000333400000033340000003334000005555550005555555500000000000","r":4},{"name":"Umbrella","W":10,"H":15,"k":6,"pal":["#8D99A6","#CFE3F2","#E0505A","#F6C95B","#4A3B33","#5E6A75"],"g":"010000000001001000100002222000002233220002223322202222332222010004001000000400000000040000000004000000044400000100000000000000500055555555555555555555","r":4},{"name":"Apple tree","W":10,"H":15,"k":6,"pal":["#BDE6F5","#4FA05A","#2F7A3A","#E04848","#7A5132","#8BCF5A"],"g":"000000000000011110000011121100013111121001221313101111111311133111111101111312100011111100000044000000004400000000440000555544555555555555555555555555","r":6},{"name":"Castle","W":10,"H":15,"k":6,"pal":["#A6D8F2","#D94848","#A9A39A","#3B4B6B","#7D776F","#6CB45A"],"g":"000011000000002000000002222000000233200020222222022222222222232244223222224422222222222222222233222222223322224442332444555555555555555555555555555555","r":3},{"name":"Jellyfish","W":10,"H":15,"k":5,"pal":["#1D4E7A","#6FB7E9","#F08BC5","#F9C6E2","#C96FA8"],"g":"000000001000022220000222332200022333322002222222200202002040040440404004004040400000400000040040400000004000000100000100000000010000000000000000000000","r":6}]</script>
+<script id="dataFresco" type="application/json">[{"name":"Sunset lake","W":40,"H":45,"pal":["#FCE3A8","#F6A97C","#D9707E","#FFF6D8","#8A5D8F","#4C3A6B","#252A45","#6E5486"],"g":"222222222222222222222222222222222222222222222222222222222222111222222222222222222222222222222222222111112222222111111222222111112222222222222222222222111111112222111111122222222222222222222222222222222222222222222222222222222222222222222222222222222222222111111122222222222222222222222222222222111111111111122222222222221111111111111111111111111111111122222222111111111111111111111111111111111100022111111111111111111111111111111111100000111111111000011111111111111111111111111111111111000000111111111111111111111111111111111111111111616111111111111111111111111111111111111116111111111333311111116161111111111161311111111100333333111111161100000000000600000000000333333330111111144444430000000000000000034333334400134444444444640000000004440044444344444444444444444464444444444444444444444444464444444444466644444644444444444444444446444444446446664444464444444444444444446664464444646666664466644444444444444444666446444666666666546664444444444444455666666664566666666666666644444455555555566666666566666666666666665444455555555566666666666666666666666666655555555555556666666666666666666666666665555555555556666666666666666666666666666655555555555666666666666666666666666666665555555555566666666666666666666666666677777777777777766666666677555557777777777777777733733737777777777777777777711111117777777777775577777777775555557555557555577777733333777777777777777775555777777777755577777777777772221111115577755555555727773333733755522777777777777777777552277777777777777777777777555577772222277777777733233737777755557777755577777777777771111111152727777777775777777777777222777755500000777777777777777555555777772277777777555575555522777777777722255577777777770111111777777777555555555222275555777777777777777777555777777777777777777555557700700707777777777755552277557777555557777111177777777777","tiles":[{"k":3,"r":3},{"k":4,"r":2},{"k":3,"r":2},{"k":4,"r":3},{"k":6,"r":2},{"k":6,"r":3},{"k":6,"r":3},{"k":6,"r":3},{"k":5,"r":9},{"k":5,"r":9},{"k":6,"r":12},{"k":7,"r":11}],"fails":0},{"name":"City at night","W":40,"H":60,"pal":["#121A33","#24325C","#F3EBD3","#0A0E1C","#2E3650","#F7C948","#1B2645","#E39A3B"],"g":"000000002000000000000000000000000000000000000111100000002211000000001111110000020000000000000000000000000000000001110111002000000000000000000000000000000000011100200020000000000000000000000000000000110000022000000000000000000000000000000000000022200002200000000000000000000000000000002220000000000000000200000000000000000000222200000000000000000000000000000000000022222022200111100000000000000000000002000222222000200000000000000000020000000000002222000020000000000002200000111100011111000000022000000000000200000000000000000000000000000000200000000000000000000000000000002002000000000233333000000000000003333333000000020000223333300000200000000333333300000000000000333330000000000000037373333000111211000033333000000000000003333333000000000000003335300000000000000353535311111100000000333330000000000030033333330000000000000137333101121110003023333333111000020000003333333333000000300333333300000000004444333333333300003033335333530001111111444433333333531111333333333333000000000145443333333333111135353353335311141110314444333333333311113333333333330004111131454437333333331111333333333333111411113144443333333333111133333333333344444433334444353533333311113537333333334444443333444433333333331111333333333333454544353347443333333333444437353333335344444433334444333333533344443333333333334444443333454433333333334444333533533353444444333344443333333333444433333333333345474433334444333533333344443333333333334444443333444433333333334444333333333333454444333344443735333333454433333333335344444433334444333333537344443333333333334747443333454435353333334544353533533333444444333344443333337333444433333333333344444433334444333333333344443333333333334444443333444433333333334444666666666666666666666666666666666666666666666666666666666661666666666666666666666666666666666666666666661666666666666666666666666666676766666665666565666666656666666666666661666666666666676666666666666666666666666566666666666667666666666666666611666666666611666666666616666666666666666666666666676166666666666566616616666666666666666666666666666666666666666666666666666666666666656665666666666666666666661666666666666666666666666666666666661666666666666665666666666666666666661166666666666666666666666666666666666666666666666666666666666666116666151566666666666666666666666616166666666616666666666661661616666666666666666665666766666666666166666666666666666666666666666666666666666666666616666666666666656666666166661666","tiles":[{"k":3,"r":6},{"k":3,"r":8},{"k":4,"r":4},{"k":4,"r":4},{"k":5,"r":4},{"k":6,"r":10},{"k":7,"r":4},{"k":5,"r":3},{"k":4,"r":4},{"k":6,"r":4},{"k":6,"r":4},{"k":5,"r":4},{"k":2,"r":5},{"k":4,"r":3},{"k":4,"r":4},{"k":3,"r":3}],"fails":0},{"name":"Coral reef","W":30,"H":45,"pal":["#0E6A96","#0A4E73","#3FA3C9","#EDD9A8","#E8576B","#F29E4C","#3FA36B","#F7D046"],"g":"222222222222222222222232222222222222222222222222222222222222222222222222222222222222222222222222222222227771222222222222222222222222227777222222222222227771222222222222222222322222227777222222222222222222222222222222222222222222222222222222222222222222222222222222022222000222222222222222222207771000000322222200000022220007777000000000020002000000000000020000000000777100200000200000002000000000777702000000200000002000000000002002200000200000000000000000000000000000000000002200000000000200020000020000000200000000000200020000020000000200000000007777020000277710000200000000027777020000077770000200000000000020022000002000000020030000000020000000032000002020000000000000000000030000077720000000000000000000000000077770000000200000777100000000000000000000000000777700000000000000000000000000000000030000100000111000030000000000000022111111111100006021122600001116111111111414226151511611414226151511111414111651511261414111651511114444111655511164444111655511114444411655551264444111655511114444416555551614444416555551114444416555551614444416555551144444446555551614444416555555144444411655555164444411655551144444411655551164444415655551114444411655551164444411655551114444416555553634444416555553333444776355557633444436355553333443377735533333433333333577333333773333333333333373377333333333333333377333333333333333333333333733373773333333333333","tiles":[{"k":5,"r":3},{"k":4,"r":7},{"k":5,"r":3},{"k":7,"r":3},{"k":8,"r":9},{"k":7,"r":7},{"k":6,"r":4},{"k":7,"r":4},{"k":6,"r":4}],"fails":0},{"name":"Autumn forest","W":40,"H":45,"pal":["#F5E6C8","#E7B07A","#C2462E","#E8B33C","#5A3A2A","#8C5A2E","#D9B58A","#A8743F"],"g":"000000000000000000000000000000000000000000000000000000000000000000000011111000000000111110000000000000000000011111110000000111111100000000000000000000000000000000000000000000000111111000000000000000000000000000000000111111110000000000000000000000000000000000000000000000000404000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000111000000000000000000000000000000000000111110000000000000404000000000020000000000000000000000000004000000000022000000000000404000000000000000000000022200000111000004001311111112222000011122220001111333330011333331111222211111131222112222333333311333331111222222331221222212222233333222233332222222223333222222222222223333222233333222222222333322222222122222333322222333322222222233332222222212222233332222233322222222233332222222727222223333222223332222222223333222222224222222333322222333222222222333322222222472222227332222223332222224433333222222747222222743222222442222222447333332222274774222774422222744772222744733333222277477447777447442774477447274477447724477747744777744744777445544777447744777447374774477774474477344774477744774477744777477447777447445554477447774477447774427747744772744744777447744557447744777447774774477774474477744774427744774477744777477442777447447774477445574477447774477740044000044044000440044000440044000440004004400004404400044204400244004400044000400440000440440004400440004400440004400040044000044044000440044000440044003440304004400004404400044004400044004420044200400440000440440004400440004400440204400045555555555555555555366555255555555353535555255525555555555666635555525533353555555555555555555555663663655555535555555555555555555525355666666666555555555555555555355553555555666666633665555553555525555555555555555666666666666625555555552555555555555555666666666666666555555555555","tiles":[{"k":3,"r":3},{"k":4,"r":5},{"k":5,"r":4},{"k":5,"r":4},{"k":5,"r":3},{"k":6,"r":4},{"k":6,"r":2},{"k":5,"r":3},{"k":6,"r":2},{"k":7,"r":3},{"k":7,"r":3},{"k":6,"r":4}],"fails":0},{"name":"Desert mesas","W":30,"H":45,"pal":["#8FD0F0","#D2ECF7","#C4613A","#9E4A2C","#E9C48A","#4E8A4E","#FFF3B0","#C99554"],"g":"000000000000000000000000000000000000000000000000000000000000000000000000003030000000000000000111100000000300000000000000001111110000000000006666000000000000000000000000066666600000000000000000111111066666600000000000003031111111166666600000000000000300000000066666600000000000000000000000006666000000000011100000000000000000000000000111110000000000003000000000000000000000000000030000000000000000000000000000000000011100002333333320000000000000111110002222333320000000000000000000122222222222000000000000000000122222222222000000000000000000122222222222000003332222223111122222233332111113333333333111122222222222111133333222333311122222222222111133222333333311122222222222111133333333333311122332222222111133333333333311122222222222111133222233333311133222222233111133333333333311022222222222000033333333333300022222222222000033333333333300444444444447774444444744444374444777744477744447774444777444777444444444444444444444444444444444444444444444444444444444447777744477774444774444477774444444544444444444774445444444444444544444777444444445444444777444575744447744444775554477444454555444444444444545554444444454544444444447774545444474777755547774775777744555744477444444544444445444444444777444444444544444445454444444444444447774444777555557744447774444444444444444545444444447774444444444444444554444444444477777447777447777774777774444777444","tiles":[{"k":4,"r":4},{"k":5,"r":6},{"k":4,"r":3},{"k":6,"r":6},{"k":6,"r":4},{"k":6,"r":4},{"k":3,"r":9},{"k":3,"r":10},{"k":3,"r":9}],"fails":0}]</script>
+<script>
+{
+const HC = self.HC, $ = id => document.getElementById(id);
+const PACKS = JSON.parse($('dataPacks').textContent), PAINT = JSON.parse($('dataPaint').textContent), FRESCO = JSON.parse($('dataFresco').textContent);
+const CORE_SRC = $('core').textContent;
+const KEY = 'chromagram.v2';
+const DEF_PAL = ['#E8433F', '#3D63C8', '#1B1B1B', '#F4B9C9', '#F2B33D', '#3FA65A', '#8E57C9', '#F4F4F4'];
+const SHADES = [236, 205, 168, 108, 46];
+
+// ---------- storage ----------
+function load() { const d = { done: {}, cur: {}, opts: {}, custom: [], cfresco: [] }; try { return Object.assign(d, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return d; } }
+const S = load(); S.opts.bg ??= 2;
+let saveT = 0; function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 250); }
+let DB = null, UID = null; const syncT = {};
+function sync(id) { if (!DB) return; clearTimeout(syncT[id]); syncT[id] = setTimeout(() => { try { DB.doc('data/users/' + UID + '/progress/' + id).set({ done: S.done[id] || null, cur: S.cur[id] || null, u: Date.now() }).catch(() => {}); } catch (e) {} }, 2500); }
+(async () => { try { if (typeof claude === 'undefined' || !claude.use) return; const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]); if (!db || !user) return; const id = await user.id(); if (!id) return; DB = db; UID = id; const snap = await db.collection('data/users/' + id + '/progress').get(); for (const d of snap.docs) { const v = d.data(), pid = d.id; if (v.done) { const l = S.done[pid]; if (!l || v.done.t < l.t) S.done[pid] = v.done; } if (v.cur && !S.done[pid]) { const l = S.cur[pid]; if (!l || (v.cur.u || 0) > (l.u || 0)) S.cur[pid] = v.cur; } } save(); refresh(); } catch (e) {} })();
+
+// ---------- helpers ----------
+function lum(h) { const n = parseInt(h.slice(1), 16), f = v => { v /= 255; return v <= .04 ? v / 12.9 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(n >> 16) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255); }
+const fmt = s => { s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60; return (h ? h + ':' : '') + String(m).padStart(2, '0') + ':' + String(x).padStart(2, '0'); };
+const parseHidden = h => h ? h.split(',').map(s => s.split('.').map(Number)) : [];
+function show(id) { for (const s of ['home', 'list', 'play']) $(s).classList.toggle('hide', s !== id); }
+const open = id => $(id).classList.remove('hide'), close = id => $(id).classList.add('hide');
+function checker(c, x, y, w, h, n) { const s = Math.max(2, w / n); for (let yy = 0; yy < h; yy += s) for (let xx = 0; xx < w; xx += s) { c.fillStyle = ((xx / s | 0) + (yy / s | 0)) % 2 ? '#E6E6E6' : '#FFFFFF'; c.fillRect(x + xx, y + yy, Math.ceil(s), Math.ceil(s)); } }
+function drawPic(cv, W, H, g, pal, w, blank) {
+  const d = devicePixelRatio || 1, h = Math.round(w * H / W); cv.width = w * d; cv.height = h * d; cv.style.aspectRatio = W + '/' + H; const c = cv.getContext('2d'); c.scale(d, d);
+  if (blank) { checker(c, 0, 0, w, h, Math.min(W, 10)); return; }
+  const cs = w / W; for (let i = 0; i < W * H; i++) { c.fillStyle = pal[+g[i]]; c.fillRect((i % W) * cs, (i / W | 0) * cs, cs + .6, cs + .6); }
+}
+
+// ---------- puzzle sources ----------
+function paintPuzzle(i) { const p = PAINT[i]; return { id: 'p' + i, name: p.name, W: p.W, H: p.H, k: p.k, g: p.g, pal: p.pal, r: p.r, from: { t: 'paint', i } }; }
+function packPuzzle(pi, i) { const pk = PACKS[pi], it = pk.items[i]; return { id: pk.key + '-' + i, name: pk.name + ' · ' + (i + 1), W: pk.W, H: pk.H, k: pk.k, g: it.g, h: it.h, r: it.r, from: { t: 'pack', pi, i } }; }
+function frescoList() { return FRESCO.map((f, i) => ({ f, id: 'f' + i })).concat(S.cfresco.map(f => ({ f, id: f.id }))); }
+function frescoTile(fid, ti) {
+  const { f } = frescoList().find(x => x.id === fid); const tx = f.W / 10, i = ti % tx, j = Math.floor(ti / tx);
+  const sub = []; for (let y = 0; y < 15; y++) for (let x = 0; x < 10; x++) sub.push(+f.g[(j * 15 + y) * f.W + i * 10 + x]);
+  const cc = HC.compactColors(sub, f.pal);
+  return { id: fid + '-' + ti, name: f.name + ' · ' + (ti + 1), W: 10, H: 15, k: cc.k, g: cc.grid.join(''), pal: cc.pal, r: f.tiles && f.tiles[ti] ? f.tiles[ti].r : 0, from: { t: 'fresco', fid, ti } };
+}
+
+// ---------- HOME ----------
+function refresh() { if (!$('home').classList.contains('hide')) renderHome(); else if (!$('list').classList.contains('hide') && listView) listView(); }
+let listView = null;
+function renderHome() {
+  const pDone = PAINT.filter((_, i) => S.done['p' + i]).length;
+  const fl = frescoList(), fTiles = fl.reduce((a, { f }) => a + f.W / 10 * f.H / 15, 0), fDone = fl.reduce((a, { f, id }) => a + Array.from({ length: f.W / 10 * f.H / 15 }, (_, t) => S.done[id + '-' + t] ? 1 : 0).reduce((x, y) => x + y, 0), 0);
+  const gTot = PACKS.reduce((a, p) => a + p.items.length, 0), gDone = PACKS.reduce((a, p) => a + p.items.filter((_, i) => S.done[p.key + '-' + i]).length, 0);
+  const cards = [['paint', 'Paintings', 'Pixel drawings, one 10×15 grid each.', pDone, PAINT.length + S.custom.length], ['fresco', 'Frescoes', 'Big pictures split into 10×15 grids.', fDone, fTiles], ['grids', 'Logic grids', 'Generated grids from 10×15 to 25×35, relaxed to fiendish.', gDone, gTot], ['work', 'Workshop', 'Make a puzzle from a picture, or generate a logic grid.', null, null]];
+  $('modes').innerHTML = cards.map(([k, t, d, a, b]) => `<button class="mode" data-m="${k}"><div><b>${t}</b><span>${d}</span>${a != null ? `<div class="pbar"><i style="width:${b ? 100 * a / b : 0}%"></i></div>` : ''}</div><i>${a != null ? a + '/' + b : ''}</i></button>`).join('');
+  $('modes').querySelectorAll('.mode').forEach(b => b.onclick = () => ({ paint: showPaintings, fresco: showFrescoes, grids: showGrids, work: showWorkshop })[b.dataset.m]());
+}
+function openList(title, fn) { $('listTitle').textContent = title; listView = fn; fn(); show('list'); $('list').scrollTop = 0; }
+let backStack = [];
+$('list').querySelector('[data-back]').onclick = () => { const f = backStack.pop(); if (f) f(); else { show('home'); renderHome(); } };
+
+function showPaintings() {
+  backStack = [];
+  openList('Paintings', () => {
+    const all = PAINT.map((p, i) => ({ p, id: 'p' + i, pz: () => paintPuzzle(i) })).concat(S.custom.map(c => ({ p: c, id: c.id, pz: () => Object.assign({ from: { t: 'custom' } }, c) })));
+    $('listBody').innerHTML = `<div class="frames">${all.map((x, n) => `<button class="frame" data-n="${n}"><canvas></canvas><small>${S.done[x.id] ? fmt(S.done[x.id].t) : x.p.W + '×' + x.p.H}</small></button>`).join('')}</div>`;
+    $('listBody').querySelectorAll('.frame').forEach(b => { const x = all[+b.dataset.n]; drawPic(b.querySelector('canvas'), x.p.W, x.p.H, x.p.g, x.p.pal, 100, !S.done[x.id]); b.onclick = () => start(x.pz()); });
+  });
+}
+function showFrescoes() {
+  backStack = [];
+  openList('Frescoes', () => {
+    const fl = frescoList();
+    $('listBody').innerHTML = `<div class="frames" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">${fl.map(({ f, id }, n) => { const T = f.W / 10 * f.H / 15, d = Array.from({ length: T }, (_, t) => S.done[id + '-' + t] ? 1 : 0).reduce((a, b) => a + b, 0); return `<button class="frame wide" data-n="${n}"><canvas></canvas><small>${f.name} · ${d}/${T}</small></button>`; }).join('')}</div>`;
+    $('listBody').querySelectorAll('.frame').forEach(b => { const { f, id } = fl[+b.dataset.n]; drawFresco(b.querySelector('canvas'), f, id, 150); b.onclick = () => showFresco(id); });
+  });
+}
+function drawFresco(cv, f, id, w) {
+  const d = devicePixelRatio || 1, cs = w / f.W, h = cs * f.H; cv.width = w * d; cv.height = h * d; cv.style.width = w + 'px'; cv.style.height = h + 'px'; const c = cv.getContext('2d'); c.scale(d, d);
+  const tx = f.W / 10, ty = f.H / 15;
+  for (let j = 0; j < ty; j++) for (let i = 0; i < tx; i++) {
+    const ti = j * tx + i, x0 = i * 10 * cs, y0 = j * 15 * cs;
+    if (S.done[id + '-' + ti]) { for (let y = 0; y < 15; y++) for (let x = 0; x < 10; x++) { c.fillStyle = f.pal[+f.g[(j * 15 + y) * f.W + i * 10 + x]]; c.fillRect(x0 + x * cs, y0 + y * cs, cs + .6, cs + .6); } }
+    else checker(c, x0, y0, 10 * cs, 15 * cs, 5);
+  }
+  return { cs, tx, ty };
+}
+function showFresco(id) {
+  backStack = [showFrescoes];
+  const { f } = frescoList().find(x => x.id === id);
+  openList(f.name, () => {
+    $('listBody').innerHTML = `<div class="note" style="text-align:center;margin-bottom:10px">Tap a section to paint it. Each section is its own 10×15 puzzle.</div><canvas id="frescoCv"></canvas>`;
+    const cv = $('frescoCv'), maxW = Math.min(innerWidth - 32, 900), w = Math.min(maxW, (innerHeight - 200) * f.W / f.H);
+    const geo = drawFresco(cv, f, id, Math.floor(w));
+    const c = cv.getContext('2d'); c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 1.5;
+    for (let i = 0; i <= geo.tx; i++) { c.beginPath(); c.moveTo(i * 10 * geo.cs, 0); c.lineTo(i * 10 * geo.cs, f.H * geo.cs); c.stroke(); }
+    for (let j = 0; j <= geo.ty; j++) { c.beginPath(); c.moveTo(0, j * 15 * geo.cs); c.lineTo(f.W * geo.cs, j * 15 * geo.cs); c.stroke(); }
+    cv.onclick = e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / (10 * geo.cs), y = (e.clientY - r.top) / (15 * geo.cs); const ti = Math.floor(y) * geo.tx + Math.floor(x); if (ti >= 0 && ti < geo.tx * geo.ty) start(frescoTile(id, ti)); };
+  });
+}
+function showGrids() {
+  backStack = [];
+  openList('Logic grids', () => {
+    $('listBody').innerHTML = `<div class="packs">${PACKS.map((p, i) => { const d = p.items.filter((_, j) => S.done[p.key + '-' + j]).length; return `<button class="mode" data-p="${i}"><div><b style="font-size:22px">${p.name}</b><span>${p.k} colors${p.myst ? ' · mystery clues' : ''}</span><div class="pbar"><i style="width:${100 * d / p.items.length}%"></i></div></div><i>${d}/${p.items.length}</i></button>`; }).join('')}</div>`;
+    $('listBody').querySelectorAll('.mode').forEach(b => b.onclick = () => showPack(+b.dataset.p));
+  });
+}
+function showPack(pi) {
+  backStack = [showGrids]; const pk = PACKS[pi];
+  openList(pk.name, () => {
+    $('listBody').innerHTML = `<div class="note" style="margin-bottom:10px">Sorted by logic depth.</div><div class="lv">${pk.items.map((it, j) => { const id = pk.key + '-' + j; return `<button data-j="${j}"><canvas></canvas>${j + 1}<small>${S.done[id] ? fmt(S.done[id].t) : S.cur[id] ? 'in progress' : 'depth ' + it.r}</small></button>`; }).join('')}</div>`;
+    $('listBody').querySelectorAll('.lv button').forEach(b => { const j = +b.dataset.j, id = pk.key + '-' + j; drawPic(b.querySelector('canvas'), pk.W, pk.H, pk.items[j].g, DEF_PAL, 37, !S.done[id]); b.querySelector('canvas').style.width = '37px'; b.querySelector('canvas').style.height = 'auto'; b.onclick = () => start(packPuzzle(pi, j)); });
+  });
+}
+
+// ---------- WORKSHOP ----------
+const WS = { W: 15, H: 20, k: 5, d: 'standard', m: 0, pk: 6, mode: 'single', size: '15x20', tiles: '3x3' };
+let worker = null;
+function seg(el, opts, key, after) { el.innerHTML = opts.map(([v, l]) => `<button data-v="${v}">${l}</button>`).join(''); const upd = () => [...el.children].forEach(b => b.classList.toggle('on', b.dataset.v == WS[key])); [...el.children].forEach(b => b.onclick = () => { WS[key] = isNaN(+b.dataset.v) ? b.dataset.v : +b.dataset.v; upd(); after && after(); }); upd(); }
+function showWorkshop() {
+  backStack = [];
+  openList('Workshop', () => {
+    $('listBody').innerHTML = `
+    <div class="panel"><h3>From a picture</h3><div class="note">Pick any image. It's cropped, reduced to a few colors and nudged until it has exactly one logical solution.</div>
+      <div class="row"><span>Make</span><div class="seg" id="wMode"></div></div>
+      <div class="row" id="wSizeRow"><span>Size</span><div class="seg" id="wSize"></div></div>
+      <div class="row" id="wTilesRow"><span>Sections</span><div class="seg" id="wTiles"></div></div>
+      <div class="row"><span>Colors</span><div class="seg" id="wPk"></div></div>
+      <div class="btns" style="justify-content:flex-start"><button class="go" id="wPick">Choose a picture</button><input type="file" id="wFile" accept="image/*" class="hide"></div>
+      <canvas id="wPrev" class="hide" style="margin-top:12px;max-width:100%;image-rendering:pixelated"></canvas>
+    </div>
+    <div class="panel"><h3>Logic grid</h3><div class="note">Abstract grid, checked by the solver: one solution, reachable by logic alone.</div>
+      <div class="row"><span>Width</span><div class="seg" id="wW"></div></div>
+      <div class="row"><span>Height</span><div class="seg" id="wH"></div></div>
+      <div class="row"><span>Colors</span><div class="seg" id="wK"></div></div>
+      <div class="row"><span>Difficulty</span><div class="seg" id="wD"></div></div>
+      <div class="row"><span>Mystery</span><div class="seg" id="wM"></div></div>
+      <div class="btns" style="justify-content:flex-start"><button class="go" id="wGo">Generate</button></div>
+    </div>
+    <div class="panel hide" id="wProg"><div class="prog"><i id="wBar"></i></div><div class="note" id="wMsg"></div><div class="btns"><button id="wCancel">Cancel</button></div></div>`;
+    const modeUpd = () => { $('wSizeRow').classList.toggle('hide', WS.mode !== 'single'); $('wTilesRow').classList.toggle('hide', WS.mode !== 'fresco'); };
+    seg($('wMode'), [['single', 'One grid'], ['fresco', 'Fresco']], 'mode', modeUpd); modeUpd();
+    seg($('wSize'), ['10x15', '15x20', '20x25', '20x30', '25x35'].map(v => [v, v.replace('x', '×')]), 'size');
+    seg($('wTiles'), ['2x2', '3x3', '4x3', '4x4'].map(v => [v, v.replace('x', ' × ') + ' (' + v.split('x')[0] * 10 + '×' + v.split('x')[1] * 15 + ')']), 'tiles');
+    seg($('wPk'), [3, 4, 5, 6, 7, 8].map(v => [v, v]), 'pk');
+    seg($('wW'), [10, 15, 20, 25, 30].map(v => [v, v]), 'W');
+    seg($('wH'), [15, 20, 25, 30, 35, 40].map(v => [v, v]), 'H');
+    seg($('wK'), [2, 3, 4, 5, 6, 7, 8].map(v => [v, v]), 'k');
+    seg($('wD'), [['relaxed', 'Relaxed'], ['standard', 'Standard'], ['hard', 'Hard'], ['fiendish', 'Fiendish']], 'd');
+    seg($('wM'), [[0, 'Off'], [0.15, 'Some'], [0.35, 'Lots']], 'm');
+    $('wPick').onclick = () => $('wFile').click();
+    $('wFile').onchange = e => { const f = e.target.files[0]; if (f) fromPicture(f); e.target.value = ''; };
+    $('wGo').onclick = () => runWorker({ type: 'grid', opt: { W: WS.W, H: WS.H, k: WS.k, diff: WS.d, myst: WS.m, seed: (Math.random() * 2 ** 31) | 0 } }, p => {
+      if (!p) return wsMsg('That combination did not converge. Try fewer colors or an easier setting.');
+      const c = { id: 'c' + Date.now().toString(36), name: 'Workshop ' + p.W + '×' + p.H, W: p.W, H: p.H, k: p.k, g: p.grid.join(''), h: p.hidden.map(a => a.join('.')).join(','), r: p.rounds };
+      start(Object.assign({ from: { t: 'gen' } }, c));
+    });
+    $('wCancel').onclick = () => { if (worker) worker.terminate(); worker = null; close('wProg'); };
+  });
+}
+function wsMsg(m) { $('wProg').classList.remove('hide'); $('wMsg').textContent = m; }
+function runWorker(msg, done) {
+  $('wProg').classList.remove('hide'); $('wBar').style.width = '3%'; $('wMsg').textContent = 'Working…';
+  const fin = r => { worker = null; $('wProg').classList.add('hide'); done(r); };
+  try {
+    const src = CORE_SRC + `
+onmessage = e => { const m = e.data, P = (f, msg, r) => postMessage({ t: 'p', f, msg, r });
+  if (m.type === 'grid') { postMessage({ t: 'd', r: HC.make(m.opt, P) }); return; }
+  if (m.type === 'pic') { const r = HC.repairPicture(m.grid, m.W, m.H, m.k, { seed: 3, maxEdits: Math.round(m.W * m.H * .12), tries: 30 }); postMessage({ t: 'd', r }); return; }
+  if (m.type === 'fresco') { const tx = m.W / 10, ty = m.H / 15, g = m.grid.slice(), tiles = []; let bad = 0;
+    for (let j = 0; j < ty; j++) for (let i = 0; i < tx; i++) { P((j * tx + i) / (tx * ty), 'Section ' + (j * tx + i + 1) + ' of ' + tx * ty);
+      const sub = []; for (let y = 0; y < 15; y++) for (let x = 0; x < 10; x++) sub.push(g[(j * 15 + y) * m.W + i * 10 + x]);
+      const cc = HC.compactColors(sub, m.pal.map((_, n) => n)); let r = cc.k === 1 ? { grid: cc.grid, rounds: 1 } : null;
+      for (let s = 1; !r && s <= 4; s++) r = HC.repairPicture(cc.grid, 10, 15, cc.k, { seed: s, maxEdits: 20, tries: 30 });
+      if (!r) { bad++; tiles.push(null); continue; }
+      r.grid.forEach((v, n) => { g[(j * 15 + Math.floor(n / 10)) * m.W + i * 10 + n % 10] = cc.pal[v]; }); tiles.push({ r: r.rounds }); }
+    postMessage({ t: 'd', r: bad ? null : { grid: g, tiles } }); } };`;
+    worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+    worker.onmessage = e => { const d = e.data; if (d.t === 'p') { $('wBar').style.width = Math.max(3, d.f * 100) + '%'; $('wMsg').textContent = d.msg + (d.r ? ' · depth ' + d.r : '') + '…'; } else { worker.terminate(); fin(d.r); } };
+    worker.onerror = () => { worker = null; wsMsg('Could not start the generator.'); };
+    worker.postMessage(msg);
+  } catch (e) { wsMsg('Could not start the generator.'); }
+}
+// picture -> palette-reduced grid (k-means), then repair in the worker
+function fromPicture(file) {
+  const img = new Image(); img.onload = () => {
+    let W, H; if (WS.mode === 'single') [W, H] = WS.size.split('x').map(Number); else { const [a, b] = WS.tiles.split('x').map(Number); W = a * 10; H = b * 15; }
+    const sc = Math.max(W / img.width, H / img.height), sw = W / sc, sh = H / sc, sx = (img.width - sw) / 2, sy = (img.height - sh) / 2;
+    // downsample in two steps for a cleaner average
+    const mid = document.createElement('canvas'); mid.width = W * 4; mid.height = H * 4; const mc = mid.getContext('2d'); mc.imageSmoothingQuality = 'high'; mc.drawImage(img, sx, sy, sw, sh, 0, 0, W * 4, H * 4);
+    const sm = document.createElement('canvas'); sm.width = W; sm.height = H; const sc2 = sm.getContext('2d'); sc2.imageSmoothingQuality = 'high'; sc2.drawImage(mid, 0, 0, W, H);
+    const px = sc2.getImageData(0, 0, W, H).data, pts = []; for (let i = 0; i < W * H; i++) pts.push([px[i * 4], px[i * 4 + 1], px[i * 4 + 2]]);
+    const k = WS.pk, cen = [pts[Math.floor(Math.random() * pts.length)]];
+    const d2 = (a, b) => (a[0] - b[0]) ** 2 * .3 + (a[1] - b[1]) ** 2 * .59 + (a[2] - b[2]) ** 2 * .11;
+    while (cen.length < k) { let best = null, bd = -1; for (const p of pts) { const m = Math.min(...cen.map(c => d2(p, c))); if (m > bd) { bd = m; best = p; } } cen.push(best.slice()); }
+    let lab = new Array(pts.length).fill(0);
+    for (let it = 0; it < 16; it++) { lab = pts.map(p => { let bi = 0, bd = 1e18; cen.forEach((c, i) => { const v = d2(p, c); if (v < bd) { bd = v; bi = i; } }); return bi; }); const acc = cen.map(() => [0, 0, 0, 0]); pts.forEach((p, i) => { const a = acc[lab[i]]; a[0] += p[0]; a[1] += p[1]; a[2] += p[2]; a[3]++; }); acc.forEach((a, i) => { if (a[3]) cen[i] = [a[0] / a[3], a[1] / a[3], a[2] / a[3]]; }); }
+    // smooth isolated pixels once (cleaner regions, easier to make solvable)
+    const g = lab.slice(); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = lab[y * W + x], nb = []; if (x) nb.push(lab[y * W + x - 1]); if (x < W - 1) nb.push(lab[y * W + x + 1]); if (y) nb.push(lab[(y - 1) * W + x]); if (y < H - 1) nb.push(lab[(y + 1) * W + x]); if (nb.every(n => n !== v)) { const cnt = {}; nb.forEach(n => cnt[n] = (cnt[n] || 0) + 1); g[y * W + x] = +Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0]; } }
+    const hex = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+    const cc = HC.compactColors(g, cen.map(hex));
+    const pv = $('wPrev'); pv.classList.remove('hide'); drawPic(pv, W, H, cc.grid.join(''), cc.pal, Math.min(260, W * 10), false); pv.style.width = Math.min(260, W * 10) + 'px';
+    const name = (file.name || 'Picture').replace(/\.[^.]+$/, '').slice(0, 24);
+    if (WS.mode === 'single') runWorker({ type: 'pic', W, H, k: cc.k, grid: cc.grid }, r => {
+      if (!r) return wsMsg('This picture has too much fine detail for that size. Try fewer colors or a bigger size.');
+      const c = { id: 'u' + Date.now().toString(36), name, W, H, k: cc.k, g: r.grid.join(''), pal: cc.pal, r: r.rounds }; S.custom.push(c); save(); start(Object.assign({ from: { t: 'custom' } }, c));
+    });
+    else runWorker({ type: 'fresco', W, H, grid: cc.grid, pal: cc.pal }, r => {
+      if (!r) return wsMsg('Some sections could not be made solvable. Try fewer colors.');
+      const f = { id: 'cf' + Date.now().toString(36), name, W, H, pal: cc.pal, g: r.grid.join(''), tiles: r.tiles }; S.cfresco.push(f); save(); showFresco(f.id);
+    });
+  };
+  img.onerror = () => wsMsg('That file could not be read as an image.');
+  img.src = URL.createObjectURL(file);
+}
+
+// ---------- GAME ----------
+let G = null;
+const cv = $('cv'), ctx = cv.getContext('2d');
+let V = { cs: 30, ox: 0, oy: 0, fitCs: 30, user: false }, CW = 0, CH = 0, DPR = 1;
+const pal = () => G.P.pal || DEF_PAL.slice(0, G.P.k);
+function shade() {
+  const v = SHADES[S.opts.bg], c = x => { x = Math.max(0, Math.min(255, Math.round(x))); return `rgb(${x},${x},${x})`; }, dark = v < 128;
+  return { stage: c(v), band: [c(v + 17), c(v + 7)], cells: [c(v + 6), c(v - 2), c(v - 6), c(v - 13)], line: dark ? 'rgba(0,0,0,.6)' : 'rgba(0,0,0,.22)', disc: dark ? 'rgba(255,255,255,.14)' : 'rgba(40,40,40,.24)', outline: dark ? 'rgba(0,0,0,.55)' : 'rgba(255,255,255,.55)', bad: '#E3263B', dark };
+}
+function start(P) {
+  const sol = Int8Array.from(P.g, ch => +ch), hidden = parseHidden(P.h);
+  const cl = HC.cluesWithHidden({ W: P.W, H: P.H, k: P.k, grid: Array.from(sol), hidden });
+  const B = new Int8Array(P.W * P.H).fill(-1), cur = S.cur[P.id];
+  if (cur && cur.b && cur.b.length === B.length) for (let i = 0; i < B.length; i++) B[i] = cur.b[i] === '.' ? -1 : +cur.b[i];
+  G = { P, sol, cl, B, undo: [], t: cur ? cur.t : 0, brush: 0, won: false, spark: [], pop: new Map(), status: null, hyp: null, hypMark: null, rb: false, rbUsed: cur ? cur.rb || 0 : 0, flash: null };
+  close('winOv'); show('play'); buildBrushes(); resize(); fit(); setBrush(0); setHyp(); $('timer').textContent = fmt(G.t);
+  $('rbCount').textContent = G.rbUsed; $('rbCount').classList.toggle('hide', !G.rbUsed);
+  G.needZoom = V.cs < 21; updateStatus(); draw();
+  if (G.needZoom && !S.opts.zoom) setTimeout(() => toast('Bigger than this screen: pinch to zoom'), 400);
+  if (isSolved()) win(true);
+}
+function boardStr() { const b = G.hyp ? G.hyp.base : G.B; let s = ''; for (const v of b) s += v < 0 ? '.' : v; return s; }
+function persist() { if (!G || G.won) return; S.cur[G.P.id] = { b: boardStr(), t: G.t, rb: G.rbUsed, u: Date.now() }; save(); sync(G.P.id); }
+function leave() { persist(); const f = G && G.P.from; G = null; if (f && f.t === 'fresco') showFresco(f.fid); else if (f && f.t === 'pack') showPack(f.pi); else if (f && (f.t === 'paint' || f.t === 'custom')) showPaintings(); else if (f && f.t === 'gen') showWorkshop(); else { show('home'); renderHome(); } }
+$('backBtn').onclick = leave;
+setInterval(() => { if (G && !G.won && !document.hidden && !$('play').classList.contains('hide') && $('pauseOv').classList.contains('hide')) { G.t++; $('timer').textContent = fmt(G.t); if (G.t % 10 === 0) persist(); } }, 1000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
+
+// brushes (my own brush drawing, tinted per color)
+const brushSvg = c => `<svg viewBox="0 0 40 40"><g transform="rotate(-28 20 20)"><rect x="16" y="2" width="8" height="15" rx="3" fill="#E8A266"/><rect x="13" y="15" width="14" height="6" rx="1.5" fill="#CFCFCF"/><path d="M11 21h18l1 13c-1.5 2-3 0-4.5 2s-3 0-4.5 2-3 0-4.5-2-3 0-4.5-2z" fill="${c}" stroke="rgba(0,0,0,.25)" stroke-width="1"/></g></svg>`;
+function buildBrushes() { $('brushes').innerHTML = pal().map((c, x) => `<button class="bb" data-b="${x}" aria-label="Color ${x + 1}">${brushSvg(c)}</button>`).join(''); [...$('brushes').children].forEach(b => b.onclick = () => setBrush(+b.dataset.b)); }
+$('eraser').onclick = () => setBrush(-1);
+function setBrush(b) {
+  if (!G || b >= G.P.k) return; G.brush = b; G.rb = false; $('rbBtn').classList.remove('on');
+  [...$('brushes').children].forEach(el => el.classList.toggle('on', +el.dataset.b === b)); $('eraser').classList.toggle('on', b < 0);
+  $('play').style.setProperty('--br', b < 0 ? '#6E6E6E' : pal()[b]); draw();
+}
+function updateStatus() { if (!G) return; $('undoBtn').disabled = !G.undo.length; const prev = G.status; G.status = lineStatus();
+  if (prev) { const now = performance.now(); G.status.rows.forEach((st, r) => { if (st.done && !prev.rows[r].done) G.spark.push({ li: r, t: now }); }); G.status.cols.forEach((st, c) => { if (st.done && !prev.cols[c].done) G.spark.push({ li: G.P.H + c, t: now }); }); } }
+function lineStatus() {
+  const { W, H, k } = G.P, B = G.B, out = { rows: [], cols: [] };
+  const ev = (get, n, clue) => {
+    const cnt = new Array(k).fill(0), runs = new Array(k).fill(0), first = new Array(k).fill(-1), last = new Array(k).fill(-1); let prev = -2, filled = 0;
+    for (let i = 0; i < n; i++) { const v = get(i); if (v >= 0) { filled++; cnt[v]++; if (v !== prev) runs[v]++; if (first[v] < 0) first[v] = i; last[v] = i; } prev = v; }
+    const st = []; let ok = true;
+    for (let x = 0; x < k; x++) { const c = clue.cnt[x]; let s = 0;
+      if (c < 0) s = filled === n ? 1 : 0; else if (cnt[x] > c) s = 2;
+      else if (c >= 2 && clue.runs[x] === 1 && cnt[x] > 0 && last[x] - first[x] + 1 > c) s = 3;
+      else if (c >= 2 && clue.runs[x] === 2 && cnt[x] === c && runs[x] === 1) s = 3;
+      else if (cnt[x] === c && c > 0) s = 1;
+      st.push(s); if (s >= 2 || (c !== 0 && s !== 1)) ok = false; }
+    st.done = ok && filled === n; return st;
+  };
+  for (let r = 0; r < H; r++) out.rows.push(ev(i => B[r * W + i], W, G.cl.rows[r]));
+  for (let c = 0; c < W; c++) out.cols.push(ev(i => B[i * W + c], H, G.cl.cols[c]));
+  return out;
+}
+
+// layout: fixed slot per color up to 6, compact above
+function slots() { const k = G.P.k; if (k <= 6) return { fixed: true, rs: k, csl: k }; const nz = L => L.cnt.filter(v => v !== 0).length; return { fixed: false, rs: Math.max(1, ...G.cl.rows.map(nz)), csl: Math.max(1, ...G.cl.cols.map(nz)) }; }
+const ssOf = cs => Math.max(15, Math.min(34, cs * 0.95));
+function metrics(cs) { const s = slots(), ss = ssOf(cs); return { ss, gw: s.rs * ss + 8, gh: s.csl * ss + 8, s }; }
+function resize() { const r = $('stage').getBoundingClientRect(); DPR = devicePixelRatio || 1; CW = r.width; CH = r.height; cv.width = Math.round(CW * DPR); cv.height = Math.round(CH * DPR); }
+function fit() { if (!G) return; const { W, H } = G.P; let cs = 30; for (let i = 0; i < 6; i++) { const m = metrics(cs); cs = Math.min((CW - m.gw - 24) / W, (CH - m.gh - 24) / H, 70); } const m = metrics(cs); V.cs = cs; V.fitCs = cs; V.user = false; V.ox = (CW - (m.gw + W * cs)) / 2 + m.gw; V.oy = (CH - (m.gh + H * cs)) / 2 + m.gh; }
+function clampView() { const { W, H } = G.P, m = metrics(V.cs); V.ox = Math.max(Math.min(V.ox, CW - 80), m.gw + 80 - W * V.cs); V.oy = Math.max(Math.min(V.oy, CH - 80), m.gh + 80 - H * V.cs); }
+new ResizeObserver(() => { if (!G) return; resize(); if (!V.user) fit(); else clampView(); draw(); }).observe($('stage'));
+
+// ---------- drawing ----------
+let raf = 0; function draw() { if (!raf) raf = requestAnimationFrame(render); }
+function wavy(x, y, w, h, amp) { // scalloped square like painted felt
+  const n = 3, p = new Path2D(); p.moveTo(x, y);
+  for (let i = 0; i < n; i++) p.quadraticCurveTo(x + w * (i + .5) / n, y - amp * (i % 2 ? 1 : -1), x + w * (i + 1) / n, y);
+  for (let i = 0; i < n; i++) p.quadraticCurveTo(x + w + amp * (i % 2 ? 1 : -1), y + h * (i + .5) / n, x + w, y + h * (i + 1) / n);
+  for (let i = 0; i < n; i++) p.quadraticCurveTo(x + w - w * (i + .5) / n, y + h + amp * (i % 2 ? 1 : -1), x + w - w * (i + 1) / n, y + h);
+  for (let i = 0; i < n; i++) p.quadraticCurveTo(x - amp * (i % 2 ? 1 : -1), y + h - h * (i + .5) / n, x, y + h - h * (i + 1) / n);
+  p.closePath(); return p;
+}
+function render() {
+  raf = 0; if (!G) return; if (!G.status) G.status = lineStatus();
+  const { W, H, k } = G.P, t = shade(), P = pal(), { cs, ox, oy } = V, m = metrics(cs), B = G.B, now = performance.now(); let anim = false;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = t.stage; ctx.fillRect(0, 0, CW, CH);
+  const gx = Math.max(0, ox - m.gw), gy = Math.max(0, oy - m.gh);
+  const c0 = Math.max(0, Math.floor(-ox / cs)), c1 = Math.min(W, Math.ceil((CW - ox) / cs)), r0 = Math.max(0, Math.floor(-oy / cs)), r1 = Math.min(H, Math.ceil((CH - oy) / cs));
+  for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) { ctx.fillStyle = t.cells[(r & 1) * 2 + (c & 1)]; ctx.fillRect(ox + c * cs, oy + r * cs, cs + .5, cs + .5); }
+  // faint dotted cell grid
+  ctx.strokeStyle = t.dark ? 'rgba(255,255,255,.06)' : 'rgba(0,0,0,.07)'; ctx.lineWidth = 1; ctx.setLineDash([2, 3]); ctx.beginPath();
+  for (let c = 1; c < W; c++) if (c % 5) { ctx.moveTo(ox + c * cs, oy); ctx.lineTo(ox + c * cs, oy + H * cs); }
+  for (let r = 1; r < H; r++) if (r % 5) { ctx.moveTo(ox, oy + r * cs); ctx.lineTo(ox + W * cs, oy + r * cs); }
+  ctx.stroke(); ctx.setLineDash([]);
+  const amp = Math.max(.6, cs * .035), base = G.hyp ? G.hyp.base : null;
+  for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) {
+    const i = r * W + c, v = B[i]; if (v < 0) continue;
+    const hyp = base && base[i] !== v;
+    if (hyp && i === G.hyp.first) { qmark(ox + c * cs + cs / 2, oy + r * cs + cs / 2, cs, P[v], t, 1); continue; }
+    let sc = hyp ? .58 : 1; const pt0 = G.pop.get(i);
+    if (pt0 !== undefined) { const f = (now - pt0) / 170; if (f >= 1) G.pop.delete(i); else { sc *= .55 + .45 * (1 - (1 - f) * (1 - f)) + .08 * Math.sin(f * Math.PI); anim = true; } }
+    const w = (cs - 1) * sc, x = ox + c * cs + (cs - w) / 2, y = oy + r * cs + (cs - w) / 2;
+    ctx.fillStyle = P[v]; ctx.fill(wavy(x, y, w, w, amp * sc));
+    if (S.opts.mist && v !== G.sol[i]) { ctx.strokeStyle = lum(P[v]) > .4 ? '#000' : '#fff'; ctx.lineWidth = Math.max(2, cs * .08); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x + w * .3, y + w * .3); ctx.lineTo(x + w * .7, y + w * .7); ctx.moveTo(x + w * .7, y + w * .3); ctx.lineTo(x + w * .3, y + w * .7); ctx.stroke(); }
+  }
+  // rejected-hypothesis reminder
+  if (G.hypMark && B[G.hypMark.i] < 0) { const i = G.hypMark.i, r = i / W | 0, c = i % W; const pulse = now - G.hypMark.t < 1600; if (pulse) anim = true; qmark(ox + c * cs + cs / 2, oy + r * cs + cs / 2, cs, P[G.hypMark.c], t, pulse ? .6 + .4 * Math.sin((now - G.hypMark.t) / 120) : .55); }
+  ctx.strokeStyle = t.line; ctx.lineWidth = 1.3; ctx.beginPath();
+  for (let c = 5; c < W; c += 5) { ctx.moveTo(ox + c * cs, oy); ctx.lineTo(ox + c * cs, oy + H * cs); }
+  for (let r = 5; r < H; r += 5) { ctx.moveTo(ox, oy + r * cs); ctx.lineTo(ox + W * cs, oy + r * cs); }
+  ctx.stroke(); ctx.lineWidth = 1.5; ctx.strokeRect(ox, oy, W * cs, H * cs);
+  G.spark = G.spark.filter(s => now - s.t < 900);
+  for (const s of G.spark) { const f = (now - s.t) / 900; anim = true; ctx.fillStyle = `rgba(255,236,150,${.5 * (1 - f)})`; if (s.li < H) ctx.fillRect(ox, oy + s.li * cs, W * cs * Math.min(1, f * 2.2), cs); else ctx.fillRect(ox + (s.li - H) * cs, oy, cs, H * cs * Math.min(1, f * 2.2)); }
+  if (G.flash && G.flash.until > now) { anim = true; const f = G.flash; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.globalAlpha = .6 + .35 * Math.sin(now / 140); if (f.li < H) ctx.strokeRect(ox + 1, oy + f.li * cs + 1, W * cs - 2, cs - 2); else ctx.strokeRect(ox + (f.li - H) * cs + 1, oy + 1, cs - 2, H * cs - 2); ctx.globalAlpha = 1; }
+  // clue margins with bands carried across
+  ctx.fillStyle = t.stage; ctx.fillRect(0, 0, CW, Math.max(0, gy)); ctx.fillRect(0, 0, Math.max(0, gx), CH);
+  for (let r = r0; r < r1; r++) { ctx.fillStyle = t.band[r & 1]; ctx.fillRect(gx, oy + r * cs, m.gw, cs + .5); }
+  for (let c = c0; c < c1; c++) { ctx.fillStyle = t.band[c & 1]; ctx.fillRect(ox + c * cs, gy, cs + .5, m.gh); }
+  ctx.fillStyle = t.stage; ctx.fillRect(gx, gy, m.gw, m.gh);
+  ctx.strokeStyle = t.line; ctx.lineWidth = 1.5; ctx.strokeRect(gx, oy, m.gw, H * cs); ctx.strokeRect(ox, gy, W * cs, m.gh);
+  for (let r = 5; r < H; r += 5) { ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(gx, oy + r * cs); ctx.lineTo(ox, oy + r * cs); ctx.stroke(); }
+  for (let c = 5; c < W; c += 5) { ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(ox + c * cs, gy); ctx.lineTo(ox + c * cs, oy); ctx.stroke(); }
+  const st = G.status, sl = m.s, ss = m.ss, d = Math.min(ss, cs) * .95;
+  const items = L => { const a = []; for (let x = 0; x < k; x++) if (L.cnt[x] !== 0) a.push(x); return a; };
+  for (let r = r0; r < r1; r++) { const L = G.cl.rows[r], cy = oy + r * cs + cs / 2; if (cy < gy + m.gh - cs / 2) continue; const S2 = st.rows[r], it = items(L);
+    if (!sl.fixed && S2.some((v, x) => v === 2 && L.cnt[x] === 0)) { ctx.fillStyle = 'rgba(227,38,59,.25)'; ctx.fillRect(gx, oy + r * cs, m.gw, cs); }
+    it.forEach((x, j) => clue(gx + 4 + (sl.fixed ? x : sl.rs - it.length + j) * ss + ss / 2, cy, d, x, L, S2[x], t));
+    if (sl.fixed) for (let x = 0; x < k; x++) if (L.cnt[x] === 0 && S2[x] === 2) clue(gx + 4 + x * ss + ss / 2, cy, d, x, L, 2, t); }
+  for (let c = c0; c < c1; c++) { const L = G.cl.cols[c], cx = ox + c * cs + cs / 2; if (cx < gx + m.gw - cs / 2) continue; const S2 = st.cols[c], it = items(L);
+    if (!sl.fixed && S2.some((v, x) => v === 2 && L.cnt[x] === 0)) { ctx.fillStyle = 'rgba(227,38,59,.25)'; ctx.fillRect(ox + c * cs, gy, cs, m.gh); }
+    it.forEach((x, j) => clue(cx, gy + 4 + (sl.fixed ? x : sl.csl - it.length + j) * ss + ss / 2, d, x, L, S2[x], t));
+    if (sl.fixed) for (let x = 0; x < k; x++) if (L.cnt[x] === 0 && S2[x] === 2) clue(cx, gy + 4 + x * ss + ss / 2, d, x, L, 2, t); }
+  if (anim) draw();
+}
+function qmark(cx, cy, cs, col, t, a) { ctx.globalAlpha = a; ctx.font = `800 ${Math.round(cs * .95)}px "Dosis",system-ui,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(2, cs * .1); ctx.strokeStyle = t.outline; ctx.strokeText('?', cx, cy + cs * .04); ctx.fillStyle = col; ctx.fillText('?', cx, cy + cs * .04); ctx.globalAlpha = 1; }
+function clue(cx, cy, d, x, L, state, t) {
+  if (state === 1) return;
+  const col = pal()[x], c = L.cnt[x], r = d / 2;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `800 ${Math.round(d * (c >= 10 ? .8 : .92))}px "Dosis",system-ui,sans-serif`;
+  const ty = cy + d * .04;
+  if (c >= 2 && L.runs[x] === 1) { ctx.fillStyle = t.disc; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill(); }
+  if (c < 0) { ctx.setLineDash([2.5, 2.5]); ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(cx, cy, r - 1, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
+  const txt = c < 0 ? '?' : String(c);
+  ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(2.2, d * .12); ctx.strokeStyle = lum(col) > .38 && !t.dark ? 'rgba(0,0,0,.42)' : t.outline; ctx.strokeText(txt, cx, ty);
+  ctx.fillStyle = col; ctx.fillText(txt, cx, ty);
+  if (state === 2) { ctx.strokeStyle = t.bad; ctx.lineWidth = Math.max(2.5, d * .12); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(cx - r * .8, cy + r * .55); ctx.lineTo(cx + r * .8, cy - r * .55); ctx.stroke(); }
+  else if (state === 3) { const br = Math.max(6, d * .26), bx = cx + r * .75, by = cy - r * .75; ctx.fillStyle = t.bad; ctx.beginPath(); ctx.arc(bx, by, br, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = `800 ${Math.round(br * 1.7)}px "Dosis",system-ui,sans-serif`; ctx.fillText('!', bx, by + br * .08); }
+}
+
+// ---------- input ----------
+const ptrs = new Map(); let mode = null, stroke = null, pinch = null, panLast = null;
+const pt = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+function cellAt(x, y) { const m = metrics(V.cs), gx = Math.max(0, V.ox - m.gw), gy = Math.max(0, V.oy - m.gh); if (x < gx + m.gw || y < gy + m.gh) return -1; const c = Math.floor((x - V.ox) / V.cs), r = Math.floor((y - V.oy) / V.cs); if (c < 0 || r < 0 || c >= G.P.W || r >= G.P.H) return -1; return r * G.P.W + c; }
+function clueAt(px, py) {
+  const { W, H, k } = G.P, m = metrics(V.cs), sl = m.s, ss = m.ss, gx = Math.max(0, V.ox - m.gw), gy = Math.max(0, V.oy - m.gh);
+  const pick = (L, slot, n) => { if (sl.fixed) return slot >= 0 && slot < k && L.cnt[slot] !== 0 ? slot : -1; const it = []; for (let x = 0; x < k; x++) if (L.cnt[x] !== 0) it.push(x); const j = slot - (n - it.length); return j >= 0 && j < it.length ? it[j] : -1; };
+  if (px >= gx && px < gx + m.gw && py >= gy + m.gh) { const r = Math.floor((py - V.oy) / V.cs); if (r < 0 || r >= H) return -1; return pick(G.cl.rows[r], Math.floor((px - gx - 4) / ss), sl.rs); }
+  if (py >= gy && py < gy + m.gh && px >= gx + m.gw) { const c = Math.floor((px - V.ox) / V.cs); if (c < 0 || c >= W) return -1; return pick(G.cl.cols[c], Math.floor((py - gy - 4) / ss), sl.csl); }
+  return -1;
+}
+function beginStroke(i, ts) { stroke = { r0: i / G.P.W | 0, c0: i % G.P.W, axis: null, ch: new Map(), nv: G.brush, young: true, ts }; applyStroke([i]); }
+function applyStroke(cells) {
+  for (const [i, old] of stroke.ch) G.B[i] = old; stroke.ch.clear();
+  const now = performance.now(), repaint = !!S.opts.repaint;
+  for (const i of cells) { const old = G.B[i];
+    if (stroke.nv >= 0) { if (old === stroke.nv || (old >= 0 && !repaint)) continue; }
+    else { if (old < 0) continue; if (G.hyp && G.hyp.base[i] === old && !repaint) { /* in hypothesis mode the eraser only clears hypothesis cells */ continue; } }
+    stroke.ch.set(i, old); G.B[i] = stroke.nv; if (stroke.nv >= 0 && !G.pop.has(i)) G.pop.set(i, now);
+    if (G.hyp && G.hyp.first < 0 && stroke.nv >= 0) G.hyp.first = i;
+    if (G.hypMark && G.hypMark.i === i) G.hypMark = null; }
+  updateStatus(); draw();
+}
+function extendStroke(x, y) {
+  const { W, H } = G.P, c = Math.floor((x - V.ox) / V.cs), r = Math.floor((y - V.oy) / V.cs);
+  if (!stroke.axis) { if (r === stroke.r0 && c === stroke.c0) return; stroke.axis = Math.abs(c - stroke.c0) >= Math.abs(r - stroke.r0) ? 'h' : 'v'; }
+  stroke.young = false; const cells = [];
+  if (stroke.axis === 'h') { const e = Math.max(0, Math.min(W - 1, c)); for (let q = Math.min(e, stroke.c0); q <= Math.max(e, stroke.c0); q++) cells.push(stroke.r0 * W + q); }
+  else { const e = Math.max(0, Math.min(H - 1, r)); for (let q = Math.min(e, stroke.r0); q <= Math.max(e, stroke.r0); q++) cells.push(q * W + stroke.c0); }
+  applyStroke(cells);
+}
+function commitStroke() { if (!stroke) return; if (stroke.ch.size) { G.undo.push([...stroke.ch].map(([i, old]) => [i, old, G.B[i]])); afterChange(); } stroke = null; }
+function revertStroke() { if (!stroke) return; for (const [i, old] of stroke.ch) G.B[i] = old; stroke = null; updateStatus(); draw(); }
+function afterChange() { updateStatus(); draw(); persist(); if (isSolved()) { if (G.hyp) G.hyp = null, setHyp(); win(false); } }
+function isSolved() { const B = G.B, s = G.sol; for (let i = 0; i < B.length; i++) if (B[i] !== s[i]) return false; return true; }
+const zoomOK = () => !!(S.opts.zoom || (G && G.needZoom));
+cv.addEventListener('pointerdown', e => {
+  if (!G || G.won) return; try { cv.setPointerCapture(e.pointerId); } catch (_) {} const p = pt(e); ptrs.set(e.pointerId, p);
+  if (ptrs.size === 2) { if (!zoomOK()) { if (mode === 'paint') commitStroke(); mode = 'idle'; return; } if (mode === 'paint') { if (stroke && stroke.young && e.timeStamp - stroke.ts < 350) revertStroke(); else commitStroke(); } const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; mode = 'pinch'; return; }
+  if (ptrs.size > 2) return;
+  const i = cellAt(p.x, p.y);
+  if (i >= 0 && G.rb) { reveal(i); mode = 'idle'; return; }
+  if (i >= 0) { mode = 'paint'; beginStroke(i, e.timeStamp); }
+  else if (clueAt(p.x, p.y) >= 0) { setBrush(clueAt(p.x, p.y)); mode = 'idle'; }
+  else if (zoomOK()) { mode = 'pan'; panLast = p; } else mode = 'idle';
+});
+cv.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId) || !G) return; const p = pt(e); ptrs.set(e.pointerId, p);
+  if (mode === 'paint' && stroke) extendStroke(p.x, p.y);
+  else if (mode === 'pan' && panLast) { V.ox += p.x - panLast.x; V.oy += p.y - panLast.y; panLast = p; V.user = true; clampView(); draw(); }
+  else if (mode === 'pinch' && ptrs.size >= 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; zoomAt(pinch.mx, pinch.my, d / pinch.d); V.ox += mx - pinch.mx; V.oy += my - pinch.my; pinch = { d, mx, my }; clampView(); draw(); }
+});
+function up(e) { if (!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); if (mode === 'paint') commitStroke(); if (!ptrs.size) { mode = null; pinch = null; panLast = null; } else if (mode === 'pinch') mode = 'idle'; }
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('contextmenu', e => e.preventDefault());
+function zoomAt(x, y, f) { const n = Math.max(V.fitCs * .6, Math.min(90, V.cs * f)); f = n / V.cs; V.ox = x - (x - V.ox) * f; V.oy = y - (y - V.oy) * f; V.cs = n; V.user = true; }
+cv.addEventListener('wheel', e => { if (!G) return; e.preventDefault(); if (!zoomOK()) return; const p = pt(e); if (e.ctrlKey || e.metaKey) zoomAt(p.x, p.y, Math.exp(-e.deltaY * .01)); else { V.ox -= e.deltaX; V.oy -= e.deltaY; V.user = true; } clampView(); draw(); }, { passive: false });
+['gesturestart', 'gesturechange'].forEach(tp => document.addEventListener(tp, e => e.preventDefault()));
+
+// ---------- toolbar ----------
+function doUndo() { if (!G) return; if (G.hyp && G.undo.length <= G.hyp.undoLen) return; const s = G.undo.pop(); if (!s) return; for (const [i, old] of s) G.B[i] = old; afterChange(); }
+$('undoBtn').onclick = doUndo;
+$('bgBtn').onclick = () => { S.opts.bg = (S.opts.bg + 1) % SHADES.length; save(); draw(); };
+$('rbBtn').onclick = () => { if (!G || G.hyp) return; G.rb = !G.rb; $('rbBtn').classList.toggle('on', G.rb); toast(G.rb ? 'Tap a cell: its row and column get painted' : ''); };
+function reveal(i) {
+  const { W, H } = G.P, r = i / W | 0, c = i % W, ch = [], now = performance.now();
+  const cells = []; for (let q = 0; q < W; q++) cells.push(r * W + q); for (let q = 0; q < H; q++) if (q !== r) cells.push(q * W + c);
+  for (const j of cells) if (G.B[j] !== G.sol[j]) { ch.push([j, G.B[j], G.sol[j]]); G.B[j] = G.sol[j]; G.pop.set(j, now + Math.abs((j / W | 0) - r) * 18 + Math.abs(j % W - c) * 18); }
+  if (ch.length) G.undo.push(ch);
+  G.rb = false; G.rbUsed++; $('rbBtn').classList.remove('on'); $('rbCount').textContent = G.rbUsed; $('rbCount').classList.toggle('hide', !G.rbUsed);
+  if (G.hypMark && ch.some(x => x[0] === G.hypMark.i)) G.hypMark = null;
+  afterChange();
+}
+function setHyp() { $('hypBtn').classList.toggle('on', !!(G && G.hyp)); $('rbBtn').disabled = !!(G && G.hyp); }
+$('hypBtn').onclick = () => { if (!G) return; if (!G.hyp) { G.hyp = { base: Int8Array.from(G.B), undoLen: G.undo.length, first: -1 }; G.rb = false; $('rbBtn').classList.remove('on'); G.hypMark = null; setHyp(); toast('Hypothesis: paint to test an idea'); } else if (!Array.from(G.B).some((v, i) => v !== G.hyp.base[i])) { G.hyp = null; setHyp(); draw(); } else open('hypOv'); };
+$('hOk').onclick = () => { close('hypOv'); G.hyp = null; setHyp(); draw(); persist(); };
+$('hNo').onclick = () => { close('hypOv'); const h = G.hyp; const first = h.first; const col = first >= 0 ? G.B[first] : -1; G.B.set(h.base); G.undo.length = h.undoLen; G.hyp = null; G.hypMark = first >= 0 && col >= 0 && G.B[first] < 0 ? { i: first, c: col, t: performance.now() } : null; setHyp(); afterChange(); };
+$('hCancel').onclick = () => close('hypOv');
+$('menuBtn').onclick = () => { $('oRepaint').checked = !!S.opts.repaint; $('oMist').checked = !!S.opts.mist; $('oZoom').checked = !!S.opts.zoom; open('pauseOv'); };
+$('pResume').onclick = () => close('pauseOv');
+$('pRestart').onclick = () => { close('pauseOv'); const P = G.P; delete S.cur[P.id]; save(); start(P); };
+$('pMenu').onclick = () => { close('pauseOv'); leave(); };
+$('oRepaint').onchange = e => { S.opts.repaint = e.target.checked; save(); };
+$('oMist').onchange = e => { S.opts.mist = e.target.checked; save(); draw(); };
+$('oZoom').onchange = e => { S.opts.zoom = e.target.checked; save(); if (!zoomOK()) { fit(); draw(); } };
+document.addEventListener('keydown', e => { if (!G || $('play').classList.contains('hide')) return; const k = e.key.toLowerCase(); if ((e.metaKey || e.ctrlKey) && k === 'z') { e.preventDefault(); doUndo(); return; } if (k >= '1' && k <= '8') setBrush(+k - 1); else if (k === '0' || k === 'e') setBrush(-1); else if (k === 'z') doUndo(); });
+let toastT = 0; function toast(m) { const el = $('toast'); if (!m) { el.classList.remove('on'); return; } el.textContent = m; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2400); }
+
+// ---------- win ----------
+function win(silent) {
+  G.won = true; const id = G.P.id, prev = S.done[id]; S.done[id] = { t: prev ? Math.min(prev.t, G.t) : G.t }; delete S.cur[id]; save(); sync(id); draw();
+  const w = Math.min(260, innerWidth - 80); $('winCv').style.width = w + 'px'; drawPic($('winCv'), G.P.W, G.P.H, Array.from(G.sol).join(''), pal(), w, false);
+  $('wTime').textContent = fmt(G.t); $('wDepth').textContent = G.P.r || '–';
+  const n = nextOf(G.P.from); $('wNext').classList.toggle('hide', !n);
+  $('wBack').textContent = G.P.from && G.P.from.t === 'fresco' ? 'Back to fresco' : 'Back';
+  setTimeout(() => open('winOv'), silent ? 0 : 500);
+}
+function nextOf(f) {
+  if (!f) return null;
+  if (f.t === 'pack') return f.i + 1 < PACKS[f.pi].items.length ? packPuzzle(f.pi, f.i + 1) : null;
+  if (f.t === 'paint') return f.i + 1 < PAINT.length ? paintPuzzle(f.i + 1) : null;
+  if (f.t === 'fresco') { const { f: fr } = frescoList().find(x => x.id === f.fid), T = fr.W / 10 * fr.H / 15; for (let k = 1; k <= T; k++) { const ti = (f.ti + k) % T; if (!S.done[f.fid + '-' + ti]) return frescoTile(f.fid, ti); } }
+  return null;
+}
+$('wNext').onclick = () => { const n = nextOf(G.P.from); if (n) start(n); };
+$('wBack').onclick = () => { close('winOv'); leave(); };
+
+// ---------- boot ----------
+self.__cg = { get G() { return G; }, get V() { return V; } };
+document.fonts && document.fonts.ready.then(() => { if (G) draw(); });
+addEventListener('resize', () => refresh());
+renderHome(); show('home');
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
