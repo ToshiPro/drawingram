@@ -1,5 +1,14 @@
 [
  {
+  "v": "0.8.1",
+  "notes": [
+   "The puzzle screen now reaches the bottom of the screen: no colored band under the grey strip",
+   "The board starts below the top buttons, which no longer cover the first clues",
+   "Selection pages: the title and back button stay in place while you scroll",
+   "Home: tapping a started grid opens a card with its details, Continue, or Erase progress"
+  ]
+ },
+ {
   "v": "0.8",
   "notes": [
    "Puzzle screen rebuilt from a frame-by-frame comparison with the original (60 fps): same bar heights, button sizes and positions, cell, clue and circle proportions",

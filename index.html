@@ -21,7 +21,7 @@ html,body{height:100%;margin:0;background:var(--bg)}
 body{color:var(--txt);font:17px/1.35 "Nunito",system-ui,sans-serif;font-weight:700;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;padding:0}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.screen{position:fixed;inset:0;display:flex;flex-direction:column}
+.screen{position:fixed;inset:0;height:var(--vh,auto);display:flex;flex-direction:column}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -50,7 +50,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .mode span{color:var(--mut);font-size:14px}
 .pbar{height:6px;background:rgba(0,0,0,.35);border-radius:3px;margin-top:10px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--acc);border-radius:3px}
 .cnt{font-size:13px;color:var(--mut);margin-top:4px}
-.mhead{display:flex;align-items:center;gap:12px;max-width:1000px;margin:0 auto 6px}
+.mhead{position:sticky;top:calc(-1 * (max(env(safe-area-inset-top),20px) + 14px));z-index:4;display:flex;align-items:center;gap:12px;margin:calc(-1 * (max(env(safe-area-inset-top),20px) + 14px)) -18px 6px;padding:calc(max(env(safe-area-inset-top),20px) + 14px) max(18px,calc((100% + 36px - 1000px) / 2)) 10px;background:rgba(28,29,34,.97);box-shadow:0 8px 12px -8px rgba(0,0,0,.6)}
 .mhead h1{font:900 34px/1.1 "Nunito";margin:0;flex:1}
 .back{width:52px;height:52px;border-radius:14px;background:var(--card);display:grid;place-items:center;flex:none;box-shadow:0 3px 0 rgba(0,0,0,.3)}
 .back svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
@@ -150,7 +150,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 
 <!-- ============ OVERLAYS ============ -->
 <style>
-.ov{position:fixed;inset:0;background:rgba(14,14,18,.8);display:grid;place-items:center;padding:16px;z-index:10;overflow-y:auto}
+.ov{position:fixed;inset:0;height:var(--vh,auto);background:rgba(14,14,18,.8);display:grid;place-items:center;padding:16px;z-index:10;overflow-y:auto}
 .dlg{background:#2A2B31;border-radius:16px;padding:22px;width:min(460px,100%);display:grid;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
 .dlg h2{margin:0 0 4px;font:900 30px/1.1 "Nunito"}
 .dlg .big{background:#3A3B43;border-radius:12px;padding:12px 18px;font:900 22px "Nunito";text-align:left;min-height:56px}
@@ -200,6 +200,11 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <div class="btns"><button id="profAdd">Add profile</button><button class="pri" id="profClose">Done</button></div>
 </div></div>
 <div id="logOv" class="ov hide"><div class="dlg"><h2>What's new</h2><div class="cl" id="logBody" style="max-height:60vh;overflow-y:auto"></div><div class="btns"><button class="pri" id="logClose">Close</button></div></div></div>
+<div id="contOv" class="ov hide"><div class="dlg" style="text-align:center">
+  <h2 id="cName"></h2><div class="fr" style="width:max-content;margin:6px auto"><canvas id="cCv"></canvas></div>
+  <div class="note" id="cInfo"></div>
+  <div class="btns" style="justify-content:center;margin-top:6px"><button id="cErase">Erase progress</button><button class="pri" id="cGo">Continue</button></div>
+</div></div>
 <div id="hypOv" class="ov hide"><div class="dlg">
   <h2>Approve hypothesis?</h2>
   <div class="note">Approve keeps these cells. Reject puts the grid back the way it was.</div>
@@ -662,7 +667,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = api; else 
 const HC = self.HC, $ = id => document.getElementById(id);
 const PACKS = JSON.parse($('dataPacks').textContent), PAINT = JSON.parse($('dataPaint').textContent), FRESCO = JSON.parse($('dataFresco').textContent);
 const MAXK = 6;
-const VER = {"v":"0.8","d":"12-12 18:24","b":"mxl1l3q4"}, CHANGELOG = [{"v":"0.8","notes":["Puzzle screen rebuilt from a frame-by-frame comparison with the original (60 fps): same bar heights, button sizes and positions, cell, clue and circle proportions","Tiles fill the whole cell with the original wavy edge and a thin seam; grid lines are the thick pale dashes (5 per cell) with solid lines every 5","Painting: the tile grows from half size in 10 frames with a paw stamp and three bubbles; erasing fades the tile out","A finished clue spins away and shrinks; a clue that comes back or goes wrong pops in; the red slash is a double brush stroke under the number, and a color that is not in the line shows a slashed 0","Picking a color: clues swell to 1.31 and settle in 12 frames, the bottom bar fills with the new color as a circle growing from the button; with the eraser the bars take the background shade","Clue slots sit against the grid; first band of each clue area is the darker one; digits use Anton, the closest font to the original (the picker in Settings still changes it)","End of grid: the picture appears 0.93 s after the last cell and spins in","52 new logic grids: 10×15 six colors, 15×20 six colors, 20×25 mystery","Every grid is now checked by the solver at build time"]},{"v":"0.7","notes":["Clues sized like the original: slot is 88% of a cell, digits 70% of the slot whatever the font","Painted cells grow in from half size over 0.1 s, like the original","Thin scroll bar under every sideways list","Toolbar moved further below the blurred status strip; bottom bar thinner"]},{"v":"0.6","notes":["Update check on the home screen: a banner appears when a new version is out, tap it to load it without closing the app","“Check for update” button next to the version"]},{"v":"0.5.1","notes":["Picking a color pops its clues once"]},{"v":"0.5","notes":["Picking a color pops its clues twice like the original: always from the paint buttons, from a clue only when the color changes","Paint splash is subtler","Undo goes back one cell at a time","65 new paintings (50 at 10×15, 15 at 15×20) and 16 new frescoes"]},{"v":"0.4","notes":["Version number and changelog on the home screen"]},{"v":"0.3","notes":["Painted cells use the original felt tile (small scallops, light-to-dark shading)","Empty grid is one flat color with thick dashed lines; bands only in the clue areas","Clue circles darker with a light rim, numbers centered with a drop shadow","297 logic grids up to 25×35, 85 paintings, 21 frescoes"]},{"v":"0.2","notes":["Free swipe painting; swipes can start outside the board","Profiles with separate saves","Clue font picker with live preview","Always 6 clue slots; max 6 colors per grid","Bigger top and paint buttons","Hypothesis: first cell looks like the others, fades after a reject","Win: back to selection with the next puzzle highlighted","New home and sideways-scrolling selection; started grids show progress","Workshop removed"]}];
+const VER = {"v":"0.8.1","d":"12-12 18:37","b":"mxl20ydc"}, CHANGELOG = [{"v":"0.8.1","notes":["The puzzle screen now reaches the bottom of the screen: no colored band under the grey strip","The board starts below the top buttons, which no longer cover the first clues","Selection pages: the title and back button stay in place while you scroll","Home: tapping a started grid opens a card with its details, Continue, or Erase progress"]},{"v":"0.8","notes":["Puzzle screen rebuilt from a frame-by-frame comparison with the original (60 fps): same bar heights, button sizes and positions, cell, clue and circle proportions","Tiles fill the whole cell with the original wavy edge and a thin seam; grid lines are the thick pale dashes (5 per cell) with solid lines every 5","Painting: the tile grows from half size in 10 frames with a paw stamp and three bubbles; erasing fades the tile out","A finished clue spins away and shrinks; a clue that comes back or goes wrong pops in; the red slash is a double brush stroke under the number, and a color that is not in the line shows a slashed 0","Picking a color: clues swell to 1.31 and settle in 12 frames, the bottom bar fills with the new color as a circle growing from the button; with the eraser the bars take the background shade","Clue slots sit against the grid; first band of each clue area is the darker one; digits use Anton, the closest font to the original (the picker in Settings still changes it)","End of grid: the picture appears 0.93 s after the last cell and spins in","52 new logic grids: 10×15 six colors, 15×20 six colors, 20×25 mystery","Every grid is now checked by the solver at build time"]},{"v":"0.7","notes":["Clues sized like the original: slot is 88% of a cell, digits 70% of the slot whatever the font","Painted cells grow in from half size over 0.1 s, like the original","Thin scroll bar under every sideways list","Toolbar moved further below the blurred status strip; bottom bar thinner"]},{"v":"0.6","notes":["Update check on the home screen: a banner appears when a new version is out, tap it to load it without closing the app","“Check for update” button next to the version"]},{"v":"0.5.1","notes":["Picking a color pops its clues once"]},{"v":"0.5","notes":["Picking a color pops its clues twice like the original: always from the paint buttons, from a clue only when the color changes","Paint splash is subtler","Undo goes back one cell at a time","65 new paintings (50 at 10×15, 15 at 15×20) and 16 new frescoes"]},{"v":"0.4","notes":["Version number and changelog on the home screen"]},{"v":"0.3","notes":["Painted cells use the original felt tile (small scallops, light-to-dark shading)","Empty grid is one flat color with thick dashed lines; bands only in the clue areas","Clue circles darker with a light rim, numbers centered with a drop shadow","297 logic grids up to 25×35, 85 paintings, 21 frescoes"]},{"v":"0.2","notes":["Free swipe painting; swipes can start outside the board","Profiles with separate saves","Clue font picker with live preview","Always 6 clue slots; max 6 colors per grid","Bigger top and paint buttons","Hypothesis: first cell looks like the others, fades after a reject","Win: back to selection with the next puzzle highlighted","New home and sideways-scrolling selection; started grids show progress","Workshop removed"]}];
 const DEF_PAL = ['#E8433F', '#3D63C8', '#1B1B1B', '#F4B9C9', '#F2B33D', '#3FA65A'];
 const SHADES = [236, 205, 168, 105, 46];
 const FONTS = [['Oswald', 600], ['Fjalla One', 400], ['Barlow Condensed', 700], ['Dosis', 800], ['Anton', 400], ['Teko', 600]], DEF_FONT = 4; // Anton is the closest match to the original's clue digits
@@ -702,7 +707,7 @@ function lum(h) { const n = parseInt(h.slice(1), 16), f = v => { v /= 255; retur
 const fmt = s => { s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60; return (h ? h + ':' : '') + String(m).padStart(2, '0') + ':' + String(x).padStart(2, '0'); };
 const parseHidden = h => h ? h.split(',').map(s => s.split('.').map(Number)) : [];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-function setBar(c) { $('themeMeta').setAttribute('content', c); document.documentElement.style.background = c; document.body.style.background = c; }
+function setBar(c, under) { $('themeMeta').setAttribute('content', c); document.documentElement.style.background = under || c; document.body.style.background = under || c; } // under: what shows beneath the bottom bar if the page ends short
 function show(id) { for (const s of ['home', 'list', 'play']) $(s).classList.toggle('hide', s !== id); if (id !== 'play') setBar(MENU_BG); }
 const open = id => $(id).classList.remove('hide'), close = id => $(id).classList.add('hide');
 const FONT = () => FONTS[S.opts.font] || FONTS[0];
@@ -778,7 +783,7 @@ function renderHome() {
   // continue
   const wip = Object.entries(S.cur).filter(([id, v]) => !S.done[id] && v && v.b).sort((a, b) => (b[1].u || 0) - (a[1].u || 0)).map(([id]) => puzzleById(id)).filter(Boolean).slice(0, 20);
   $('cont').innerHTML = wip.length ? `<section class="shelf" style="margin-top:0"><h2>Continue</h2><div class="track" id="contT">${wip.map((P, n) => tileHTML(n, P.id, esc(P.name.length > 22 ? P.name.slice(0, 21) + '…' : P.name) + ' · ' + pct(P.id) + '%')).join('')}</div><div class="sbar"><i></i></div></section>` : '';
-  $('cont').querySelectorAll('.tile').forEach(b => { const P = wip[+b.dataset.n]; drawThumb(b.querySelector('canvas'), P.W, P.H, P.g, palOf(P), 120, 'wip', S.cur[P.id].b); b.onclick = () => start(P); });
+  $('cont').querySelectorAll('.tile').forEach(b => { const P = wip[+b.dataset.n]; drawThumb(b.querySelector('canvas'), P.W, P.H, P.g, palOf(P), 120, 'wip', S.cur[P.id].b); b.onclick = () => openCont(P); });
   bars($('cont'));
   const pDone = PAINT.filter((_, i) => S.done['p' + i]).length;
   const fT = FRESCO.reduce((a, f) => a + fTiles(f), 0), fD = FRESCO.reduce((a, f, fi) => a + Array.from({ length: fTiles(f) }, (_, t) => S.done['f' + fi + '-' + t] ? 1 : 0).reduce((x, y) => x + y, 0), 0);
@@ -790,6 +795,18 @@ function renderHome() {
   $('verBtn').textContent = 'Version ' + VER.v + ' · ' + VER.d + ' · What\'s new';
   $('stats').innerHTML = `<div><b>${all.length}</b>grids painted</div><div><b>${fmt(tt)}</b>painting time</div>`;
 }
+// a started grid on the home page opens a card first: details, continue, or erase its progress
+let contP = null;
+const ago = u => { const m = Math.max(0, Math.round((Date.now() - u) / 60000)); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
+function openCont(P) {
+  contP = P; const c = S.cur[P.id] || {}, n = c.b ? [...c.b].filter(ch => ch !== '.').length : 0, kind = P.from.t === 'paint' ? 'Painting' : P.from.t === 'fresco' ? 'Fresco section' : 'Logic grid';
+  $('cName').textContent = P.name; drawThumb($('cCv'), P.W, P.H, P.g, palOf(P), Math.round(Math.min(280, innerHeight * .34)), 'wip', c.b);
+  $('cInfo').innerHTML = `${kind} · ${P.W}×${P.H} · ${P.k} colors${P.r ? ' · logic depth ' + P.r : ''}<br>${n} of ${P.W * P.H} cells painted (${pct(P.id)}%) · ${fmt(c.t || 0)} played${c.u ? '<br>Last played ' + ago(c.u) : ''}`;
+  const e = $('cErase'); e.textContent = 'Erase progress'; e.dataset.arm = ''; open('contOv');
+}
+$('cGo').onclick = () => { close('contOv'); if (contP) start(contP); };
+$('cErase').onclick = () => { const e = $('cErase'); if (!e.dataset.arm) { e.dataset.arm = '1'; e.textContent = 'Tap again to erase'; return; } if (contP) { delete S.cur[contP.id]; save(); sync(contP.id); } close('contOv'); renderHome(); };
+$('contOv').onclick = e => { if (e.target === $('contOv')) close('contOv'); };
 $('profBtn').onclick = () => { renderProfiles(); open('profOv'); };
 $('gearBtn').onclick = openSettings;
 function renderProfiles() {
@@ -898,7 +915,7 @@ function shade() {
   const v = SHADES[S.opts.bg], c = x => { x = Math.max(0, Math.min(255, Math.round(x))); return `rgb(${x},${x},${x})`; };
   return { v, stage: c(v), band: [c(v * .948), c(v)], dash: c(v * .948), line: c(v * .886), disc: 'rgba(0,0,0,.15)', rim: `rgba(255,255,255,${v > 200 ? .5 : .2})`, shadow: 'rgba(0,0,0,.55)', bad: '#E81A38' };
 }
-function applyShade() { const s = shade().stage; $('play').style.background = s; if (G && G.brush < 0) { $('play').style.setProperty('--br', s); $('bot').style.background = s; setBar(s); } }
+function applyShade() { const s = shade().stage; $('play').style.background = s; if (G && G.brush < 0) { $('play').style.setProperty('--br', s); $('bot').style.background = s; } if (G) setBar(G.brush < 0 ? s : pal()[G.brush], s); }
 function start(P) {
   const sol = Int8Array.from(P.g, ch => +ch), hidden = parseHidden(P.h);
   const cl = HC.cluesWithHidden({ W: P.W, H: P.H, k: P.k, grid: Array.from(sol), hidden });
@@ -949,7 +966,7 @@ function setBrush(b, src) {
   if (!G || b >= G.P.k) return;
   if (b >= 0 && (src === 'bar' || (src === 'clue' && b !== G.brush))) G.pulse = { x: b, t: performance.now() }; G.brush = b; G.rb = false; $('rbBtn').classList.remove('on');
   let btn = $('eraser'); [...$('brushes').children].forEach(el => { const on = +el.dataset.b === b; el.classList.toggle('on', on); if (on) btn = el; }); $('eraser').classList.toggle('on', b < 0);
-  const col = b < 0 ? shade().stage : pal()[b]; $('play').style.setProperty('--br', col); setBar(col); wipeTo(col, src ? btn : null); draw();
+  const col = b < 0 ? shade().stage : pal()[b]; $('play').style.setProperty('--br', col); setBar(col, shade().stage); wipeTo(col, src ? btn : null); draw();
 }
 // clue feedback: 0 shown, 1 hidden (count placed), 2 red slash (too many / colour not in the line), 3 red "!" (shape rule broken)
 function updateStatus() {
@@ -988,11 +1005,10 @@ function metrics(cs) { const ss = cs * SLOT, g = cs * CLUEK; return { ss, gw: g,
 function resize() {
   const r = $('stage').getBoundingClientRect(); DPR = devicePixelRatio || 1; CW = r.width; CH = r.height; cv.width = Math.round(CW * DPR); cv.height = Math.round(CH * DPR);
 }
-function setUnit() { U = Math.min(1, innerWidth / 1032, innerHeight / 1376); $('play').style.setProperty('--u', U + 'px'); timerFont(); }
+function setUnit() { document.documentElement.style.setProperty('--vh', innerHeight + 'px'); U = Math.min(1, innerWidth / 1032, innerHeight / 1376); $('play').style.setProperty('--u', U + 'px'); timerFont(); }
 function timerFont() { const c = document.createElement('canvas').getContext('2d'); $('timer').style.fontSize = 38.7 * U / digitRatio(c) + 'px'; }
-function fit() { if (!G) return; const { W, H } = G.P, mb = 12.5 * U, mx = 8 * U; let mt = 27.5 * U, cs = 30;
-  // 27.5 u above the board as in the original; on small cells a little more so the first clue row clears the toolbar buttons hanging 40 u below the bar
-  for (let q = 0; q < 4; q++) { cs = Math.min((CW - 2 * mx) / (W + CLUEK), (CH - mt - mb) / (H + CLUEK), 70); mt = Math.max(27.5 * U, 41 * U - cs * (PADK + SLOT * .11)); }
+function fit() { if (!G) return; const { W, H } = G.P, mt = 46 * U, mb = 12.5 * U, mx = 8 * U; // the original leaves 27.5 u and lets the buttons (hanging 40 u) cover the top of the clues; here the board starts just under them
+  const cs = Math.min((CW - 2 * mx) / (W + CLUEK), (CH - mt - mb) / (H + CLUEK), 70);
   const m = metrics(cs); V.cs = cs; V.fitCs = cs; V.user = false; V.ox = (CW - (m.gw + W * cs)) / 2 + m.gw; V.oy = mt + (CH - mt - mb - (m.gh + H * cs)) / 2 + m.gh; }
 function clampView() { const { W, H } = G.P, m = metrics(V.cs); V.ox = Math.max(Math.min(V.ox, CW - 80), m.gw + 80 - W * V.cs); V.oy = Math.max(Math.min(V.oy, CH - 80), m.gh + 80 - H * V.cs); }
 new ResizeObserver(() => { if (!G) return; resize(); layoutBrushes(); if (!V.user) fit(); else clampView(); draw(); }).observe($('stage'));
