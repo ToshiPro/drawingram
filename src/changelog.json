@@ -1,5 +1,11 @@
 [
  {
+  "v": "0.8.2",
+  "notes": [
+   "A painting's name stays hidden until it is solved (shown as “Painting #n” on the home page and its card); the name appears on the finished picture"
+  ]
+ },
+ {
   "v": "0.8.1",
   "notes": [
    "The puzzle screen now reaches the bottom of the screen: no colored band under the grey strip",
