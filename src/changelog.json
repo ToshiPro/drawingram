@@ -1,5 +1,19 @@
 [
  {
+  "v": "0.8",
+  "notes": [
+   "Puzzle screen rebuilt from a frame-by-frame comparison with the original (60 fps): same bar heights, button sizes and positions, cell, clue and circle proportions",
+   "Tiles fill the whole cell with the original wavy edge and a thin seam; grid lines are the thick pale dashes (5 per cell) with solid lines every 5",
+   "Painting: the tile grows from half size in 10 frames with a paw stamp and three bubbles; erasing fades the tile out",
+   "A finished clue spins away and shrinks; a clue that comes back or goes wrong pops in; the red slash is a double brush stroke under the number, and a color that is not in the line shows a slashed 0",
+   "Picking a color: clues swell to 1.31 and settle in 12 frames, the bottom bar fills with the new color as a circle growing from the button; with the eraser the bars take the background shade",
+   "Clue slots sit against the grid; first band of each clue area is the darker one; digits use Anton, the closest font to the original (the picker in Settings still changes it)",
+   "End of grid: the picture appears 0.93 s after the last cell and spins in",
+   "52 new logic grids: 10×15 six colors, 15×20 six colors, 20×25 mystery",
+   "Every grid is now checked by the solver at build time"
+  ]
+ },
+ {
   "v": "0.7",
   "notes": [
    "Clues sized like the original: slot is 88% of a cell, digits 70% of the slot whatever the font",

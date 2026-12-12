@@ -103,41 +103,49 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 
 <!-- ============ PLAY ============ -->
 <style>
-#play{background:#A8A8A8;--tbs:min(64px,12.4vw);--bs:min(92px,calc((100vw - 24px - 72px) / 7))}
-.top{display:flex;align-items:center;gap:8px;padding:calc(max(env(safe-area-inset-top),20px) + 28px) 10px 10px;background:var(--br,#555);position:relative;z-index:2}
-.top .back{background:rgba(0,0,0,.22);width:var(--tbs);height:var(--tbs);box-shadow:none}
+/* All sizes on the puzzle screen are in --u: 1 unit = 1 pt on a 1032-pt-wide iPad (measured from the reference recording). */
+#play{background:#696969;--u:1px;--br:#555}
+.top{position:relative;z-index:2;flex:none;height:max(calc(108 * var(--u)),calc(env(safe-area-inset-top) + 76 * var(--u)));background:var(--br)}
+.top::before{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(65 * var(--u));background:rgba(0,0,0,.105)}
+.top::after{content:"";position:absolute;left:0;right:0;top:100%;height:calc(9 * var(--u));background:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.2) 55%,rgba(0,0,0,0));pointer-events:none}
+.top .back{position:absolute;left:calc(10 * var(--u));bottom:calc(34 * var(--u));transform:translateY(50%);background:rgba(0,0,0,.22);width:calc(52 * var(--u));height:calc(52 * var(--u));border-radius:calc(14 * var(--u));box-shadow:none}
 .top .back svg{width:56%;height:56%}
-#timer{font:var(--nw) clamp(24px,5vw,36px)/1 var(--nf),sans-serif;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.6),0 2px 0 rgba(0,0,0,.45);font-variant-numeric:tabular-nums;margin-left:6px;min-width:80px;letter-spacing:.5px}
-.top .sp{flex:1}
-.tb{width:var(--tbs);height:var(--tbs);border-radius:14px;background:#3A3A3A;display:grid;place-items:center;box-shadow:inset 0 -5px 0 rgba(0,0,0,.35),0 2px 3px rgba(0,0,0,.25);position:relative;flex:none}
-.tb svg{width:68%;height:68%}
+#timer{position:absolute;left:calc(74 * var(--u));bottom:calc(34 * var(--u));transform:translateY(50%);font:var(--nw) calc(44 * var(--u))/1 var(--nf),sans-serif;color:#fff;text-shadow:0 calc(1.5 * var(--u)) calc(2 * var(--u)) rgba(0,0,0,.35);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbs{z-index:1;position:absolute;right:calc(9 * var(--u));bottom:calc(-39.75 * var(--u));display:flex;gap:calc(8.25 * var(--u))}
+.tb{width:calc(85.5 * var(--u));height:calc(85.5 * var(--u));border-radius:31%;background:#404040;display:grid;place-items:center;box-shadow:0 calc(2 * var(--u)) calc(4 * var(--u)) rgba(0,0,0,.35);position:relative;flex:none}
+.tb svg{width:76%;height:76%}
 .tb.on{background:#F4F4F4}
 .tb[disabled]{opacity:.45}
-.tb .q{font:900 calc(var(--tbs) * .7)/1 "Nunito",sans-serif;color:#2FA8E8;text-shadow:0 2px 0 rgba(0,0,0,.25)}
-.tb em{position:absolute;right:-5px;bottom:-5px;font:900 13px/1 "Nunito";font-style:normal;background:#2A2A2A;color:#fff;border-radius:9px;padding:3px 6px;border:2px solid #fff}
+.tb .q{font:900 calc(72 * var(--u))/1 "Nunito",sans-serif;color:#2FA8E8;text-shadow:0 calc(2 * var(--u)) 0 rgba(0,0,0,.25)}
+.tb em{position:absolute;right:calc(2 * var(--u));bottom:calc(2 * var(--u));min-width:calc(34 * var(--u));height:calc(34 * var(--u));font:var(--nw) calc(22 * var(--u))/calc(34 * var(--u)) var(--nf),sans-serif;font-style:normal;background:#2E2E2E;color:#fff;border-radius:calc(17 * var(--u));padding:0 calc(5 * var(--u));text-align:center}
 #stage{flex:1;position:relative;overflow:hidden}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(30,30,30,.92);color:#fff;padding:9px 16px;border-radius:10px;font-weight:800;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;text-align:center}
 #toast.on{opacity:1}
-.bot{display:flex;align-items:center;gap:12px;padding:8px 12px max(8px, calc(env(safe-area-inset-bottom) - 6px));background:var(--br,#555)}
-.bb{width:var(--bs);height:var(--bs);border-radius:50%;background:#F7F7F7;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.28);flex:none;transition:transform .1s,background .1s}
-.bb svg{width:74%;height:74%}
-.bb.on{background:rgba(0,0,0,.2);box-shadow:inset 0 0 0 4px rgba(255,255,255,.8);transform:scale(1.06)}
-.brushes{display:flex;gap:12px;justify-content:flex-end;flex:1;min-width:0}
+.bot{position:relative;flex:none;height:calc(145 * var(--u));margin-bottom:max(calc(25.5 * var(--u)),env(safe-area-inset-bottom));overflow:hidden;background:#555}
+#wipe{position:absolute;border-radius:50%;pointer-events:none;display:none}
+.bb{position:absolute;top:calc(9.5 * var(--u));width:calc(115 * var(--u));height:calc(115 * var(--u));border-radius:50%;background:#F0F0F0;display:grid;place-items:center;box-shadow:0 calc(4 * var(--u)) calc(3 * var(--u)) rgba(0,0,0,.3)}
+.bb svg{width:88%;height:88%}
+.bb.on{background:transparent;box-shadow:none}
+.bb.on::after{content:"";position:absolute;inset:calc(-6.5 * var(--u));border-radius:50%;border:calc(4 * var(--u)) solid rgba(0,0,0,.35)}
+#eraser{left:calc(24.5 * var(--u));top:calc(14 * var(--u))}
+#eraser.on{background:#000}
+#eraser.on::after{border-color:rgba(0,0,0,.6)}
 </style>
 <div id="play" class="screen hide">
   <div class="top">
     <button class="back" id="backBtn" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div id="timer">00:00</div>
-    <div class="sp"></div>
+    <div class="tbs">
     <button class="tb" id="bgBtn" aria-label="Background shade"><svg viewBox="0 0 32 32"><rect x="5" y="5" width="11" height="11" fill="#D9D9D9"/><rect x="16" y="5" width="11" height="11" fill="#8C8C8C"/><rect x="5" y="16" width="11" height="11" fill="#111"/><rect x="16" y="16" width="11" height="11" fill="#555"/></svg></button>
     <button class="tb" id="rbBtn" aria-label="Rainbow brush: reveal a row and column"><svg viewBox="0 0 32 32"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E8433F"/><stop offset=".25" stop-color="#F6B634"/><stop offset=".5" stop-color="#52C15A"/><stop offset=".75" stop-color="#3F8FE8"/><stop offset="1" stop-color="#A75BE0"/></linearGradient></defs><path d="M4 22c2-6 7-11 13-12l4 4c-1 6-6 11-12 13z" fill="url(#rg)"/><path d="M17 10l5-5 5 5-5 5z" fill="#C9C9C9"/><path d="M22 5l3-3 5 5-3 3z" fill="#E59A55"/></svg><em id="rbCount" class="hide">0</em></button>
     <button class="tb" id="hypBtn" aria-label="Hypothesis"><span class="q">?</span></button>
     <button class="tb" id="undoBtn" aria-label="Undo"><svg viewBox="0 0 32 32"><path d="M9 9a10 10 0 1 1-2 11" fill="none" stroke="#C548E0" stroke-width="4.5" stroke-linecap="round"/><path d="M3 5l8 1-3 8z" fill="#C548E0"/></svg></button>
     <button class="tb" id="menuBtn" aria-label="Pause"><svg viewBox="0 0 32 32"><rect x="8" y="7" width="6" height="18" rx="1.5" fill="#F04A4A"/><rect x="18" y="7" width="6" height="18" rx="1.5" fill="#F04A4A"/></svg></button>
+    </div>
   </div>
   <div id="stage"><canvas id="cv"></canvas><div id="toast"></div></div>
-  <div class="bot"><button class="bb" id="eraser" aria-label="Eraser"><svg viewBox="0 0 40 40"><g stroke="#C8C8C8" stroke-width="1.2"><path d="M4 12h32M4 20h32M4 28h32M12 4v32M20 4v32M28 4v32"/></g><path d="M9 26l12-12 9 9-8 8H14z" fill="#fff" stroke="#9AA" stroke-width="1.5"/><path d="M21 14l6-6 9 9-6 6z" fill="#3F6FE0"/></svg></button><div class="brushes" id="brushes"></div></div>
+  <div class="bot" id="bot"><div id="wipe"></div><button class="bb" id="eraser" aria-label="Eraser"><svg viewBox="0 0 40 40"><g stroke="#C8C8C8" stroke-width="1.2"><path d="M4 12h32M4 20h32M4 28h32M12 4v32M20 4v32M28 4v32"/></g><path d="M9 26l12-12 9 9-8 8H14z" fill="#fff" stroke="#9AA" stroke-width="1.5"/><path d="M21 14l6-6 9 9-6 6z" fill="#3F6FE0"/></svg></button><div id="brushes"></div></div>
 </div>
 
 <!-- ============ OVERLAYS ============ -->
@@ -152,6 +160,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .btns button{background:#3A3B43;border-radius:12px;padding:10px 18px;font-weight:900;font-size:18px;min-height:50px}
 .btns .pri{background:var(--acc);color:#2A1C00}
 #winCv{display:block;margin:6px auto;max-width:100%}
+#winCv.spin{animation:wspin .467s linear}
+@keyframes wspin{0%{transform:scaleX(.75)}7%{transform:scaleX(.3)}14%{transform:scaleX(-.75)}21%{transform:scaleX(-.35)}29%{transform:scaleX(.15)}36%{transform:scaleX(-1)}43%{transform:scaleX(-.3)}50%{transform:scaleX(1)}57%{transform:scaleX(.1)}64%{transform:scaleX(-.4)}71%{transform:scaleX(.1)}79%{transform:scaleX(.45)}86%{transform:scaleX(.8)}93%{transform:scaleX(.95)}100%{transform:scaleX(1)}}
 .stat{display:flex;justify-content:center;gap:26px;font-size:15px;color:var(--mut)}.stat b{display:block;font:900 26px "Nunito";color:#fff}
 .fonts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .fonts button{background:#3A3B43;border-radius:12px;padding:8px 4px 6px;display:grid;justify-items:center;gap:2px;min-height:64px}
@@ -212,8 +222,8 @@ const PACKS = JSON.parse($('dataPacks').textContent), PAINT = JSON.parse($('data
 const MAXK = 6;
 const VER = /*VER*/, CHANGELOG = /*CHANGELOG*/;
 const DEF_PAL = ['#E8433F', '#3D63C8', '#1B1B1B', '#F4B9C9', '#F2B33D', '#3FA65A'];
-const SHADES = [236, 205, 168, 108, 46];
-const FONTS = [['Oswald', 600], ['Fjalla One', 400], ['Barlow Condensed', 700], ['Dosis', 800], ['Anton', 400], ['Teko', 600]];
+const SHADES = [236, 205, 168, 105, 46];
+const FONTS = [['Oswald', 600], ['Fjalla One', 400], ['Barlow Condensed', 700], ['Dosis', 800], ['Anton', 400], ['Teko', 600]], DEF_FONT = 4; // Anton is the closest match to the original's clue digits
 const MENU_BG = '#1C1D22';
 
 // ---------- profiles & storage ----------
@@ -233,7 +243,9 @@ const saveProfiles = () => { try { localStorage.setItem(PKEY, JSON.stringify(PR)
 const curProf = () => PR.list.find(x => x.id === PR.cur);
 const skey = () => 'drawingram.save.' + PR.cur;
 function load() { const d = { done: {}, cur: {}, opts: {} }; try { return Object.assign(d, JSON.parse(localStorage.getItem(skey()) || '{}')); } catch (e) { return d; } }
-let S = load(); S.opts.bg ??= 2; S.opts.font ??= 0;
+// 0.8: the clue font switches once to Anton (the original's look); the picker in Settings still overrides it
+function normOpts() { S.opts.bg ??= 2; if (!S.opts.f8) { S.opts.font = DEF_FONT; S.opts.f8 = 1; } S.opts.font ??= DEF_FONT; }
+let S = load(); normOpts();
 let saveT = 0; function save() { clearTimeout(saveT); const k = skey(), data = JSON.stringify(S); saveT = setTimeout(() => { try { localStorage.setItem(k, data); } catch (e) {} }, 200); }
 function flush() { clearTimeout(saveT); try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} }
 let DB = null, UID = null; const syncT = {};
@@ -241,7 +253,7 @@ const dbPath = () => 'data/users/' + UID + '/progress';
 function sync(id) { if (!DB) return; const k = PR.cur + '__' + id; clearTimeout(syncT[k]); syncT[k] = setTimeout(() => { try { DB.doc(dbPath() + '/' + k).set({ done: S.done[id] || null, cur: S.cur[id] || null, u: Date.now() }).catch(() => {}); } catch (e) {} }, 2500); }
 async function pull() { if (!DB) return; try { const snap = await DB.collection(dbPath()).get(); const pre = PR.cur + '__'; for (const d of snap.docs) { if (!d.id.startsWith(pre)) continue; const v = d.data(), pid = d.id.slice(pre.length); if (v.done) { const l = S.done[pid]; if (!l || v.done.t < l.t) S.done[pid] = v.done; } if (v.cur && !S.done[pid]) { const l = S.cur[pid]; if (!l || (v.cur.u || 0) > (l.u || 0)) S.cur[pid] = v.cur; } } save(); refresh(); } catch (e) {} }
 (async () => { try { if (typeof claude === 'undefined' || !claude.use) return; const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]); if (!db || !user) return; const id = await user.id(); if (!id) return; DB = db; UID = id; pull(); } catch (e) {} })();
-function switchProfile(id) { flush(); PR.cur = id; saveProfiles(); S = load(); S.opts.bg ??= 2; S.opts.font ??= 0; applyFont(); pull(); }
+function switchProfile(id) { flush(); PR.cur = id; saveProfiles(); S = load(); normOpts(); applyFont(); pull(); }
 
 // ---------- helpers ----------
 function lum(h) { const n = parseInt(h.slice(1), 16), f = v => { v /= 255; return v <= .04 ? v / 12.9 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(n >> 16) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255); }
@@ -253,7 +265,7 @@ function show(id) { for (const s of ['home', 'list', 'play']) $(s).classList.tog
 const open = id => $(id).classList.remove('hide'), close = id => $(id).classList.add('hide');
 const FONT = () => FONTS[S.opts.font] || FONTS[0];
 const fontStr = px => `${FONT()[1]} ${Math.round(px)}px "${FONT()[0]}",system-ui,sans-serif`;
-function applyFont() { const [n, w] = FONT(); document.documentElement.style.setProperty('--nf', `"${n}"`); document.documentElement.style.setProperty('--nw', w); if (document.fonts) document.fonts.load(`${w} 24px "${n}"`).then(() => { draw(); if (!$('setOv').classList.contains('hide')) fontPreview(); }).catch(() => {}); }
+function applyFont() { const [n, w] = FONT(); document.documentElement.style.setProperty('--nf', `"${n}"`); document.documentElement.style.setProperty('--nw', w); timerFont(); if (document.fonts) document.fonts.load(`${w} 24px "${n}"`).then(() => { timerFont(); draw(); if (!$('setOv').classList.contains('hide')) fontPreview(); }).catch(() => {}); }
 function checker(c, x, y, w, h, n) { const s = Math.max(2, w / n); for (let yy = 0; yy < h; yy += s) for (let xx = 0; xx < w; xx += s) { c.fillStyle = ((xx / s | 0) + (yy / s | 0)) % 2 ? '#E2DED6' : '#FBF9F4'; c.fillRect(x + xx, y + yy, Math.ceil(s), Math.ceil(s)); } }
 // state: 'done' | 'wip' | null ; cur = board string for wip
 function paintCells(c, x0, y0, cs, W, H, str, pal, cur) { for (let i = 0; i < W * H; i++) { const ch = str[i]; if (ch === '.' || ch === undefined) continue; c.fillStyle = pal[+ch] || '#888'; c.fillRect(x0 + (i % W) * cs, y0 + (i / W | 0) * cs, cs + .5, cs + .5); } }
@@ -436,19 +448,22 @@ function showFresco(fi, hiTile) {
 // ---------- GAME ----------
 let G = null;
 const cv = $('cv'), ctx = cv.getContext('2d');
-let V = { cs: 30, ox: 0, oy: 0, fitCs: 30, user: false }, CW = 0, CH = 0, DPR = 1;
+let V = { cs: 30, ox: 0, oy: 0, fitCs: 30, user: false }, CW = 0, CH = 0, DPR = 1, U = 1;
+const FR = 1000 / 60; // the reference timings were measured in 60 fps frames
+const tbl = (T, n) => { if (n <= 0) return T[0]; const i = Math.floor(n); return i >= T.length - 1 ? T[T.length - 1] : T[i] + (T[i + 1] - T[i]) * (n - i); };
 const pal = () => palOf(G.P);
 function shade() {
-  const v = SHADES[S.opts.bg], c = x => { x = Math.max(0, Math.min(255, Math.round(x))); return `rgb(${x},${x},${x})`; }, dark = v < 128;
-  return { stage: c(v), grid: c(v), band: [c(v), c(v * .95)], dash: c(v * .945), line: c(v * .86), disc: c(v * .81), rim: c(Math.min(255, v * 1.08 + 4)), shadow: 'rgba(0,0,0,.55)', bad: '#E3263B', dark };
+  const v = SHADES[S.opts.bg], c = x => { x = Math.max(0, Math.min(255, Math.round(x))); return `rgb(${x},${x},${x})`; };
+  return { v, stage: c(v), band: [c(v * .948), c(v)], dash: c(v * .948), line: c(v * .886), disc: 'rgba(0,0,0,.15)', rim: `rgba(255,255,255,${v > 200 ? .5 : .2})`, shadow: 'rgba(0,0,0,.55)', bad: '#E81A38' };
 }
+function applyShade() { const s = shade().stage; $('play').style.background = s; if (G && G.brush < 0) { $('play').style.setProperty('--br', s); $('bot').style.background = s; setBar(s); } }
 function start(P) {
   const sol = Int8Array.from(P.g, ch => +ch), hidden = parseHidden(P.h);
   const cl = HC.cluesWithHidden({ W: P.W, H: P.H, k: P.k, grid: Array.from(sol), hidden });
   const B = new Int8Array(P.W * P.H).fill(-1), cur = S.cur[P.id];
   if (cur && cur.b && cur.b.length === B.length) for (let i = 0; i < B.length; i++) B[i] = cur.b[i] === '.' ? -1 : +cur.b[i];
-  G = { P, sol, cl, B, undo: [], t: cur ? cur.t : 0, brush: 0, won: false, fx: [], grow: new Map(), status: null, hyp: null, hypMark: null, rb: false, rbUsed: cur ? cur.rb || 0 : 0 };
-  close('winOv'); show('play'); buildBrushes(); resize(); fit(); setBrush(0); setHyp(); $('timer').textContent = fmt(G.t);
+  G = { P, sol, cl, B, undo: [], t: cur ? cur.t : 0, brush: 0, won: false, bub: [], grow: new Map(), fade: new Map(), can: new Map(), status: null, hyp: null, hypMark: null, rb: false, rbUsed: cur ? cur.rb || 0 : 0 };
+  close('winOv'); show('play'); applyShade(); buildBrushes(); resize(); fit(); setBrush(0); setHyp(); $('timer').textContent = fmt(G.t);
   $('rbCount').textContent = G.rbUsed; $('rbCount').classList.toggle('hide', !G.rbUsed);
   G.needZoom = V.cs < 18; updateStatus(); draw();
   if (G.needZoom && !S.opts.zoom) setTimeout(() => toast('Bigger than this screen: pinch to zoom'), 400);
@@ -459,7 +474,7 @@ function persist() { if (!G || G.won) return; if (boardStr().replace(/\./g, '') 
 function leave(focusNext) {
   persist(); const P = G && G.P, f = P && P.from; let nx = null;
   if (P) { nx = focusNext ? nextOf(f) : P; }
-  G = null;
+  G = null; stopWipe();
   if (f && f.t === 'fresco') { showFresco(f.fi, focusNext && nx && nx.from.fi === f.fi ? nx.from.ti : -1); return; }
   if (nx) FOCUS = { id: nx.id, hi: !!focusNext };
   if (f && f.t === 'pack') showGrids(); else if (f && f.t === 'paint') showPaintings(); else goHome();
@@ -469,17 +484,42 @@ setInterval(() => { if (G && !G.won && !document.hidden && !$('play').classList.
 document.addEventListener('visibilitychange', () => { if (document.hidden) { persist(); flush(); } });
 addEventListener('pagehide', () => { persist(); flush(); });
 
-// brushes
+// brushes: white discs laid out from the right like the original (pitch 166.7 u, last centre 101.5 u from the edge)
 const brushSvg = c => `<svg viewBox="0 0 40 40"><g transform="rotate(-28 20 20)"><rect x="16" y="2" width="8" height="15" rx="3" fill="#E8A266"/><rect x="13" y="15" width="14" height="6" rx="1.5" fill="#CFCFCF"/><path d="M11 21h18l1 13c-1.5 2-3 0-4.5 2s-3 0-4.5 2-3 0-4.5-2-3 0-4.5-2z" fill="${c}" stroke="rgba(0,0,0,.25)" stroke-width="1"/></g></svg>`;
-function buildBrushes() { $('brushes').innerHTML = pal().map((c, x) => `<button class="bb" data-b="${x}" aria-label="Color ${x + 1}">${brushSvg(c)}</button>`).join(''); [...$('brushes').children].forEach(b => b.onclick = () => setBrush(+b.dataset.b, 'bar')); }
-$('eraser').onclick = () => setBrush(-1);
+function buildBrushes() { $('brushes').innerHTML = pal().map((c, x) => `<button class="bb" data-b="${x}" aria-label="Color ${x + 1}">${brushSvg(c)}</button>`).join(''); [...$('brushes').children].forEach(b => b.onclick = () => setBrush(+b.dataset.b, 'bar')); layoutBrushes(); }
+function layoutBrushes() { if (!G) return; const k = G.P.k, w = $('bot').clientWidth || innerWidth, last = w - 101.5 * U, pitch = k > 1 ? Math.min(166.7 * U, (last - 82 * U - 129 * U) / (k - 1)) : 0; [...$('brushes').children].forEach((b, x) => { b.style.left = last - (k - 1 - x) * pitch - 57.5 * U + 'px'; }); }
+$('eraser').onclick = () => setBrush(-1, 'bar');
+// bottom bar: the new colour spreads as a circle from the tapped button (radius per 60 fps frame, in u, measured)
+const WIPE_R = [70.5, 71.5, 73.5, 77, 80.5, 85.5, 91, 97.5, 105, 113.5, 122.5, 132.5, 143.5, 155.5, 167.5, 181, 195.5, 210, 226, 242, 259.5, 277.5, 296.5, 315.5, 336, 357.5, 379, 401, 424, 448, 472.5, 497, 522.5, 548.5, 575, 602, 629.5, 657.5, 686, 715.5, 745];
+const wipeR = n => n < 40 ? tbl(WIPE_R, n) : 745 + 29.8 * (n - 40) + .3 * (n - 40) ** 2;
+let wipeRAF = 0, wipeCol = null;
+function stopWipe() { if (wipeRAF) cancelAnimationFrame(wipeRAF); wipeRAF = 0; if (wipeCol) $('bot').style.background = wipeCol; $('wipe').style.display = 'none'; }
+function wipeTo(col, btn) {
+  stopWipe(); wipeCol = col; const bot = $('bot'), w = $('wipe');
+  if (!btn || matchMedia('(prefers-reduced-motion:reduce)').matches) { bot.style.background = col; return; }
+  const r = btn.getBoundingClientRect(), br = bot.getBoundingClientRect(), cx = r.left + r.width / 2 - br.left, cy = r.top + r.height / 2 - br.top;
+  const far = Math.max(Math.hypot(cx, cy), Math.hypot(br.width - cx, cy), Math.hypot(cx, br.height - cy), Math.hypot(br.width - cx, br.height - cy));
+  w.style.background = col; w.style.display = 'block'; const t0 = performance.now();
+  const step = () => { const R = wipeR((performance.now() - t0) / FR) * U; if (R >= far) { wipeRAF = 0; bot.style.background = col; w.style.display = 'none'; return; } w.style.left = cx - R + 'px'; w.style.top = cy - R + 'px'; w.style.width = w.style.height = 2 * R + 'px'; wipeRAF = requestAnimationFrame(step); };
+  step();
+}
 function setBrush(b, src) {
   if (!G || b >= G.P.k) return;
   if (b >= 0 && (src === 'bar' || (src === 'clue' && b !== G.brush))) G.pulse = { x: b, t: performance.now() }; G.brush = b; G.rb = false; $('rbBtn').classList.remove('on');
-  [...$('brushes').children].forEach(el => el.classList.toggle('on', +el.dataset.b === b)); $('eraser').classList.toggle('on', b < 0);
-  const col = b < 0 ? '#6E6E6E' : pal()[b]; $('play').style.setProperty('--br', col); setBar(col); draw();
+  let btn = $('eraser'); [...$('brushes').children].forEach(el => { const on = +el.dataset.b === b; el.classList.toggle('on', on); if (on) btn = el; }); $('eraser').classList.toggle('on', b < 0);
+  const col = b < 0 ? shade().stage : pal()[b]; $('play').style.setProperty('--br', col); setBar(col); wipeTo(col, src ? btn : null); draw();
 }
-function updateStatus() { if (!G) return; $('undoBtn').disabled = !G.undo.length; G.status = lineStatus(); }
+// clue feedback: 0 shown, 1 hidden (count placed), 2 red slash (too many / colour not in the line), 3 red "!" (shape rule broken)
+function updateStatus() {
+  if (!G) return; $('undoBtn').disabled = !G.undo.length; const old = G.status, st = G.status = lineStatus();
+  if (!old) return; const now = performance.now();
+  for (const o of ['rows', 'cols']) for (let i = 0; i < st[o].length; i++) for (let x = 0; x < G.P.k; x++) {
+    const a = old[o][i][x], b = st[o][i][x]; if (a === b) continue; const key = o[0] + i + '.' + x, zero = G.cl[o][i].cnt[x] === 0;
+    if (b === 1 || (zero && b === 0)) G.can.set(key, { k: 'van', t: now }); // spins away
+    else if (a === 1 || b >= 2) G.can.set(key, { k: 'pop', t: now });       // pops (back) in
+    else G.can.delete(key);
+  }
+}
 function lineStatus() {
   const { W, H, k } = G.P, B = G.B, out = { rows: [], cols: [] };
   const ev = (get, n, clue) => {
@@ -499,118 +539,165 @@ function lineStatus() {
   return out;
 }
 
-// layout: always MAXK clue slots, clues packed next to the grid
-const ssOf = cs => Math.max(14, Math.min(64, cs * 0.88));
-function metrics(cs) { const ss = ssOf(cs), off = MAXK - G.P.k; return { ss, off, gw: MAXK * ss + 8, gh: MAXK * ss + 8 }; }
-function resize() { const r = $('stage').getBoundingClientRect(); DPR = devicePixelRatio || 1; CW = r.width; CH = r.height; cv.width = Math.round(CW * DPR); cv.height = Math.round(CH * DPR); }
-function fit() { if (!G) return; const { W, H } = G.P; let cs = 30; for (let i = 0; i < 8; i++) { const m = metrics(cs); cs = Math.min((CW - m.gw - 20) / W, (CH - m.gh - 20) / H, 70); } const m = metrics(cs); V.cs = cs; V.fitCs = cs; V.user = false; V.ox = (CW - (m.gw + W * cs)) / 2 + m.gw; V.oy = (CH - (m.gh + H * cs)) / 2 + m.gh; }
+// layout, measured on the original (cell 57 u): clue slot = 5/6 cell, clue area = slots + 0.184 cell, slots packed against the grid.
+// Always MAXK slots (intentional difference), so a 10x15 grid has 52.4 u cells where the original's 4-colour grid has 57.
+const SLOT = 5 / 6, PADK = .184, CLUEK = MAXK * SLOT + PADK;
+function metrics(cs) { const ss = cs * SLOT, g = cs * CLUEK; return { ss, gw: g, gh: g }; }
+function resize() {
+  const r = $('stage').getBoundingClientRect(); DPR = devicePixelRatio || 1; CW = r.width; CH = r.height; cv.width = Math.round(CW * DPR); cv.height = Math.round(CH * DPR);
+}
+function setUnit() { U = Math.min(1, innerWidth / 1032, innerHeight / 1376); $('play').style.setProperty('--u', U + 'px'); timerFont(); }
+function timerFont() { const c = document.createElement('canvas').getContext('2d'); $('timer').style.fontSize = 38.7 * U / digitRatio(c) + 'px'; }
+function fit() { if (!G) return; const { W, H } = G.P, mb = 12.5 * U, mx = 8 * U; let mt = 27.5 * U, cs = 30;
+  // 27.5 u above the board as in the original; on small cells a little more so the first clue row clears the toolbar buttons hanging 40 u below the bar
+  for (let q = 0; q < 4; q++) { cs = Math.min((CW - 2 * mx) / (W + CLUEK), (CH - mt - mb) / (H + CLUEK), 70); mt = Math.max(27.5 * U, 41 * U - cs * (PADK + SLOT * .11)); }
+  const m = metrics(cs); V.cs = cs; V.fitCs = cs; V.user = false; V.ox = (CW - (m.gw + W * cs)) / 2 + m.gw; V.oy = mt + (CH - mt - mb - (m.gh + H * cs)) / 2 + m.gh; }
 function clampView() { const { W, H } = G.P, m = metrics(V.cs); V.ox = Math.max(Math.min(V.ox, CW - 80), m.gw + 80 - W * V.cs); V.oy = Math.max(Math.min(V.oy, CH - 80), m.gh + 80 - H * V.cs); }
-new ResizeObserver(() => { if (!G) return; resize(); if (!V.user) fit(); else clampView(); draw(); }).observe($('stage'));
+new ResizeObserver(() => { if (!G) return; resize(); layoutBrushes(); if (!V.user) fit(); else clampView(); draw(); }).observe($('stage'));
+// sticky clue margins: rx / by = right edge of the row clues / bottom edge of the column clues
+function edges() { const m = metrics(V.cs), gx = Math.max(0, V.ox - m.gw), gy = Math.max(0, V.oy - m.gh); return { m, gx, gy, rx: gx + m.gw, by: gy + m.gh }; }
 
 // ---------- drawing ----------
 let raf = 0; function draw() { if (!raf) raf = requestAnimationFrame(render); }
-const GROW_MS = 110, HYP_SC = .6, MARK_MS = 2600, MARK_FADE = 600;
-// unit felt tile, built once and scaled per cell
-const TILE = (() => { const p = new Path2D(), g = .022, a = .021, n = 4, N = 48, e = t => g + a * (1 - Math.cos(2 * Math.PI * n * (t - .1)));
-  const pts = []; for (let i = 0; i < N; i++) { const t = i / N; pts.push([t, e(t)]); } for (let i = 0; i < N; i++) { const t = i / N; pts.push([1 - e(t), t]); } for (let i = 0; i < N; i++) { const t = i / N; pts.push([1 - t, 1 - e(t)]); } for (let i = 0; i < N; i++) { const t = i / N; pts.push([e(t), 1 - t]); }
+const GROW_MS = 10 * FR, FADE_MS = 100, HYP_SC = .6, MARK_MS = 2600, MARK_FADE = 600;
+// Tile outline traced from the original: a full-cell felt square, 4 waves per side, the same wave on opposite sides so neighbours interlock with a thin seam.
+const TILE = (() => { const p = new Path2D(), N = 40, w = t => Math.cos(8 * Math.PI * t), pts = [];
+  const top = x => .0154 + .0202 * w(x), bot = x => .9846 + .0202 * w(x), lef = y => .007 - .0151 * w(y), rig = y => .9724 - .0151 * w(y - .03);
+  for (let i = 0; i <= N; i++) { const x = .04 + .92 * i / N; pts.push([x, top(x)]); }
+  for (let i = 0; i <= N; i++) { const y = .05 + .91 * i / N; pts.push([rig(y), y]); }
+  for (let i = 0; i <= N; i++) { const x = .96 - .92 * i / N; pts.push([x, bot(x)]); }
+  for (let i = 0; i <= N; i++) { const y = .96 - .91 * i / N; pts.push([lef(y), y]); }
   pts.forEach(([x, y], i) => i ? p.lineTo(x, y) : p.moveTo(x, y)); p.closePath(); return p; })();
+// paw stamp shown inside a tile while it grows in (unit width 1, centred)
+const PAW = (() => { const p = new Path2D(); p.ellipse(0, .14, .3, .23, 0, 0, 7); for (const [x, y, r] of [[-.37, -.1, .1], [-.14, -.31, .115], [.14, -.31, .115], [.37, -.1, .1]]) { p.moveTo(x + r, y); p.ellipse(x, y, r, r * 1.2, 0, 0, 7); } return p; })();
+const PAW_SZ = [.35, .4, .44, .455, .46, .46, .41, .24, .175, .09, 0];
 let SHADE_G = null;
-function tileAt(x, y, w, col) {
-  ctx.setTransform(DPR * w, 0, 0, DPR * w, DPR * x, DPR * y); ctx.fillStyle = col; ctx.fill(TILE);
-  if (!SHADE_G) { SHADE_G = ctx.createLinearGradient(0, 0, 0, 1); SHADE_G.addColorStop(0, 'rgba(255,255,255,.07)'); SHADE_G.addColorStop(.25, 'rgba(255,255,255,0)'); SHADE_G.addColorStop(1, 'rgba(0,0,0,.09)'); }
-  ctx.fillStyle = SHADE_G; ctx.fill(TILE); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+function tileAt(x, y, w, col, alpha) {
+  ctx.setTransform(DPR * w, 0, 0, DPR * w, DPR * x, DPR * y); if (alpha !== undefined) ctx.globalAlpha = alpha; ctx.fillStyle = col; ctx.fill(TILE);
+  if (!SHADE_G) { SHADE_G = ctx.createLinearGradient(0, 0, 0, 1); SHADE_G.addColorStop(0, 'rgba(0,0,0,0)'); SHADE_G.addColorStop(.88, 'rgba(0,0,0,.075)'); SHADE_G.addColorStop(1, 'rgba(0,0,0,.1)'); }
+  ctx.fillStyle = SHADE_G; ctx.fill(TILE); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.globalAlpha = 1;
 }
+// clue animations, per 60 fps frame, read off the original: horizontal flip factor while a finished clue spins away, then its shrink; and the pop of a clue that (re)appears
+const VAN_SPIN = [1, .1, 1, -.3, 1, -.2, -.15, 0, -1, 0, .75, 0, -.15, -.6, -1, -.55, -.12, 0, .08, .15, .3, .6, 1], VAN_SHR = [1, .9, .8, .7, .6, .47, .33, .15, 0], VAN_N = 22;
+const POPIN = [.3, .55, .8, 1, 1.1, 1.15, 1.1, 1.05, 1.03, 1];
+const BUB_ENV = [1, 1.1, 1.2, 1.3, 1.25, 1.1, .92, .74, .5, 0];
 function render() {
   raf = 0; if (!G) return; if (!G.status) G.status = lineStatus();
-  const { W, H, k } = G.P, t = shade(), P = pal(), { cs, ox, oy } = V, m = metrics(cs), B = G.B, now = performance.now(); let anim = false;
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = t.stage; ctx.fillRect(0, 0, CW, CH);
-  const gx = Math.max(0, ox - m.gw), gy = Math.max(0, oy - m.gh);
-  const c0 = Math.max(0, Math.floor(-ox / cs)), c1 = Math.min(W, Math.ceil((CW - ox) / cs)), r0 = Math.max(0, Math.floor(-oy / cs)), r1 = Math.min(H, Math.ceil((CH - oy) / cs));
-  ctx.fillStyle = t.grid; ctx.fillRect(ox, oy, W * cs, H * cs);
-  ctx.strokeStyle = t.dash; ctx.lineWidth = Math.max(1.5, cs * .085); ctx.setLineDash([cs * .14, cs * .064]); ctx.lineDashOffset = -cs * .03; ctx.beginPath();
-  for (let c = 1; c < W; c++) if (c % 5) { ctx.moveTo(ox + c * cs, oy); ctx.lineTo(ox + c * cs, oy + H * cs); }
-  for (let r = 1; r < H; r++) if (r % 5) { ctx.moveTo(ox, oy + r * cs); ctx.lineTo(ox + W * cs, oy + r * cs); }
-  ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
-  const base = G.hyp ? G.hyp.base : null;
-  for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) {
-    const i = r * W + c, v = B[i]; if (v < 0) continue;
-    const hyp = base && base[i] !== v; let sc = hyp ? HYP_SC : 1; const g0 = G.grow.get(i);
-    if (g0 !== undefined) { const f = (now - g0) / GROW_MS; if (f >= 1) G.grow.delete(i); else { sc *= .5 + .5 * (1 - (1 - f) ** 3); anim = true; } }
-    const w = cs * sc, x = ox + c * cs + (cs - w) / 2, y = oy + r * cs + (cs - w) / 2;
-    tileAt(x, y, w, P[v]);
-    if (S.opts.mist && v !== G.sol[i]) { ctx.strokeStyle = lum(P[v]) > .4 ? '#000' : '#fff'; ctx.lineWidth = Math.max(2, cs * .08); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x + w * .3, y + w * .3); ctx.lineTo(x + w * .7, y + w * .7); ctx.moveTo(x + w * .7, y + w * .3); ctx.lineTo(x + w * .3, y + w * .7); ctx.stroke(); }
-  }
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  // after a rejected hypothesis: the first tested cell stays visible a moment, then fades out
-  if (G.hypMark) { const hm = G.hypMark, age = now - hm.t; if (age > MARK_MS + MARK_FADE || B[hm.i] >= 0) G.hypMark = null; else { anim = true; const a = age < MARK_MS ? 1 : 1 - (age - MARK_MS) / MARK_FADE, r = hm.i / W | 0, c = hm.i % W, w = cs * HYP_SC; ctx.globalAlpha = a; tileAt(ox + c * cs + (cs - w) / 2, oy + r * cs + (cs - w) / 2, w, P[hm.c]); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.globalAlpha = 1; } }
-  // paint splash: a few droplets per newly painted cell, no motion
-  if (G.fx.length) { G.fx = G.fx.filter(f => now - f.t < 260); for (const f of G.fx) { const age = now - f.t; if (age < 0) { anim = true; continue; } anim = true; ctx.globalAlpha = age < 90 ? .55 : .55 * (1 - (age - 90) / 170); ctx.fillStyle = P[f.v]; ctx.beginPath(); ctx.arc(ox + f.x * cs, oy + f.y * cs, f.r * cs, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; }
-  ctx.strokeStyle = t.line; ctx.lineWidth = 1.3; ctx.beginPath();
-  for (let c = 5; c < W; c += 5) { ctx.moveTo(ox + c * cs, oy); ctx.lineTo(ox + c * cs, oy + H * cs); }
-  for (let r = 5; r < H; r += 5) { ctx.moveTo(ox, oy + r * cs); ctx.lineTo(ox + W * cs, oy + r * cs); }
-  ctx.stroke(); ctx.lineWidth = 1.5; ctx.strokeRect(ox, oy, W * cs, H * cs);
-  // clue margins, bands carried across
-  ctx.fillStyle = t.stage; ctx.fillRect(0, 0, CW, Math.max(0, gy)); ctx.fillRect(0, 0, Math.max(0, gx), CH);
+  const { W, H, k } = G.P, t = shade(), P = pal(), { cs, ox, oy } = V, { m, gx, gy, rx, by } = edges(), B = G.B, now = performance.now(); let anim = false;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.globalAlpha = 1; ctx.fillStyle = t.stage; ctx.fillRect(0, 0, CW, CH);
+  const c0 = Math.max(0, Math.floor((rx - ox) / cs)), c1 = Math.min(W, Math.ceil((CW - ox) / cs)), r0 = Math.max(0, Math.floor((by - oy) / cs)), r1 = Math.min(H, Math.ceil((CH - oy) / cs));
+  const L5 = cs * .092, LO = cs * .048, gw = W * cs, gh = H * cs;
+  // grid: flat, thick dashed cell lines (5 dashes per cell, gaps on the crossings), solid lines every 5 cells
+  ctx.save(); ctx.beginPath(); ctx.rect(rx, by, CW - rx, CH - by); ctx.clip();
+  ctx.strokeStyle = t.dash; ctx.lineWidth = cs * .1; ctx.setLineDash([cs * .147, cs * .053]); ctx.lineDashOffset = -cs * .0265; ctx.beginPath();
+  for (let c = 1; c < W; c++) if (c % 5) { ctx.moveTo(ox + c * cs, oy); ctx.lineTo(ox + c * cs, oy + gh); }
+  for (let r = 1; r < H; r++) if (r % 5) { ctx.moveTo(ox, oy + r * cs); ctx.lineTo(ox + gw, oy + r * cs); }
+  ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0; ctx.fillStyle = t.line;
+  for (let c = 5; c < W; c += 5) ctx.fillRect(ox + c * cs - L5 / 2, oy, L5, gh);
+  for (let r = 5; r < H; r += 5) ctx.fillRect(ox, oy + r * cs - L5 / 2, gw, L5);
+  ctx.fillRect(ox + gw - LO / 2, oy, LO, gh); ctx.fillRect(ox, oy + gh - LO / 2, gw + LO / 2, LO);
+  ctx.restore();
+  // clue areas: alternating bands (first line darker), thin outer frame, thick line against the grid and every 5 lines
   for (let r = r0; r < r1; r++) { ctx.fillStyle = t.band[r & 1]; ctx.fillRect(gx, oy + r * cs, m.gw, cs + .5); }
   for (let c = c0; c < c1; c++) { ctx.fillStyle = t.band[c & 1]; ctx.fillRect(ox + c * cs, gy, cs + .5, m.gh); }
-  ctx.fillStyle = t.stage; ctx.fillRect(gx, gy, m.gw, m.gh);
-  ctx.strokeStyle = t.line; ctx.lineWidth = 1.5; ctx.strokeRect(gx, oy, m.gw, H * cs); ctx.strokeRect(ox, gy, W * cs, m.gh);
-  ctx.lineWidth = 1.3; ctx.beginPath();
-  for (let r = 5; r < H; r += 5) { ctx.moveTo(gx, oy + r * cs); ctx.lineTo(ox, oy + r * cs); }
-  for (let c = 5; c < W; c += 5) { ctx.moveTo(ox + c * cs, gy); ctx.lineTo(ox + c * cs, oy); }
-  ctx.stroke();
-  const st = G.status, ss = m.ss, d = ss;
-  for (let r = r0; r < r1; r++) { const L = G.cl.rows[r], cy = oy + r * cs + cs / 2; if (cy < gy + m.gh - cs / 2) continue; const S2 = st.rows[r];
-    for (let x = 0; x < k; x++) if (L.cnt[x] !== 0 || S2[x] === 2) clue(gx + 4 + (m.off + x) * ss + ss / 2, cy, d, x, L, S2[x], t); }
-  for (let c = c0; c < c1; c++) { const L = G.cl.cols[c], cx = ox + c * cs + cs / 2; if (cx < gx + m.gw - cs / 2) continue; const S2 = st.cols[c];
-    for (let x = 0; x < k; x++) if (L.cnt[x] !== 0 || S2[x] === 2) clue(cx, gy + 4 + (m.off + x) * ss + ss / 2, d, x, L, S2[x], t); }
-  if (G.pulse) { if (performance.now() - G.pulse.t < PULSE[PULSE.length - 1] + PULSE_MS + 20) anim = true; else G.pulse = null; }
+  ctx.fillStyle = t.stage; ctx.fillRect(0, 0, rx, by);
+  ctx.fillStyle = t.line;
+  const ya = Math.max(by, oy), yb = oy + gh, xa = Math.max(rx, ox), xb = ox + gw;
+  if (yb > ya) { ctx.fillRect(gx, ya, LO, yb - ya); if (oy >= by) ctx.fillRect(gx, oy - LO / 2, m.gw, LO); ctx.fillRect(gx, yb - LO / 2, m.gw, LO); for (let r = 5; r < H; r += 5) { const y = oy + r * cs; if (y > by) ctx.fillRect(gx, y - L5 / 2, m.gw, L5); } ctx.fillRect(rx - L5 / 2, ya - (oy >= by ? L5 / 2 : 0), L5, yb - ya + (oy >= by ? L5 / 2 : 0)); }
+  if (xb > xa) { ctx.fillRect(xa, gy, xb - xa, LO); if (ox >= rx) ctx.fillRect(ox - LO / 2, gy, LO, m.gh); ctx.fillRect(xb - LO / 2, gy, LO, m.gh); for (let c = 5; c < W; c += 5) { const x = ox + c * cs; if (x > rx) ctx.fillRect(x - L5 / 2, gy, L5, m.gh); } ctx.fillRect(xa - (ox >= rx ? L5 / 2 : 0), by - L5 / 2, xb - xa + (ox >= rx ? L5 / 2 : 0), L5); }
+  // tiles, on top of the lines
+  ctx.save(); ctx.beginPath(); ctx.rect(rx - 1.5, by - 1.5, CW, CH); ctx.clip();
+  const base = G.hyp ? G.hyp.base : null;
+  for (const [i, f] of G.fade) { const a = .5 * (1 - (now - f.t) / FADE_MS); if (a <= 0 || B[i] >= 0) { G.fade.delete(i); continue; } anim = true; const w = cs * (f.s || 1); tileAt(ox + (i % W) * cs + (cs - w) / 2, oy + (i / W | 0) * cs + (cs - w) / 2, w, P[f.v], a); }
+  for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) {
+    const i = r * W + c, v = B[i]; if (v < 0) continue;
+    const hyp = base && base[i] !== v; let sc = hyp ? HYP_SC : 1, paw = 0; const g0 = G.grow.get(i);
+    if (g0 !== undefined) { const f = (now - g0.t) / GROW_MS; if (f >= 1) G.grow.delete(i); else if (f < 0) { anim = true; continue; } else { const s0 = g0.from || .5; sc *= s0 + (1 - s0) * (1 - (1 - f) ** 2); if (g0.paw) paw = tbl(PAW_SZ, f * 10) * (hyp ? HYP_SC : 1); anim = true; } }
+    const w = cs * sc, x = ox + c * cs + (cs - w) / 2, y = oy + r * cs + (cs - w) / 2;
+    tileAt(x, y, w, P[v]);
+    if (paw > 0) { const s = cs * paw; ctx.setTransform(DPR * s, 0, 0, DPR * s, DPR * (ox + (c + .5) * cs), DPR * (oy + (r + .52) * cs)); ctx.fillStyle = 'rgba(255,255,255,.17)'; ctx.fill(PAW); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); }
+    if (S.opts.mist && v !== G.sol[i]) { ctx.strokeStyle = lum(P[v]) > .4 ? '#000' : '#fff'; ctx.lineWidth = Math.max(2, cs * .08); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x + w * .3, y + w * .3); ctx.lineTo(x + w * .7, y + w * .7); ctx.moveTo(x + w * .7, y + w * .3); ctx.lineTo(x + w * .3, y + w * .7); ctx.stroke(); }
+  }
+  // after a rejected hypothesis: the first tested cell stays visible a moment, then fades out
+  if (G.hypMark) { const hm = G.hypMark, age = now - hm.t; if (age > MARK_MS + MARK_FADE || B[hm.i] >= 0) G.hypMark = null; else { anim = true; const a = age < MARK_MS ? 1 : 1 - (age - MARK_MS) / MARK_FADE, r = hm.i / W | 0, c = hm.i % W, w = cs * HYP_SC; tileAt(ox + c * cs + (cs - w) / 2, oy + r * cs + (cs - w) / 2, w, P[hm.c], a); } }
+  ctx.restore();
+  // clues
+  const st = G.status, d = m.ss;
+  for (let r = r0; r < r1; r++) { const L = G.cl.rows[r], cy = oy + r * cs + cs / 2; if (cy < by - cs / 2) continue;
+    for (let x = 0; x < k; x++) if (drawClue(rx - (k - x - .5) * d, cy, d, x, L, st.rows[r][x], t, 'r' + r + '.' + x, now)) anim = true; }
+  for (let c = c0; c < c1; c++) { const L = G.cl.cols[c], cx = ox + c * cs + cs / 2; if (cx < rx - cs / 2) continue;
+    for (let x = 0; x < k; x++) if (drawClue(cx, by - (k - x - .5) * d, d, x, L, st.cols[c][x], t, 'c' + c + '.' + x, now)) anim = true; }
+  // paint bubbles: three per painted cell, flying off and popping within about 10 frames
+  if (G.bub.length) { G.bub = G.bub.filter(b => now - b.t < b.life); for (const b of G.bub) { anim = true; const u = (now - b.t) / b.life; if (u < 0) continue;
+      const n = u * b.life / FR, dist = b.d0 + b.v * n * (1 - .22 * u), R = b.r * cs * tbl(BUB_ENV, u * 9), x = ox + (b.x + Math.cos(b.a) * dist) * cs, y = oy + (b.y + Math.sin(b.a) * dist) * cs; if (R <= 0) continue;
+      ctx.globalAlpha = .7; ctx.fillStyle = P[b.c]; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fill();
+      ctx.globalAlpha = .16; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.arc(x - R * .06, y - R * .1, R * .9, 0, 7, true); ctx.fill();
+      ctx.globalAlpha = .2; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(x - R * .12, y - R * .4, R * .52, R * .36, 0, 0, 7); ctx.fill(); }
+    ctx.globalAlpha = 1; }
+  if (G.pulse) { if (now - G.pulse.t < PULSE_MS) anim = true; else G.pulse = null; }
   if (anim) draw();
 }
-const PULSE = [0], PULSE_MS = 180;
-function pulseScale(x, now) { const p = G && G.pulse; if (!p || p.x !== x) return 1; let s = 1; for (const o of PULSE) { const f = (now - p.t - o) / PULSE_MS; if (f >= 0 && f < 1) s = 1 + .24 * (f < .22 ? f / .22 : 1 - (f - .22) / .78); } return s; }
+// picking a colour: its clues swell to 1.31 in 4 frames, then ease back over 8
+const PULSE_UP = 4 * FR, PULSE_MS = 12 * FR;
+function pulseScale(x, now) { const p = G && G.pulse; if (!p || p.x !== x) return 1; const a = now - p.t; if (a < 0 || a >= PULSE_MS) return 1; return 1 + .31 * (a < PULSE_UP ? 1 - (1 - a / PULSE_UP) ** 2 : (1 - (a - PULSE_UP) / (PULSE_MS - PULSE_UP)) ** 2); }
+function drawClue(cx, cy, d, x, L, state, t, key, now) {
+  const a = G.can.get(key); let sx = 1, sc = 1, s = state, an = false;
+  if (a) { const n = (now - a.t) / FR;
+    if (a.k === 'van') { if (n >= VAN_N + VAN_SHR.length - 1) { G.can.delete(key); return false; } s = 0; an = true; if (n < VAN_N) { sx = tbl(VAN_SPIN, n); sc = 1 + .13 * Math.sin(Math.PI * n / VAN_N); } else sc = tbl(VAN_SHR, n - VAN_N); }
+    else if (n >= POPIN.length - 1) G.can.delete(key); else { sc = tbl(POPIN, n); an = true; } }
+  else if (state === 1) return false;
+  if (L.cnt[x] === 0 && s !== 2 && !(a && a.k === 'van')) return false;
+  sc *= pulseScale(x, now); if (Math.abs(sx) < .015 || sc <= 0) return an;
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(sc * sx, sc); clue(0, 0, d, x, L, s, t); ctx.restore(); return an;
+}
 const DIGR = {};
 function digitRatio(g) { const k = FONT()[0]; if (DIGR[k]) return DIGR[k]; const f = g.font; g.font = fontStr(100); const m = g.measureText('0123456789'); g.font = f; const r = (m.actualBoundingBoxAscent || 72) / 100; if (document.fonts && document.fonts.check(fontStr(100))) DIGR[k] = r; return r; }
+function slash(g, cx, cy, d) { g.beginPath(); g.ellipse(cx - d * .03, cy + d * .28, d * .7, d * .082, -.21, 0, 7); g.fill(); g.beginPath(); g.ellipse(cx - d * .04, cy + d * .415, d * .37, d * .045, -.23, 0, 7); g.fill(); }
+// d = clue slot (5/6 cell). Digits 0.78 d tall, circle 1.07 d across (neighbouring circles overlap a little, as in the original).
 function clue(cx, cy, d, x, L, state, t, c2d) {
   const g = c2d || ctx; if (state === 1) return;
-  if (!c2d) { const k = pulseScale(x, performance.now()); if (k !== 1) d *= k; }
   const col = (c2d ? DEF_PAL : pal())[x], c = L.cnt[x], r = d / 2;
   g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  const txt0 = c < 0 ? '?' : String(c); let fs = d * .7 / digitRatio(g); g.font = fontStr(fs); let mt = g.measureText(txt0);
-  if (mt.width > d * .9) { fs *= d * .9 / mt.width; g.font = fontStr(fs); mt = g.measureText(txt0); }
+  const txt = c < 0 ? '?' : String(c); let fs = d * .78 / digitRatio(g); g.font = fontStr(fs); let mt = g.measureText(txt);
+  if (mt.width > d * .9) { fs *= d * .9 / mt.width; g.font = fontStr(fs); mt = g.measureText(txt); }
   const ty = cy + ((mt.actualBoundingBoxAscent || fs * .7) - (mt.actualBoundingBoxDescent || 0)) / 2;
-  if (c >= 2 && L.runs[x] === 1) { const rr = d * .47; g.fillStyle = t.disc; g.beginPath(); g.arc(cx, cy, rr, 0, 7); g.fill(); g.strokeStyle = t.rim; g.lineWidth = Math.max(1, d * .028); g.stroke(); }
+  if (c >= 2 && L.runs[x] === 1) { g.fillStyle = t.disc; g.beginPath(); g.arc(cx, cy, d * .535, 0, 7); g.fill(); g.strokeStyle = t.rim; g.lineWidth = Math.max(.6, d * .016); g.stroke(); }
   if (c < 0) { g.setLineDash([2.5, 2.5]); g.strokeStyle = col; g.lineWidth = 1.6; g.beginPath(); g.arc(cx, cy, d * .47, 0, 7); g.stroke(); g.setLineDash([]); }
-  const txt = c < 0 ? '?' : String(c);
-  const sh = Math.max(1.2, d * .045); g.fillStyle = t.shadow; g.fillText(txt, cx + sh * .8, ty + sh);
+  if (state === 2) { // red double brush stroke under the number, behind it
+    g.fillStyle = 'rgba(0,0,0,.3)'; slash(g, cx + d * .04, cy + d * .05, d); g.fillStyle = t.bad; slash(g, cx, cy, d); }
+  g.fillStyle = t.shadow; g.fillText(txt, cx + d * .047, ty + d * .053);
   g.fillStyle = col; g.fillText(txt, cx, ty);
-  if (state === 2) { g.strokeStyle = t.bad; g.lineWidth = Math.max(2.5, d * .12); g.lineCap = 'round'; g.beginPath(); g.moveTo(cx - r * .8, cy + r * .55); g.lineTo(cx + r * .8, cy - r * .55); g.stroke(); }
-  else if (state === 3) { const br = Math.max(6, d * .26), bx = cx + r * .75, by = cy - r * .75; g.fillStyle = t.bad; g.beginPath(); g.arc(bx, by, br, 0, 7); g.fill(); g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.font = `900 ${Math.round(br * 1.7)}px "Nunito",sans-serif`; g.fillText('!', bx, by + br * .08); }
+  if (state === 3) { const br = Math.max(6, d * .26), bx = cx + r * .75, by = cy - r * .75; g.fillStyle = t.bad; g.beginPath(); g.arc(bx, by, br, 0, 7); g.fill(); g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.font = `900 ${Math.round(br * 1.7)}px "Nunito",sans-serif`; g.fillText('!', bx, by + br * .08); }
 }
 
 // ---------- input ----------
 const ptrs = new Map(); let mode = null, stroke = null, pinch = null, pend = null;
 const pt = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-function cellAt(x, y) { const m = metrics(V.cs), gx = Math.max(0, V.ox - m.gw), gy = Math.max(0, V.oy - m.gh); if (x < gx + m.gw || y < gy + m.gh) return -1; const c = Math.floor((x - V.ox) / V.cs), r = Math.floor((y - V.oy) / V.cs); if (c < 0 || r < 0 || c >= G.P.W || r >= G.P.H) return -1; return r * G.P.W + c; }
+function cellAt(x, y) { const { rx, by } = edges(); if (x < rx || y < by) return -1; const c = Math.floor((x - V.ox) / V.cs), r = Math.floor((y - V.oy) / V.cs); if (c < 0 || r < 0 || c >= G.P.W || r >= G.P.H) return -1; return r * G.P.W + c; }
 function clueAt(px, py) {
-  const { W, H, k } = G.P, m = metrics(V.cs), ss = m.ss, gx = Math.max(0, V.ox - m.gw), gy = Math.max(0, V.oy - m.gh);
-  const pick = (L, slot) => { const x = slot - m.off; return x >= 0 && x < k && L.cnt[x] > 0 ? x : -1; }; // hidden (?) clues are not selectable
-  if (px >= gx && px < gx + m.gw && py >= gy + m.gh) { const r = Math.floor((py - V.oy) / V.cs); if (r < 0 || r >= H) return -1; return pick(G.cl.rows[r], Math.floor((px - gx - 4) / ss)); }
-  if (py >= gy && py < gy + m.gh && px >= gx + m.gw) { const c = Math.floor((px - V.ox) / V.cs); if (c < 0 || c >= W) return -1; return pick(G.cl.cols[c], Math.floor((py - gy - 4) / ss)); }
+  const { W, H, k } = G.P, { m, gx, gy, rx, by } = edges(), ss = m.ss;
+  const pick = (L, o, i, back) => { const x = k - 1 - Math.floor(back / ss); if (x < 0 || x >= k || L.cnt[x] <= 0) return -1; const a = G.can.get(o + i + '.' + x); if (G.status[o === 'r' ? 'rows' : 'cols'][i][x] === 1 || (a && a.k === 'van')) return -1; return x; }; // hidden (?) and vanished clues are not selectable
+  if (px >= gx && px < rx && py >= by) { const r = Math.floor((py - V.oy) / V.cs); if (r < 0 || r >= H) return -1; return pick(G.cl.rows[r], 'r', r, rx - px); }
+  if (py >= gy && py < by && px >= rx) { const c = Math.floor((px - V.ox) / V.cs); if (c < 0 || c >= W) return -1; return pick(G.cl.cols[c], 'c', c, by - py); }
   return -1;
 }
+const cluePos = (o, i, x) => { const { m, rx, by } = edges(), k = G.P.k; return o === 'r' ? { x: rx - (k - x - .5) * m.ss, y: V.oy + (i + .5) * V.cs } : { x: V.ox + (i + .5) * V.cs, y: by - (k - x - .5) * m.ss }; };
+const BUB_R = [.19, .14, .09];
 function splash(i, delay) {
-  const W = G.P.W, r = i / W | 0, c = i % W, v = G.B[i], t = performance.now() + (delay || 0), n = 2 + (Math.random() * 2 | 0);
-  for (let q = 0; q < n; q++) { const a = Math.random() * 6.283, d = .5 + Math.random() * .18; G.fx.push({ x: c + .5 + Math.cos(a) * d, y: r + .5 + Math.sin(a) * d, r: .03 + Math.random() * .04, v, t }); }
+  const W = G.P.W, r = i / W | 0, c = i % W, v = G.B[i], t = performance.now() + (delay || 0);
+  G.grow.set(i, { t, paw: 1 });
+  for (let q = 0; q < 3; q++) G.bub.push({ x: c + .5, y: r + .5, a: Math.random() * 6.283, d0: .3 + Math.random() * .1, v: .07 + Math.random() * .14, r: BUB_R[q] * (.85 + Math.random() * .3), c: v, t, life: (8.5 + Math.random() * 2) * FR });
 }
+function fadeOut(i, v) { const hyp = G.hyp && G.hyp.base[i] !== v; G.fade.set(i, { v, t: performance.now(), s: hyp ? HYP_SC : 1 }); G.grow.delete(i); }
 function beginStroke(i, ts, p) { stroke = { ch: new Map(), seen: new Set(), nv: G.brush, young: true, ts, last: p }; addCell(i); updateStatus(); draw(); }
 function addCell(i) {
   if (stroke.seen.has(i)) return; stroke.seen.add(i);
   const old = G.B[i], repaint = !!S.opts.repaint;
   if (stroke.nv >= 0) { if (old === stroke.nv || (old >= 0 && !repaint)) return; }
   else { if (old < 0) return; if (G.hyp && G.hyp.base[i] === old) return; /* in hypothesis mode the eraser only clears hypothesis cells */ }
+  if (stroke.nv < 0) fadeOut(i, old);
   stroke.ch.set(i, old); G.B[i] = stroke.nv;
-  if (stroke.nv >= 0) { splash(i); G.grow.set(i, performance.now()); }
+  if (stroke.nv >= 0) { G.fade.delete(i); splash(i); }
   if (G.hyp && G.hyp.first < 0 && stroke.nv >= 0) G.hyp.first = i;
   if (G.hypMark && G.hypMark.i === i) G.hypMark = null;
 }
@@ -620,7 +707,7 @@ function extendStroke(p) { // free path: every cell the finger crosses
   stroke.last = p; if (Math.hypot(dx, dy) > 2) stroke.young = false; if (any) { updateStatus(); draw(); }
 }
 function commitStroke() { if (!stroke) return; if (stroke.ch.size) { for (const [i, old] of stroke.ch) G.undo.push([[i, old, G.B[i]]]); afterChange(); } stroke = null; }
-function revertStroke() { if (!stroke) return; for (const [i, old] of stroke.ch) G.B[i] = old; stroke = null; G.fx = []; updateStatus(); draw(); }
+function revertStroke() { if (!stroke) return; for (const [i, old] of stroke.ch) { G.B[i] = old; G.grow.delete(i); G.fade.delete(i); } stroke = null; G.bub = []; updateStatus(); draw(); }
 function afterChange() { updateStatus(); draw(); persist(); if (isSolved()) { if (G.hyp) G.hyp = null, setHyp(); win(false); } }
 function isSolved() { const B = G.B, s = G.sol; for (let i = 0; i < B.length; i++) if (B[i] !== s[i]) return false; return true; }
 const zoomOK = () => !!(S.opts.zoom || (G && G.needZoom));
@@ -634,9 +721,10 @@ cv.addEventListener('pointerdown', e => {
   else { mode = 'pend'; pend = { clue: clueAt(p.x, p.y), ts: e.timeStamp }; }
 });
 cv.addEventListener('pointermove', e => {
-  if (!ptrs.has(e.pointerId) || !G) return; const p = pt(e); ptrs.set(e.pointerId, p);
-  if (mode === 'paint' && stroke) extendStroke(p);
-  else if (mode === 'pend' && !G.rb) { const i = cellAt(p.x, p.y); if (i >= 0) { mode = 'paint'; pend = null; beginStroke(i, e.timeStamp, p); stroke.young = false; } }
+  if (!ptrs.has(e.pointerId) || !G) return;
+  if (mode === 'paint' && stroke) { for (const ev of (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e])) extendStroke(pt(ev)); ptrs.set(e.pointerId, pt(e)); return; }
+  const p = pt(e); ptrs.set(e.pointerId, p);
+  if (mode === 'pend' && !G.rb) { const i = cellAt(p.x, p.y); if (i >= 0) { mode = 'paint'; pend = null; beginStroke(i, e.timeStamp, p); stroke.young = false; } }
   else if (mode === 'pinch' && ptrs.size >= 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; zoomAt(pinch.mx, pinch.my, d / pinch.d); V.ox += mx - pinch.mx; V.oy += my - pinch.my; pinch = { d, mx, my }; clampView(); draw(); }
 });
 function up(e) { if (!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); if (mode === 'paint') commitStroke(); else if (mode === 'pend' && pend && pend.clue >= 0 && e.type === 'pointerup') setBrush(pend.clue, 'clue'); if (!ptrs.size) { mode = null; pinch = null; pend = null; } else if (mode === 'pinch') mode = 'idle'; }
@@ -646,22 +734,22 @@ cv.addEventListener('wheel', e => { if (!G) return; e.preventDefault(); if (!zoo
 ['gesturestart', 'gesturechange'].forEach(tp => document.addEventListener(tp, e => e.preventDefault()));
 
 // ---------- toolbar ----------
-function doUndo() { if (!G) return; if (G.hyp && G.undo.length <= G.hyp.undoLen) return; const s = G.undo.pop(); if (!s) return; for (const [i, old] of s) G.B[i] = old; if (G.hyp && G.hyp.first >= 0 && G.B[G.hyp.first] === G.hyp.base[G.hyp.first]) G.hyp.first = -1; afterChange(); }
+function doUndo() { if (!G) return; if (G.hyp && G.undo.length <= G.hyp.undoLen) return; const s = G.undo.pop(); if (!s) return; for (const [i, old, nv] of s) { if (old < 0 && nv >= 0) fadeOut(i, nv); G.B[i] = old; if (old >= 0) { G.fade.delete(i); G.grow.set(i, { t: performance.now() }); } } if (G.hyp && G.hyp.first >= 0 && G.B[G.hyp.first] === G.hyp.base[G.hyp.first]) G.hyp.first = -1; afterChange(); }
 $('undoBtn').onclick = doUndo;
-$('bgBtn').onclick = () => { S.opts.bg = (S.opts.bg + 1) % SHADES.length; save(); draw(); };
+$('bgBtn').onclick = () => { S.opts.bg = (S.opts.bg + 1) % SHADES.length; save(); applyShade(); draw(); };
 $('rbBtn').onclick = () => { if (!G || G.hyp) return; G.rb = !G.rb; $('rbBtn').classList.toggle('on', G.rb); toast(G.rb ? 'Tap a cell: its row and column get painted' : ''); };
 function reveal(i) {
   const { W, H } = G.P, r = i / W | 0, c = i % W, ch = [];
   const cells = []; for (let q = 0; q < W; q++) cells.push(r * W + q); for (let q = 0; q < H; q++) if (q !== r) cells.push(q * W + c);
-  for (const j of cells) if (G.B[j] !== G.sol[j]) { ch.push([j, G.B[j], G.sol[j]]); G.B[j] = G.sol[j]; splash(j, (Math.abs((j / W | 0) - r) + Math.abs(j % W - c)) * 18); }
+  for (const j of cells) if (G.B[j] !== G.sol[j]) { ch.push([j, G.B[j], G.sol[j]]); G.B[j] = G.sol[j]; G.fade.delete(j); splash(j, (Math.abs((j / W | 0) - r) + Math.abs(j % W - c)) * 18); }
   if (ch.length) G.undo.push(ch);
   G.rb = false; G.rbUsed++; $('rbBtn').classList.remove('on'); $('rbCount').textContent = G.rbUsed; $('rbCount').classList.toggle('hide', !G.rbUsed);
   afterChange();
 }
 function setHyp() { $('hypBtn').classList.toggle('on', !!(G && G.hyp)); $('rbBtn').disabled = !!(G && G.hyp); }
 $('hypBtn').onclick = () => { if (!G) return; if (!G.hyp) { G.hyp = { base: Int8Array.from(G.B), undoLen: G.undo.length, first: -1 }; G.rb = false; $('rbBtn').classList.remove('on'); G.hypMark = null; setHyp(); toast('Hypothesis: paint to test an idea'); } else if (!Array.from(G.B).some((v, i) => v !== G.hyp.base[i])) { G.hyp = null; setHyp(); draw(); } else open('hypOv'); };
-$('hOk').onclick = () => { close('hypOv'); G.hyp = null; setHyp(); draw(); persist(); };
-$('hNo').onclick = () => { close('hypOv'); const h = G.hyp, first = h.first, col = first >= 0 ? G.B[first] : -1; G.B.set(h.base); G.undo.length = h.undoLen; G.hyp = null; G.hypMark = first >= 0 && col >= 0 && G.B[first] < 0 ? { i: first, c: col, t: performance.now() } : null; setHyp(); afterChange(); };
+$('hOk').onclick = () => { close('hypOv'); const h = G.hyp, now = performance.now(); G.hyp = null; for (let i = 0; i < G.B.length; i++) if (G.B[i] !== h.base[i] && G.B[i] >= 0) G.grow.set(i, { t: now, from: HYP_SC }); setHyp(); draw(); persist(); };
+$('hNo').onclick = () => { close('hypOv'); const h = G.hyp, first = h.first, col = first >= 0 ? G.B[first] : -1; for (let i = 0; i < G.B.length; i++) if (G.B[i] !== h.base[i] && G.B[i] >= 0 && i !== first) fadeOut(i, G.B[i]); G.B.set(h.base); G.undo.length = h.undoLen; G.hyp = null; G.hypMark = first >= 0 && col >= 0 && G.B[first] < 0 ? { i: first, c: col, t: performance.now() } : null; setHyp(); afterChange(); };
 $('hCancel').onclick = () => close('hypOv');
 $('menuBtn').onclick = () => open('pauseOv');
 $('pResume').onclick = () => close('pauseOv');
@@ -677,19 +765,19 @@ function openSettings() {
 }
 function fontPreview() {
   const cvp = $('fontPrev'), w = cvp.clientWidth || 400, h = 150, d = devicePixelRatio || 1; cvp.width = w * d; cvp.height = h * d; cvp.style.height = h + 'px'; const c = cvp.getContext('2d'); c.scale(d, d);
-  const t = shade(), ss = 34, rows = [{ cnt: [3, 12, 0, 5, 0, 1], runs: [1, 2, 0, 1, 0, 1] }, { cnt: [0, 7, 2, 0, 10, 0], runs: [0, 1, 2, 0, 1, 0] }, { cnt: [4, 0, 1, 9, 0, 6], runs: [2, 0, 1, 1, 0, 1] }, { cnt: [0, 2, 8, 0, 11, 4], runs: [0, 1, 1, 0, 2, 1] }];
+  const t = shade(), cs = 34, ss = cs * SLOT, rows = [{ cnt: [3, 12, 0, 5, 0, 1], runs: [1, 2, 0, 1, 0, 1] }, { cnt: [0, 7, 2, 0, 10, 0], runs: [0, 1, 2, 0, 1, 0] }, { cnt: [4, 0, 1, 9, 0, 6], runs: [2, 0, 1, 1, 0, 1] }, { cnt: [0, 2, 8, 0, 11, 4], runs: [0, 1, 1, 0, 2, 1] }];
   c.fillStyle = t.stage; c.fillRect(0, 0, w, h);
-  const x0 = 10, cs = ss, gxw = 6 * ss + 8;
-  rows.forEach((L, r) => { const y = 7 + r * cs; c.fillStyle = t.band[r & 1]; c.fillRect(x0, y, w - 20, cs);
-    for (let q = 0; q < Math.floor((w - 20 - gxw) / cs); q++) { const cx = x0 + gxw + q * cs; c.fillStyle = t.grid; c.fillRect(cx, y, cs, cs); if ((q + r * 2) % 5 < 2) { c.fillStyle = DEF_PAL[(q + r) % 6]; c.fillRect(cx, y, cs, cs); } }
-    for (let x = 0; x < 6; x++) if (L.cnt[x]) clue(x0 + 4 + x * ss + ss / 2, y + cs / 2, ss * .9, x, L, 0, t, c); });
+  const x0 = 10, gxw = cs * CLUEK;
+  rows.forEach((L, r) => { const y = 7 + r * cs; c.fillStyle = t.band[r & 1]; c.fillRect(x0, y, gxw, cs);
+    for (let q = 0; q < Math.floor((w - 20 - gxw) / cs); q++) { const cx = x0 + gxw + q * cs; if ((q + r * 2) % 5 < 2) { c.fillStyle = DEF_PAL[(q + r) % 6]; c.fillRect(cx + 1, y + 1, cs - 2, cs - 2); } }
+    for (let x = 0; x < 6; x++) if (L.cnt[x]) clue(x0 + gxw - (6 - x - .5) * ss, y + cs / 2, ss, x, L, 0, t, c); });
   c.strokeStyle = t.line; c.lineWidth = 1.5; c.strokeRect(x0, 7, gxw, cs * 4); c.strokeRect(x0 + gxw, 7, w - 20 - gxw, cs * 4);
 }
 $('setClose').onclick = () => close('setOv');
 $('oRepaint').onchange = e => { S.opts.repaint = e.target.checked; save(); };
 $('oMist').onchange = e => { S.opts.mist = e.target.checked; save(); draw(); };
 $('oZoom').onchange = e => { S.opts.zoom = e.target.checked; save(); if (G && !zoomOK()) { fit(); draw(); } };
-document.addEventListener('keydown', e => { if (!G || $('play').classList.contains('hide')) return; const k = e.key.toLowerCase(); if ((e.metaKey || e.ctrlKey) && k === 'z') { e.preventDefault(); doUndo(); return; } if (k >= '1' && k <= '6') setBrush(+k - 1, 'bar'); else if (k === '0' || k === 'e') setBrush(-1); else if (k === 'z') doUndo(); });
+document.addEventListener('keydown', e => { if (!G || $('play').classList.contains('hide')) return; const k = e.key.toLowerCase(); if ((e.metaKey || e.ctrlKey) && k === 'z') { e.preventDefault(); doUndo(); return; } if (k >= '1' && k <= '6') setBrush(+k - 1, 'bar'); else if (k === '0' || k === 'e') setBrush(-1, 'bar'); else if (k === 'z') doUndo(); });
 let toastT = 0; function toast(m) { const el = $('toast'); if (!m) { el.classList.remove('on'); return; } el.textContent = m; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2400); }
 
 // ---------- win ----------
@@ -699,7 +787,8 @@ function win(silent) {
   drawThumb($('winCv'), G.P.W, G.P.H, Array.from(G.sol).join(''), pal(), h, 'done');
   $('wTime').textContent = fmt(G.t); $('wDepth').textContent = G.P.r || '–';
   $('wBack').textContent = G.P.from && G.P.from.t === 'fresco' ? 'Back to fresco' : 'Back to selection';
-  setTimeout(() => open('winOv'), silent ? 0 : 700);
+  // the original cuts to the finished picture 56 frames after the last tap, and the picture spins in
+  setTimeout(() => { if (!G || !G.won || G.P.id !== id) return; open('winOv'); const c = $('winCv'); c.classList.remove('spin'); if (!silent) { void c.offsetWidth; c.classList.add('spin'); } }, silent ? 0 : 56 * FR);
 }
 function nextOf(f) { // next logical puzzle, never started automatically
   if (!f) return null;
@@ -711,10 +800,10 @@ function nextOf(f) { // next logical puzzle, never started automatically
 $('wBack').onclick = () => { close('winOv'); leave(true); };
 
 // ---------- boot ----------
-self.__cg = { get G() { return G; }, get V() { return V; }, get S() { return S; }, PR, start, puzzleById };
-document.fonts && document.fonts.ready.then(() => { if (G) draw(); });
-let rzT = 0; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(refresh, 150); });
-applyFont(); goHome();
+self.__cg = { get G() { return G; }, get V() { return V; }, get S() { return S; }, get U() { return U; }, PR, start, puzzleById, cluePos, edges };
+document.fonts && document.fonts.ready.then(() => { timerFont(); if (G) draw(); });
+let rzT = 0; addEventListener('resize', () => { setUnit(); layoutBrushes(); clearTimeout(rzT); rzT = setTimeout(refresh, 150); });
+setUnit(); applyFont(); goHome();
 /*SW*/
 }
 </script>

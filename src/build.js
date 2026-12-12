@@ -3,6 +3,7 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), S = f => path.join(__dirname, f);
 const J = f => fs.existsSync(S(f)) ? JSON.parse(fs.readFileSync(S(f), 'utf8')) : [];
+const fails = require('./verify.js')(true); if (fails.length) { console.error('Content check failed:\n' + fails.join('\n')); process.exit(1); } // never ship a grid that breaks the content rules
 const core = fs.readFileSync(S('core.js'), 'utf8'); if (core.includes('</script')) throw new Error('core.js must not contain </script');
 const strip = a => a.map(({ orig, ...x }) => x);
 const packs = J('packs4.json');

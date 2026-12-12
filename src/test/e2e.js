@@ -19,9 +19,10 @@ const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
   console.log('painted after edge diagonal', painted.length, painted.join(','));
   // tap a hidden clue: should not select
   const hid = info.rows.findIndex(r => r.some(v => v < 0));
-  if (hid >= 0) { const x = info.rows[hid].findIndex(v => v < 0); const m = 6 * Math.max(14, Math.min(34, info.cs * .95)) + 8, ss = Math.max(14, Math.min(34, info.cs * .95)); const px = box.x + info.ox - m + 4 + (6 - info.k + x) * ss + ss / 2; await pg.evaluate(() => __cg.G.brush = 0); await pg.mouse.click(px, cy(hid)); console.log('hidden clue tap -> brush', await pg.evaluate(() => __cg.G.brush), 'hidden color', x); }
+  const cluePt = (o, i, x) => pg.evaluate(a => __cg.cluePos(...a), [o, i, x]);
+  if (hid >= 0) { const x = info.rows[hid].findIndex(v => v < 0); const p = await cluePt('r', hid, x); await pg.evaluate(() => __cg.G.brush = 0); await pg.mouse.click(box.x + p.x, box.y + p.y); console.log('hidden clue tap -> brush', await pg.evaluate(() => __cg.G.brush), 'hidden color', x); }
   // tap a normal clue
-  const r0 = info.rows[0], xn = r0.findIndex((v, x) => v > 0 && x !== 0); if (xn >= 0) { const ss = Math.max(14, Math.min(34, info.cs * .95)), m = 6 * ss + 8; await pg.mouse.click(box.x + info.ox - m + 4 + (6 - info.k + xn) * ss + ss / 2, cy(0)); console.log('clue tap -> brush', await pg.evaluate(() => __cg.G.brush), 'expected', xn); }
+  const r0 = info.rows[0], xn = r0.findIndex((v, x) => v > 0 && x !== 0); if (xn >= 0) { const p = await cluePt('r', 0, xn); await pg.mouse.click(box.x + p.x, box.y + p.y); console.log('clue tap -> brush', await pg.evaluate(() => __cg.G.brush), 'expected', xn); }
   await pg.waitForTimeout(100); await pg.screenshot({ path: __dirname + '/shots/v3_play.png' });
   // hypothesis
   await pg.click('#hypBtn'); await pg.evaluate(() => __cg.G.brush = 1);
@@ -31,7 +32,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
   // solve via sol and check win flow
   await pg.evaluate(() => { const G = __cg.G; for (let i = 0; i < G.B.length - 1; i++) G.B[i] = G.sol[i]; });
   const last = info.W * info.H - 1; const sv = await pg.evaluate(l => __cg.G.sol[l], last); await pg.evaluate(v => __cg.G.brush = v, sv); await pg.evaluate(l => __cg.G.B[l] = -1, last);
-  await pg.mouse.click(cx(info.W - 1), cy(info.H - 1)); await pg.waitForTimeout(900); await pg.screenshot({ path: __dirname + '/shots/v3_win.png' });
+  await pg.mouse.click(cx(info.W - 1), cy(info.H - 1)); await pg.waitForTimeout(1600); await pg.screenshot({ path: __dirname + '/shots/v3_win.png' });
   await pg.click('#wBack'); await pg.waitForTimeout(500); await pg.screenshot({ path: __dirname + '/shots/v3_after.png' });
   console.log('next highlighted', await pg.evaluate(() => { const e = document.querySelector('.tile.next'); return e && e.dataset.id; }));
   // paintings + fresco
