@@ -79,6 +79,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .thi{position:absolute;border:4px solid var(--acc);border-radius:2px;pointer-events:none;box-shadow:0 0 0 2px rgba(0,0,0,.5),0 0 18px rgba(242,179,61,.7);animation:pu 1.1s ease-in-out infinite}
 @keyframes pu{50%{opacity:.45}}
 .ver{margin-top:26px;font-size:13px;color:var(--mut);background:var(--card);border-radius:20px;padding:8px 14px;min-height:36px}
+.vrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:26px}.vrow .ver{margin-top:0}
+.upd{display:block;width:100%;background:var(--acc);color:#2A1C00;font-weight:900;font-size:17px;border-radius:14px;padding:12px 16px;margin:0 0 18px;text-align:left;box-shadow:0 4px 0 rgba(0,0,0,.3)}
 .cl h3{margin:12px 0 4px;font:900 18px "Nunito"}.cl ul{margin:0;padding-left:20px;color:#D8D5CE;font-size:15px}.cl li{margin:3px 0}
 .stats{display:flex;gap:22px;margin-top:22px;color:var(--mut);font-size:14px}.stats b{display:block;color:var(--txt);font:900 24px "Nunito"}
 </style>
@@ -86,10 +88,11 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <div class="wrapm">
     <div class="hero"><h1 class="logo" id="logo"></h1><button class="chip" id="profBtn"></button><button class="gear" id="gearBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button></div>
     <div class="pix" id="pix"></div>
+    <button class="upd hide" id="updBanner"></button>
     <div id="cont"></div>
     <div class="modes" id="modes"></div>
     <div class="stats" id="stats"></div>
-    <button class="ver" id="verBtn"></button>
+    <div class="vrow"><button class="ver" id="verBtn"></button><button class="ver hide" id="updBtn">↻ Check for update</button></div>
   </div>
 </div>
 <div id="list" class="screen menu hide">
@@ -648,7 +651,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = api; else 
 const HC = self.HC, $ = id => document.getElementById(id);
 const PACKS = JSON.parse($('dataPacks').textContent), PAINT = JSON.parse($('dataPaint').textContent), FRESCO = JSON.parse($('dataFresco').textContent);
 const MAXK = 6;
-const VER = {"v":"0.5.1","d":"12-12 17:20"}, CHANGELOG = [{"v":"0.5.1","notes":["Picking a color pops its clues once"]},{"v":"0.5","notes":["Picking a color pops its clues twice like the original: always from the paint buttons, from a clue only when the color changes","Paint splash is subtler","Undo goes back one cell at a time","65 new paintings (50 at 10×15, 15 at 15×20) and 16 new frescoes"]},{"v":"0.4","notes":["Version number and changelog on the home screen"]},{"v":"0.3","notes":["Painted cells use the original felt tile (small scallops, light-to-dark shading)","Empty grid is one flat color with thick dashed lines; bands only in the clue areas","Clue circles darker with a light rim, numbers centered with a drop shadow","297 logic grids up to 25×35, 85 paintings, 21 frescoes"]},{"v":"0.2","notes":["Free swipe painting; swipes can start outside the board","Profiles with separate saves","Clue font picker with live preview","Always 6 clue slots; max 6 colors per grid","Bigger top and paint buttons","Hypothesis: first cell looks like the others, fades after a reject","Win: back to selection with the next puzzle highlighted","New home and sideways-scrolling selection; started grids show progress","Workshop removed"]}];
+const VER = {"v":"0.6","d":"12-12 17:22","b":"mxkzd2em"}, CHANGELOG = [{"v":"0.6","notes":["Update check on the home screen: a banner appears when a new version is out, tap it to load it without closing the app","“Check for update” button next to the version"]},{"v":"0.5.1","notes":["Picking a color pops its clues once"]},{"v":"0.5","notes":["Picking a color pops its clues twice like the original: always from the paint buttons, from a clue only when the color changes","Paint splash is subtler","Undo goes back one cell at a time","65 new paintings (50 at 10×15, 15 at 15×20) and 16 new frescoes"]},{"v":"0.4","notes":["Version number and changelog on the home screen"]},{"v":"0.3","notes":["Painted cells use the original felt tile (small scallops, light-to-dark shading)","Empty grid is one flat color with thick dashed lines; bands only in the clue areas","Clue circles darker with a light rim, numbers centered with a drop shadow","297 logic grids up to 25×35, 85 paintings, 21 frescoes"]},{"v":"0.2","notes":["Free swipe painting; swipes can start outside the board","Profiles with separate saves","Clue font picker with live preview","Always 6 clue slots; max 6 colors per grid","Bigger top and paint buttons","Hypothesis: first cell looks like the others, fades after a reject","Win: back to selection with the next puzzle highlighted","New home and sideways-scrolling selection; started grids show progress","Workshop removed"]}];
 const DEF_PAL = ['#E8433F', '#3D63C8', '#1B1B1B', '#F4B9C9', '#F2B33D', '#3FA65A'];
 const SHADES = [236, 205, 168, 108, 46];
 const FONTS = [['Oswald', 600], ['Fjalla One', 400], ['Barlow Condensed', 700], ['Dosis', 800], ['Anton', 400], ['Teko', 600]];
@@ -782,6 +785,28 @@ $('profAdd').onclick = () => { const n = prompt('New profile name'); if (!n || !
 $('profClose').onclick = () => close('profOv');
 $('verBtn').onclick = () => { $('logBody').innerHTML = CHANGELOG.map(c => `<h3>${c.v}</h3><ul>${c.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`).join(''); open('logOv'); };
 $('logClose').onclick = () => close('logOv');
+// ---------- updates (installed web app) ----------
+let NEWV = null;
+async function checkUpdate(manual) {
+  if (manual) $('updBtn').textContent = 'Checking…';
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0; const j = await r.json();
+    if (j.b !== VER.b) { NEWV = j; $('updBanner').textContent = 'Version ' + j.v + ' is ready · tap to update'; $('updBanner').classList.remove('hide'); if (manual) doUpdate(); }
+    else if (manual) $('updBtn').textContent = '✓ Up to date';
+  } catch (e) { if (manual) $('updBtn').textContent = 'Offline · try again'; }
+  if (manual) setTimeout(() => { $('updBtn').textContent = '↻ Check for update'; }, 2500);
+}
+async function doUpdate() {
+  persist(); flush(); $('updBanner').textContent = 'Updating…';
+  try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); } catch (e) {}
+  try { for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
+  location.replace(location.pathname + '?u=' + (NEWV ? NEWV.b : Date.now()));
+}
+function initUpdate() {
+  $('updBtn').classList.remove('hide'); $('updBtn').onclick = () => checkUpdate(true); $('updBanner').onclick = doUpdate;
+  if (location.search.includes('u=')) history.replaceState(null, '', location.pathname);
+  checkUpdate(false); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(false); });
+}
 
 // ---------- LISTS ----------
 function showPaintings() {
@@ -1121,7 +1146,7 @@ self.__cg = { get G() { return G; }, get V() { return V; }, get S() { return S; 
 document.fonts && document.fonts.ready.then(() => { if (G) draw(); });
 let rzT = 0; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(refresh, 150); });
 applyFont(); goHome();
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+initUpdate(); if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>
 </body>
