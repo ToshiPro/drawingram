@@ -70,3 +70,7 @@ Read from screen recordings (never shipped): 3 frescoes of 10×4 sections and 29
 - Hypothesis reject marker: the earliest tested cell still on the board (`G.hyp.seq`), not the first cell ever touched.
 - The 25×35 packs (`L-25s`, `L-25h`) and the 20×30 pack (`L-20h`) are gone, at the owner's request ("20x25 may be enjoyable, anything bigger is removed"); their saves are purged once (`S.opts.g15`). Then 0.15.1 removed the 20×25 pack (`L-20s`, flag `S.opts.g151`): "Too big to be enjoyable. Doable but not fun". Largest logic grid: 15×20.
 - Cam's spots always show the colours of the grid.
+
+## 0.16: hypothesis with steps
+- `G.hyp = { steps: [{ base, undoLen, seq, n }, ...] }`, one entry per guess (`hypPush()`, `hypTop()`, `hypLv(i, v)` = which guess a cell belongs to). The ? button opens a card: add a guess on top, reject the last guess (`hypReject(steps.length - 1)`), reject all (`hypReject(0)`), approve all. Asked by the owner so that being stuck on the Expert grids can be worked through by stacked guesses instead of a single one.
+- Undo and the eraser only reach the cells of the current guess. With two or more guesses each tested cell carries the number of its guess and the ? button shows the count. The grid still cannot finish before everything is approved, and nothing of a hypothesis is saved (the save holds the board before guess 1).

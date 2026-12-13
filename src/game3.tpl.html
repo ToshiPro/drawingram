@@ -217,7 +217,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
     <button class="tb" id="hintBtn" aria-label="Hint: show the next logical step"><svg viewBox="0 0 32 32"><path d="M16 3.5a9.2 9.2 0 0 0-5.6 16.5c1 .8 1.6 1.8 1.6 3h8c0-1.2.6-2.2 1.6-3A9.2 9.2 0 0 0 16 3.5z" fill="#FFD60A"/><path d="M13.2 13.5l2.8 3 2.8-3" fill="none" stroke="#B98A00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="12" y="24.4" width="8" height="2.6" rx="1.3" fill="#D9D9D9"/><rect x="13.2" y="28" width="5.6" height="2.3" rx="1.15" fill="#BDBDBD"/></svg><em id="hintCount" class="hide">0</em></button>
     <button class="tb" id="bgBtn" aria-label="Background shade"><svg viewBox="0 0 32 32"><rect x="5" y="5" width="11" height="11" fill="#D9D9D9"/><rect x="16" y="5" width="11" height="11" fill="#8C8C8C"/><rect x="5" y="16" width="11" height="11" fill="#111"/><rect x="16" y="16" width="11" height="11" fill="#555"/></svg></button>
     <button class="tb" id="rbBtn" aria-label="Rainbow brush: reveal a row and column"><svg viewBox="0 0 32 32"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E8433F"/><stop offset=".25" stop-color="#F6B634"/><stop offset=".5" stop-color="#52C15A"/><stop offset=".75" stop-color="#3F8FE8"/><stop offset="1" stop-color="#A75BE0"/></linearGradient></defs><path d="M4 22c2-6 7-11 13-12l4 4c-1 6-6 11-12 13z" fill="url(#rg)"/><path d="M17 10l5-5 5 5-5 5z" fill="#C9C9C9"/><path d="M22 5l3-3 5 5-3 3z" fill="#E59A55"/></svg><em id="rbCount" class="hide">0</em></button>
-    <button class="tb" id="hypBtn" aria-label="Hypothesis"><span class="q">?</span></button>
+    <button class="tb" id="hypBtn" aria-label="Hypothesis"><span class="q">?</span><em id="hypCount" class="hide">2</em></button>
     <button class="tb" id="undoBtn" aria-label="Undo"><svg viewBox="0 0 32 32"><path d="M9 9a10 10 0 1 1-2 11" fill="none" stroke="#C548E0" stroke-width="4.5" stroke-linecap="round"/><path d="M3 5l8 1-3 8z" fill="#C548E0"/></svg></button>
     <button class="tb" id="menuBtn" aria-label="Pause"><svg viewBox="0 0 32 32"><rect x="8" y="7" width="6" height="18" rx="1.5" fill="#F04A4A"/><rect x="18" y="7" width="6" height="18" rx="1.5" fill="#F04A4A"/></svg></button>
     </div>
@@ -237,6 +237,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .btns{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 .btns button{background:#3A3B43;border-radius:12px;padding:10px 18px;font-weight:900;font-size:18px;min-height:50px}
 .btns .pri{background:var(--acc);color:#2A1C00}
+.hlist{display:grid;gap:8px}.hlist button{background:#3A3B43;border-radius:12px;padding:10px 16px;text-align:left;min-height:58px}.hlist b{display:block;font-weight:900;font-size:18px}.hlist span{display:block;font-size:14px;opacity:.72;margin-top:1px}.hlist .pri{background:var(--acc);color:#2A1C00}.hlist button[disabled]{opacity:.4}
 /* finished grid: the one button sits at the lower right, where the back button is in the menus */
 .rback.okr{background:var(--acc)}.rback.okr svg{stroke:#2A1C00;stroke-width:3.4}
 #winCv{display:block;margin:6px auto;max-width:100%}
@@ -291,9 +292,14 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <div class="btns" style="justify-content:center;margin-top:6px"><button id="cErase">Erase progress</button><button class="pri" id="cGo">Continue</button></div>
 </div></div>
 <div id="hypOv" class="ov hide"><div class="dlg">
-  <h2>Approve hypothesis?</h2>
-  <div class="note">Approve keeps these cells. Reject puts the grid back the way it was.</div>
-  <div class="btns"><button id="hCancel">Keep testing</button><button id="hNo">Reject</button><button class="pri" id="hOk">Approve</button></div>
+  <h2 id="hTitle">Guess 1</h2>
+  <div class="hlist">
+    <button id="hAdd"><b>Add a guess</b><span id="hAddT"></span></button>
+    <button id="hNo"><b id="hNoB"></b><span id="hNoT"></span></button>
+    <button id="hNoAll"><b id="hNoAllB"></b><span>Back to the grid as it was before guess 1.</span></button>
+    <button class="pri" id="hOk"><b id="hOkB"></b><span>The tested cells become normal cells.</span></button>
+  </div>
+  <div class="btns"><button id="hCancel">Keep testing</button></div>
 </div></div>
 <div id="winOv" class="ov hide"><div class="dlg" style="text-align:center">
   <h2 id="wTitle">Painted!</h2><canvas id="winCv"></canvas>
@@ -701,7 +707,13 @@ function start(P) {
   if (isSolved()) win(true);
 }
 function showTime() { const el = $('timer'), s = fmt(G.t), n = el.textContent.length; el.textContent = s; if (s.length !== n) timerFont(); }
-function boardStr() { const b = G.hyp ? G.hyp.base : G.B; let s = ''; for (const v of b) s += v < 0 ? '.' : v; return s; }
+// Hypothesis with steps (0.16): G.hyp = { steps: [{ base, undoLen, seq, n }, ...] }, one entry per guess. `base` is the board when that guess started,
+// so a cell belongs to the last guess whose base differs from it. Only the cells of the current guess can be erased or undone; to go further back,
+// reject the guess. Nothing of a hypothesis is saved: the save holds the board before guess 1.
+const hypTop = () => G.hyp.steps[G.hyp.steps.length - 1];
+function hypLv(i, v) { const st = G.hyp.steps; for (let l = st.length - 1; l >= 0; l--) if (st[l].base[i] !== v) return l + 1; return 0; }
+function hypPush() { G.hyp.steps.push({ base: Int8Array.from(G.B), undoLen: G.undo.length, seq: new Map(), n: 0 }); }
+function boardStr() { const b = G.hyp ? G.hyp.steps[0].base : G.B; let s = ''; for (const v of b) s += v < 0 ? '.' : v; return s; }
 function persist() { if (!G || G.won) return; if (boardStr().replace(/\./g, '') === '' && !S.cur[G.P.id]) return; S.cur[G.P.id] = { b: boardStr(), t: G.t, rb: G.rbUsed, h: G.hints, u: Date.now() }; save(); sync(G.P.id); }
 function leave(focusNext) {
   persist(); const P = G && G.P, f = P && P.from; let nx = null;
@@ -839,14 +851,15 @@ function render() {
   if (xb > xa) { ctx.fillRect(xa, gy, xb - xa, LO); if (ox >= rx) ctx.fillRect(ox - LO / 2, gy, LO, m.gh); ctx.fillRect(xb - LO / 2, gy, LO, m.gh); for (let c = 5; c < W; c += 5) { const x = ox + c * cs; if (x > rx) ctx.fillRect(x - L5 / 2, gy, L5, m.gh); } ctx.fillRect(xa - (ox >= rx ? L5 / 2 : 0), by - L5 / 2, xb - xa + (ox >= rx ? L5 / 2 : 0), L5); }
   // tiles, on top of the lines
   ctx.save(); ctx.beginPath(); ctx.rect(rx - 1.5, by - 1.5, CW, CH); ctx.clip();
-  const base = G.hyp ? G.hyp.base : null;
+  const hs = G.hyp ? G.hyp.steps : null;
   for (const [i, f] of G.fade) { const a = .5 * (1 - (now - f.t) / FADE_MS); if (a <= 0 || B[i] >= 0) { G.fade.delete(i); continue; } anim = true; const w = cs * (f.s || 1); tileAt(ox + (i % W) * cs + (cs - w) / 2, oy + (i / W | 0) * cs + (cs - w) / 2, w, P[f.v], a); }
   for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) {
     const i = r * W + c, v = B[i]; if (v < 0) continue;
-    const hyp = base && base[i] !== v; let sc = hyp ? HYP_SC : 1, paw = 0; const g0 = G.grow.get(i);
+    const lv = hs ? hypLv(i, v) : 0, hyp = lv > 0; let sc = hyp ? HYP_SC : 1, paw = 0; const g0 = G.grow.get(i);
     if (g0 !== undefined) { const f = (now - g0.t) / GROW_MS; if (f >= 1) G.grow.delete(i); else if (f < 0) { anim = true; continue; } else { const s0 = g0.from || .5; sc *= s0 + (1 - s0) * (1 - (1 - f) ** 2); if (g0.paw) paw = tbl(PAW_SZ, f * 10) * (hyp ? HYP_SC : 1); anim = true; } }
     const w = cs * sc, x = ox + c * cs + (cs - w) / 2, y = oy + r * cs + (cs - w) / 2;
     tileAt(x, y, w, P[v]);
+    if (hyp && hs.length > 1) { ctx.font = fontStr(w * .62 / digitRatio(ctx)); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = lum(P[v]) > .4 ? 'rgba(0,0,0,.78)' : 'rgba(255,255,255,.92)'; ctx.fillText(lv, x + w / 2, y + w * .81); } // with several guesses, each tested cell carries the number of its guess
     if (paw > 0) { const s = cs * paw; ctx.setTransform(DPR * s, 0, 0, DPR * s, DPR * (ox + (c + .5) * cs), DPR * (oy + (r + .52) * cs)); ctx.fillStyle = 'rgba(255,255,255,.17)'; ctx.fill(PAW); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); }
     if (S.opts.mist && v !== G.sol[i]) { ctx.strokeStyle = lum(P[v]) > .4 ? '#000' : '#fff'; ctx.lineWidth = Math.max(2, cs * .08); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x + w * .3, y + w * .3); ctx.lineTo(x + w * .7, y + w * .7); ctx.moveTo(x + w * .7, y + w * .3); ctx.lineTo(x + w * .3, y + w * .7); ctx.stroke(); }
   }
@@ -953,17 +966,17 @@ function splash(i, delay) {
   G.grow.set(i, { t, paw: 1 });
   for (let q = 0; q < 3; q++) G.bub.push({ x: c + .5, y: r + .5, a: Math.random() * 6.283, d0: .3 + Math.random() * .1, v: .07 + Math.random() * .14, r: BUB_R[q] * (.85 + Math.random() * .3), c: v, t, life: (8.5 + Math.random() * 2) * FR });
 }
-function fadeOut(i, v) { const hyp = G.hyp && G.hyp.base[i] !== v; G.fade.set(i, { v, t: performance.now(), s: hyp ? HYP_SC : 1 }); G.grow.delete(i); }
+function fadeOut(i, v) { const hyp = G.hyp && hypLv(i, v) > 0; G.fade.set(i, { v, t: performance.now(), s: hyp ? HYP_SC : 1 }); G.grow.delete(i); }
 function beginStroke(i, ts, p) { stroke = { ch: new Map(), seen: new Set(), nv: G.brush, young: true, ts, last: p }; addCell(i); updateStatus(); draw(); }
 function addCell(i) {
   if (stroke.seen.has(i)) return; stroke.seen.add(i);
   const old = G.B[i], repaint = !!S.opts.repaint;
   if (stroke.nv >= 0) { if (old === stroke.nv || (old >= 0 && !repaint)) return; }
-  else { if (old < 0) return; if (G.hyp && G.hyp.base[i] === old) return; /* in hypothesis mode the eraser only clears hypothesis cells */ }
+  else { if (old < 0) return; if (G.hyp && hypTop().base[i] === old) return; /* in hypothesis mode the eraser only clears the cells of the current guess */ }
   if (stroke.nv < 0) fadeOut(i, old);
   stroke.ch.set(i, old); G.B[i] = stroke.nv;
   if (stroke.nv >= 0) { G.fade.delete(i); splash(i); }
-  if (G.hyp && stroke.nv >= 0) G.hyp.seq.set(i, ++G.hyp.n); // order of the tested cells
+  if (G.hyp && stroke.nv >= 0) { const h = hypTop(); h.seq.set(i, ++h.n); } // order of the tested cells of this guess
   if (G.hypMark && G.hypMark.i === i) G.hypMark = null;
 }
 function extendStroke(p) { // free path: every cell the finger crosses
@@ -1000,7 +1013,7 @@ cv.addEventListener('wheel', e => { if (!G) return; e.preventDefault(); if (!zoo
 ['gesturestart', 'gesturechange'].forEach(tp => document.addEventListener(tp, e => e.preventDefault()));
 
 // ---------- toolbar ----------
-function doUndo() { if (!G) return; if (G.hyp && G.undo.length <= G.hyp.undoLen) return; const s = G.undo.pop(); if (!s) return; for (const [i, old, nv] of s) { if (old < 0 && nv >= 0) fadeOut(i, nv); G.B[i] = old; if (old >= 0) { G.fade.delete(i); G.grow.set(i, { t: performance.now() }); } } afterChange(); }
+function doUndo() { if (!G) return; if (G.hyp && G.undo.length <= hypTop().undoLen) return; const s = G.undo.pop(); if (!s) return; for (const [i, old, nv] of s) { if (old < 0 && nv >= 0) fadeOut(i, nv); G.B[i] = old; if (old >= 0) { G.fade.delete(i); G.grow.set(i, { t: performance.now() }); } } afterChange(); }
 $('undoBtn').onclick = doUndo;
 $('bgBtn').onclick = () => { S.opts.bg = (S.opts.bg + 1) % SHADES.length; save(); applyShade(); draw(); };
 $('rbBtn').onclick = () => { if (!G || G.hyp) return; G.rb = !G.rb; $('rbBtn').classList.toggle('on', G.rb); toast(G.rb ? 'Tap a cell: its row and column get painted' : ''); };
@@ -1043,11 +1056,28 @@ $('hintBtn').onclick = () => {
   setTimeout(() => { $('hintBtn').classList.remove('busy'); if (!G || G.P.id !== id || G.won || G.hyp) return; // the search can take a moment on the big grids
     const h = findHint(); if (!h) return; G.hint = Object.assign(h, { lvl: h.type === 'cell' ? 2 : 1, t: performance.now() }); G.hints++; hintBadge(); persist(); toast(hintText(h), 5200); draw(); }, 30);
 };
-function setHyp() { $('hypBtn').classList.toggle('on', !!(G && G.hyp)); $('rbBtn').disabled = $('hintBtn').disabled = !!(G && G.hyp); }
-$('hypBtn').onclick = () => { if (!G) return; if (!G.hyp) { G.hyp = { base: Int8Array.from(G.B), undoLen: G.undo.length, seq: new Map(), n: 0 }; G.hint = null; G.rb = false; $('rbBtn').classList.remove('on'); G.hypMark = null; setHyp(); toast('Hypothesis: paint to test an idea'); } else if (!Array.from(G.B).some((v, i) => v !== G.hyp.base[i])) { G.hyp = null; setHyp(); draw(); } else open('hypOv'); };
-$('hOk').onclick = () => { close('hypOv'); const h = G.hyp, now = performance.now(); G.hyp = null; for (let i = 0; i < G.B.length; i++) if (G.B[i] !== h.base[i] && G.B[i] >= 0) G.grow.set(i, { t: now, from: HYP_SC }); setHyp(); draw(); persist(); if (isSolved()) win(false); };
-$('hNo').onclick = () => { close('hypOv'); const h = G.hyp; let first = -1; for (const [i, q] of h.seq) if (h.base[i] < 0 && G.B[i] >= 0 && (first < 0 || q < h.seq.get(first))) first = i; const col = first >= 0 ? G.B[first] : -1; for (let i = 0; i < G.B.length; i++) if (G.B[i] !== h.base[i] && G.B[i] >= 0 && i !== first) fadeOut(i, G.B[i]); G.B.set(h.base); G.undo.length = h.undoLen; G.hyp = null; G.hypMark = first >= 0 && col >= 0 && G.B[first] < 0 ? { i: first, c: col, t: performance.now() } : null; setHyp(); afterChange(); };
+function setHyp() { const n = G && G.hyp ? G.hyp.steps.length : 0; $('hypBtn').classList.toggle('on', n > 0); $('hypCount').textContent = n; $('hypCount').classList.toggle('hide', n < 2); $('rbBtn').disabled = $('hintBtn').disabled = n > 0; }
+const hypDirty = h => Array.from(G.B).some((v, i) => v !== h.base[i]);
+$('hypBtn').onclick = () => { if (!G || G.won) return;
+  if (!G.hyp) { G.hyp = { steps: [] }; hypPush(); G.hint = null; G.rb = false; $('rbBtn').classList.remove('on'); G.hypMark = null; setHyp(); toast('Hypothesis: paint to test an idea'); return; }
+  const n = G.hyp.steps.length, dirty = hypDirty(hypTop());
+  if (n === 1 && !dirty) { G.hyp = null; setHyp(); draw(); return; } // nothing tested: the button just turns it off
+  $('hTitle').textContent = n > 1 ? 'Guess ' + n + ' of ' + n : 'Guess 1';
+  $('hAdd').disabled = !dirty; $('hAddT').textContent = dirty ? 'Keep what is tested and start guess ' + (n + 1) + ' on top of it.' : 'Paint something in guess ' + n + ' first.';
+  $('hNoB').textContent = n > 1 ? 'Reject guess ' + n : 'Reject the guess'; $('hNoT').textContent = n > 1 ? 'Back to where guess ' + n + ' started. ' + (n > 2 ? 'Guesses 1 to ' + (n - 1) + ' stay.' : 'Guess 1 stays.') : 'Back to the grid as it was before the guess.';
+  $('hNoAll').classList.toggle('hide', n < 2); $('hNoAllB').textContent = 'Reject all ' + n + ' guesses'; $('hOkB').textContent = n > 1 ? 'Approve all ' + n + ' guesses' : 'Approve the guess';
+  open('hypOv'); };
+$('hAdd').onclick = () => { close('hypOv'); if (!G.hyp || !hypDirty(hypTop())) return; hypPush(); G.hypMark = null; setHyp(); draw(); toast('Guess ' + G.hyp.steps.length + ': paint to test another idea'); };
+$('hOk').onclick = () => { close('hypOv'); const base = G.hyp.steps[0].base, now = performance.now(); G.hyp = null; for (let i = 0; i < G.B.length; i++) if (G.B[i] !== base[i] && G.B[i] >= 0) G.grow.set(i, { t: now, from: HYP_SC }); setHyp(); draw(); persist(); if (isSolved()) win(false); };
+// reject the guesses from step k on: the board goes back to where guess k+1 started; its first tested cell stays a moment, then fades
+function hypReject(k) { close('hypOv'); const h = G.hyp.steps[k]; let first = -1; for (const [i, q] of h.seq) if (h.base[i] < 0 && G.B[i] >= 0 && (first < 0 || q < h.seq.get(first))) first = i; const col = first >= 0 ? G.B[first] : -1;
+  for (let i = 0; i < G.B.length; i++) if (G.B[i] !== h.base[i] && G.B[i] >= 0 && i !== first) fadeOut(i, G.B[i]);
+  G.B.set(h.base); G.undo.length = h.undoLen; G.hyp.steps.length = k; if (!k) G.hyp = null;
+  G.hypMark = first >= 0 && col >= 0 && G.B[first] < 0 ? { i: first, c: col, t: performance.now() } : null; setHyp(); afterChange(); }
+$('hNo').onclick = () => hypReject(G.hyp.steps.length - 1);
+$('hNoAll').onclick = () => hypReject(0);
 $('hCancel').onclick = () => close('hypOv');
+$('hypOv').onclick = e => { if (e.target === $('hypOv')) close('hypOv'); }; // a tap outside the card: keep testing
 // pause opens on the second tap within 3 s (the button sits next to undo, a stray tap must not stop the game); a tap outside the menu resumes
 let pauseArm = 0, pauseT = 0;
 $('menuBtn').onclick = () => { const b = $('menuBtn'); if (Date.now() - pauseArm < 3000) { pauseArm = 0; clearTimeout(pauseT); b.classList.remove('arm'); open('pauseOv'); return; } pauseArm = Date.now(); b.classList.add('arm'); clearTimeout(pauseT); pauseT = setTimeout(() => { pauseArm = 0; b.classList.remove('arm'); }, 3000); };

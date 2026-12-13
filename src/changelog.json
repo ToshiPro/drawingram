@@ -1,5 +1,12 @@
 [
  {
+  "v": "0.16",
+  "notes": [
+   "Hypothesis with steps: while testing a guess, tap ? and choose \"Add a guess\" to stack another guess on top of it, as many as you want. From there you can reject only the last guess (back to where it started, earlier guesses stay), reject them all, or approve them all.",
+   "With several guesses on the board, each tested cell shows the number of its guess, and the ? button shows how many are open. Undo and the eraser only touch the current guess."
+  ]
+ },
+ {
   "v": "0.15.2",
   "notes": [
    "Finishing a painting: the button brings you back to that painting on the wall, finished, instead of jumping to the next one."
