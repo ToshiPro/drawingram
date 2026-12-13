@@ -6,6 +6,7 @@
 //  - fresco sections use at most 4 colours (as every section of the original does)
 //  - easy paintings (easy.json, beginner profiles): 5x5 up to 10x15, 2 to 4 colours
 //  - expert packs (pack.cross = N): line logic plus fair cross-checks of at most N lines (HC.solveFair) instead of line logic alone
+//  - two colours that share a grid (a painting, a fresco section) are at least 20 apart in Lab (CIE76); `node recolor.js --fix` spreads palettes
 //  - no hidden "?" clues anywhere (the owner removed the mystery grids in 0.10.3; the engine still supports them)
 //  - solver-test grids (lab.json) are the one exception to line logic: exactly one solution (proved with cross-checks, `solve(cl, {full: true, cross: 12})`), and line logic alone must NOT finish them
 const HC = require('./core.js'), fs = require('fs'), path = require('path');
@@ -34,6 +35,11 @@ function run(quiet) {
       for (let y = 0; y < 15; y++) for (let x = 0; x < 10; x++) sub.push(+f.g[(j0 * 15 + y) * f.W + i0 * 10 + x]);
       const cc = HC.compactColors(sub, f.pal), c = check(`f${fi}-${ti} ${f.name}`, 10, 15, cc.k, cc.grid); c.group = f.name; if (cc.k > 4) c.bad.push(`${cc.k} colours in a fresco section`); if (f.tiles[ti] && c.rounds !== f.tiles[ti].r) c.bad.push(`stored depth ${f.tiles[ti].r} != ${c.rounds}`); res.tiles.push(c); } });
   res.easy = J('easy.json').map((p, i) => { const c = check(`e${i} ${p.name}`, p.W, p.H, p.k, p.g.split('').map(Number), [], 'easy'); c.group = p.W + 'x' + p.H; if (c.rounds !== p.r) c.bad.push(`stored depth ${p.r} != ${c.rounds}`); return c; });
+  // colours that share a grid must be easy to tell apart (recolor.js spreads them; a little under its target is tolerated)
+  const RC = require('./recolor.js'), near = (pal, pairs) => pairs.reduce((m, [i, j]) => Math.min(m, RC.dist(pal[i], pal[j])), 999);
+  [...J('paintings.json'), ...J('paintings_more.json')].forEach((p, i) => { const d = near(p.pal, RC.allPairs(p.pal.length)); if (d < RC.MIN - 2) fails.push(`p${i} ${p.name}: two colours too close (${d.toFixed(1)})`); });
+  J('easy.json').forEach((p, i) => { const d = near(p.pal, RC.allPairs(p.pal.length)); if (d < RC.MIN - 2) fails.push(`e${i} ${p.name}: two colours too close (${d.toFixed(1)})`); });
+  [...J('frescoes.json'), ...J('frescoes_more.json'), ...J('frescoes_wide.json'), ...J('frescoes_portrait.json'), ...J('frescoes_wide2.json'), ...J('frescoes_portrait2.json')].forEach((f, i) => { const d = near(f.pal, RC.frescoPairs(f)); if (d < RC.MIN - 2) fails.push(`f${i} ${f.name}: two colours of one section too close (${d.toFixed(1)})`); });
   res.lab = J('lab.json').map((it, j) => { const grid = it.g.split('').map(Number), bad = [], key = 'lab3:' + it.W + 'x' + it.H + ':' + it.k + ':' + it.g;
     if (it.W % 5 || it.H % 5 || it.W < 10 || it.H < 15) bad.push(`size ${it.W}x${it.H}`); if (it.k > 6 || new Set(grid).size !== it.k) bad.push('colours');
     let c = CACHE[key]; if (!c) { const cl = HC.makeClues(Int8Array.from(grid), it.W, it.H, it.k), line = HC.solve(cl, { full: true }), pr = HC.solve(cl, { full: true, cross: 12 }); c = CACHE[key] = { line: line.solved ? 1 : 0, uniq: pr.solved && grid.every((v, i) => pr.dom[i] === 1 << v) ? 1 : 0, rounds: pr.stats.rounds, steps: pr.stats.crossSteps, chain: pr.stats.maxChain, fair: (f => f.solved ? f.steps.length + '/' + Math.max(...f.steps) : '-')(HC.solveFair(cl, 20)) }; }

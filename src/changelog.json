@@ -1,5 +1,15 @@
 [
  {
+  "v": "0.13",
+  "notes": [
+   "New selection pages. Every set is shown as a strip of its own pictures: the ones you finished appear, the others stay blank, so progress reads at a glance.",
+   "Home has one band per section, with the pictures you are about to paint.",
+   "Logic grids: one strip per pack, grouped by size; a pack opens as a board with all its grids.",
+   "Arrows at the lower left of a set go to the previous and next set.",
+   "Colors that share a grid are now kept clearly apart: no more two near-identical greens, blues or whites on the brushes and in the clues. 278 pictures had their palette adjusted; no grid changed and progress is kept."
+  ]
+ },
+ {
   "v": "0.12.1",
   "notes": [
    "The 40 classic frescoes added in 0.12 are redrawn so that no two share a sky: different moons, a milky way, a constellation, shooting stars, suns of different sizes and places, several kinds of clouds. Every other scene is mirrored. Progress on those 40 starts over; the others are untouched.",

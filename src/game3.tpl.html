@@ -77,6 +77,43 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .tile.gitem.next .pframe{box-shadow:0 0 0 5px var(--acc),0 10px 26px rgba(242,179,61,.45);animation:nx 1.2s ease-in-out infinite}
 .ebtn{display:block;margin:22px auto 0;background:#333333;color:#D8D5CE;border-radius:12px;padding:10px 20px;font-weight:800;font-size:16px;min-height:48px}
 .ebtn.arm{background:#D9483F;color:#fff}
+/* ---- selection pages, 0.13: every set is a contact strip of its own pictures, so progress is seen as pictures appearing ---- */
+.mhead h1{font:var(--nw) 40px/1.1 var(--nf),sans-serif;letter-spacing:.2px}
+.gh{display:flex;align-items:baseline;gap:14px;margin:34px 0 10px;font:var(--nw) 30px/1.15 var(--nf),sans-serif}
+.gh:first-child{margin-top:14px}
+.gh small{font:800 15px "Nunito",sans-serif;color:var(--mut)}
+.gh em{margin-left:auto;font-style:normal;font-size:24px;color:#F2C230;white-space:nowrap}
+.strips{display:grid;gap:10px;margin-bottom:6px}
+.strips:last-child{margin-bottom:calc(max(52px,83 * var(--mu)) + 70px)}
+.strip{position:relative;display:flex;align-items:center;gap:16px;width:100%;padding:12px 18px 18px 14px;background:#2C2C2C;text-align:left;overflow:hidden}
+.strip:active{background:#383838}
+.strip::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(0,0,0,.45)}
+.strip>i{position:absolute;z-index:1;left:0;bottom:0;height:6px;background:#7DC21B}
+.strip.full>i{background:#F2C230}
+.strip.next{box-shadow:0 0 0 4px var(--acc)}
+.thumbs{display:flex;align-items:flex-end;gap:6px;flex:1;min-height:40px;overflow:hidden}
+.thumbs canvas{display:block;flex:none;background:#F1ECE1;box-shadow:0 0 0 2px #121212}
+.smeta{flex:none;min-width:104px;text-align:right;font:var(--nw) 26px/1.1 var(--nf),sans-serif;font-variant-numeric:tabular-nums}
+.smeta b{display:block;font-weight:inherit;font-size:19px;color:var(--mut)}
+.pgrid{display:flex;flex-wrap:wrap;gap:22px 18px;margin-top:16px;padding-bottom:calc(max(52px,83 * var(--mu)) + 80px)}
+/* previous / next set, lower left, mirroring the back button */
+.snav{position:fixed;z-index:6;left:max(16px,calc(39 * var(--mu)));bottom:calc(max(16px,40 * var(--mu)) + env(safe-area-inset-bottom));display:flex;gap:12px}
+.snav button{width:max(46px,calc(66 * var(--mu)));height:max(46px,calc(66 * var(--mu)));border-radius:26%;background:#2E2E2E;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.snav button:disabled{opacity:.25}
+.snav svg{width:52%;height:52%;fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+/* home: one wide band per wing, with the pictures you are about to paint */
+.wings{display:grid;gap:14px}
+.wing{position:relative;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);align-items:center;gap:18px;width:100%;padding:18px 20px 18px 26px;background:var(--card);border-radius:14px;text-align:left;overflow:hidden;box-shadow:0 5px 0 rgba(0,0,0,.28)}
+.wing::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--wc,#F2C230)}
+.wing:active{transform:translateY(3px)}
+.wing b{display:block;font:var(--nw) 40px/1.05 var(--nf),sans-serif}
+.wing .wd{display:block;color:var(--mut);font-size:15px;margin-top:4px}
+.wing .cnt{font:var(--nw) 22px/1 var(--nf),sans-serif;color:var(--txt);margin-top:12px}
+.wing .cnt small{font:700 14px "Nunito",sans-serif;color:var(--mut);margin-left:6px}
+.wing .pbar{margin-top:8px}.wing .pbar i{background:var(--wc,#F2C230)}
+.wthumbs{display:flex;align-items:center;justify-content:flex-end;gap:10px;overflow:hidden;min-height:120px}
+.wthumbs canvas{display:block;flex:none;background:#F1ECE1;box-shadow:0 0 0 3px #0E0E12,0 6px 12px rgba(0,0,0,.4)}
+@media (max-width:620px){.wing{grid-template-columns:1fr}.wthumbs{justify-content:flex-start}}
 .shelf{margin:18px 0 8px}
 .shelf h2{display:flex;align-items:baseline;gap:10px;margin:0 0 2px;font:900 22px/1.2 "Nunito"}
 .shelf h2 small{font-size:14px;color:var(--mut);font-weight:700}
@@ -409,10 +446,18 @@ function renderHome() {
   const bk = bookKey(), BK = BOOKS[bk], pDone = BK.filter((_, i) => S.done[bk + i]).length;
   const fT = FRESCO.reduce((a, f) => a + fTiles(f), 0), fD = FRESCO.reduce((a, f, fi) => a + Array.from({ length: fTiles(f) }, (_, t) => S.done['f' + fi + '-' + t] ? 1 : 0).reduce((x, y) => x + y, 0), 0);
   const gT = PACKS.reduce((a, p) => a + p.items.length, 0), gD = PACKS.reduce((a, p) => a + p.items.filter((_, i) => S.done[p.key + '-' + i]).length, 0);
-  const cards = [['paint', 'Paintings', ez ? 'Small pictures, 5×5 up to 10×15, 2 to 4 colors.' : 'Pixel drawings to uncover.', pDone, BK.length, ['#F4B9C9', '#E8433F', '#F2B33D', '#3FA65A', '#7FC8E8']], ['fresco', 'Frescoes', 'Big pictures made of 10×15 grids.', fD, fT, ['#2E4A7A', '#F2B33D', '#E07A3A', '#5A3A6E', '#9FD0E8']], ['grids', 'Logic grids', '10×15 up to 25×35, relaxed to fiendish.', gD, gT, DEF_PAL], ['lab', 'Solver test', 'Grids that need cross-checks between two lines.', LAB.filter((_, j) => S.done['LAB-' + j]).length, LAB.length, ['#8E57C9', '#3D63C8', '#7FC8E8', '#F4F1EA', '#E8433F']]].filter(c => c[4] && (!ez || c[0] === 'paint'));
-  $('modes').style.gridTemplateColumns = cards.length < 3 ? `repeat(${cards.length},minmax(0,1fr))` : '';
-  $('modes').innerHTML = cards.map(([k, t, d, a, b]) => `<button class="mode" data-m="${k}"><canvas></canvas><div class="mt"><b>${t}</b><span>${d}</span><div class="pbar"><i style="width:${b ? 100 * a / b : 0}%"></i></div><div class="cnt">${a} / ${b}</div></div></button>`).join('');
-  $('modes').querySelectorAll('.mode').forEach((b, n) => { mosaic(b.querySelector('canvas'), 7 + n * 31, cards[n][5], 130); b.onclick = () => ({ paint: showPaintings, fresco: showFrescoes, grids: showGrids, lab: showLab })[b.dataset.m](); });
+  // one band per wing: what it is, how far you are, and the pictures you are about to paint
+  const next = (ids, n) => { const f = Math.max(0, ids.findIndex(id => !S.done[id])); return ids.slice(Math.max(0, Math.min(ids.length - n, f - 1)), Math.max(0, Math.min(ids.length - n, f - 1)) + n); };
+  const pIds = paintSets().flatMap(c => c.sets.flat()).map(i => bk + i), fNext = FGROUPS.map((_, gi) => { const a = frescoSets()[gi].flat(); return a.find(fi => fDone(fi) && !fFull(fi)) ?? a.find(fi => !fFull(fi)) ?? a[0]; }).filter(fi => fi != null);
+  const gIds = PACKS.flatMap(p => p.items.map((_, j) => p.key + '-' + j));
+  const wings = [['paint', 'Paintings', ez ? 'Small pictures, from 5×5 up to 10×15.' : 'Pictures to uncover, one grid each.', pDone, BK.length, 'paintings', '#E8433F'], ['fresco', 'Frescoes', 'Big pictures, one section at a time.', FRESCO.filter((_, fi) => fFull(fi)).length, FRESCO.length, `frescoes, ${fD} of ${fT} sections`, '#3D63C8'], ['grids', 'Logic grids', 'No picture, only logic. Up to 25×35.', gD, gT, 'grids', '#3FA65A']].filter(c => c[4] && (!ez || c[0] === 'paint'));
+  $('modes').className = 'wings'; $('modes').style.gridTemplateColumns = '';
+  $('modes').innerHTML = wings.map(([k, t, d, a, b, unit, col]) => `<button class="wing" data-m="${k}" style="--wc:${col}"><div><b>${t}</b><span class="wd">${d}</span><div class="pbar"><i style="width:${b ? 100 * a / b : 0}%"></i></div><div class="cnt">${a} / ${b} <small>${unit}</small></div></div><div class="wthumbs"></div></button>`).join('');
+  $('modes').querySelectorAll('.wing').forEach(b => { const box = b.querySelector('.wthumbs'), add = () => box.appendChild(document.createElement('canvas'));
+    if (b.dataset.m === 'paint') for (const id of next(pIds, innerWidth < 700 ? 4 : 6)) { const P = puzzleById(id); paintMini(add(), P, P.H >= P.W * 1.4 ? 120 : 96); }
+    if (b.dataset.m === 'fresco') for (const fi of fNext) { const f = FRESCO[fi], h = f.W > f.H ? 84 : 120; drawFresco(add(), fi, Math.round(h * f.W / f.H)); }
+    if (b.dataset.m === 'grids') for (const id of next(gIds, innerWidth < 700 ? 4 : 6)) { const P = puzzleById(id); paintMini(add(), P, 112); }
+    b.onclick = () => ({ paint: showPaintings, fresco: showFrescoes, grids: showGrids, lab: showLab })[b.dataset.m](); });
   const all = Object.values(S.done), tt = all.reduce((a, v) => a + (v.t || 0), 0);
   $('verBtn').textContent = 'Version ' + VER.v + ' · ' + VER.d + ' · What\'s new';
   $('stats').innerHTML = `<div><b>${all.length}</b>grids painted</div><div><b>${fmt(tt)}</b>painting time</div>`;
@@ -491,12 +536,20 @@ function paintSets(bk = bookKey()) {
   return PSETS[bk] = out;
 }
 const paintSetOf = i => { const C = paintSets(); for (let c = 0; c < C.length; c++) for (let x = 0; x < C[c].sets.length; x++) if (C[c].sets[x].includes(i)) return [c, x]; return [0, 0]; };
+// ---- contact strips ----
+// one strip = one set: its pictures in small (solved ones painted, the rest blank), a label and a count
+function stripHTML(id, attrs, label, done, total, frac, n) { return `<button class="strip${done === total ? ' full' : ''}" data-id="${id}" ${attrs}><div class="thumbs">${'<canvas></canvas>'.repeat(n)}</div><div class="smeta"><b>${label}</b>${done} / ${total}</div><i style="width:${100 * frac}%"></i></button>`; }
+const stripW = () => Math.min(1000, innerWidth - 36) - 32 - 120; // room for the pictures of a strip
+const thumbH = (n, ratio, max = 92) => Math.max(18, Math.floor(Math.min(max, (stripW() - (n - 1) * 6) / n / ratio))); // ratio = width / height of one picture
+function paintMini(cv, P, h) { drawThumb(cv, P.W, P.H, P.g, palOf(P), h, stOf(P.id), S.cur[P.id] && S.cur[P.id].b); }
+// previous / next set buttons on a wall. list = every set in order, at = this one, go(i) opens another
+function setNav(list, at, go) { const el = document.createElement('div'); el.className = 'snav'; el.innerHTML = `<button aria-label="Previous set"${at <= 0 ? ' disabled' : ''}><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button aria-label="Next set"${at >= list.length - 1 ? ' disabled' : ''}><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>`; const [a, b] = el.children; a.onclick = () => go(list[at - 1]); b.onclick = () => go(list[at + 1]); $('listBody').appendChild(el); }
 function showPaintings() {
   backStack = []; const bk = bookKey();
   openList('Paintings', () => {
-    $('listBody').innerHTML = `<div class="groups">${paintSets().map((c, ci) => { const all = c.sets.flat(), d = all.filter(i => S.done[bk + i]).length;
-      return `<section class="gcol"><h2>${c.title}<em>${d} / ${all.length}</em></h2>${c.sets.map((x, si) => { const n = x.filter(i => S.done[bk + i]).length; return `<button class="grow" data-c="${ci}" data-s="${si}" data-id="pset${ci}-${si}"><span>${si + 1}</span><span>${n} / ${x.length}</span><i style="width:${100 * n / x.length}%"></i></button>`; }).join('')}</section>`; }).join('')}</div>`;
-    $('listBody').querySelectorAll('.grow').forEach(b => b.onclick = () => showPaintSet(+b.dataset.c, +b.dataset.s));
+    $('listBody').innerHTML = paintSets().map((c, ci) => { const all = c.sets.flat(), d = all.filter(i => S.done[bk + i]).length;
+      return `<h2 class="gh">${c.title}<em>${d} / ${all.length}</em></h2><div class="strips">${c.sets.map((x, si) => { const n = x.filter(i => S.done[bk + i]).length; return stripHTML('pset' + ci + '-' + si, `data-c="${ci}" data-s="${si}"`, 'Set ' + (si + 1), n, x.length, n / x.length, x.length); }).join('')}</div>`; }).join('');
+    $('listBody').querySelectorAll('.strip').forEach(b => { const set = paintSets()[+b.dataset.c].sets[+b.dataset.s], P0 = BOOKS[bk][set[0]], h = thumbH(12, P0.W / P0.H); b.querySelectorAll('canvas').forEach((cv, q) => paintMini(cv, paintPuzzle(set[q]), h)); b.onclick = () => showPaintSet(+b.dataset.c, +b.dataset.s); });
   }, true);
 }
 function showPaintSet(ci, si) {
@@ -508,6 +561,7 @@ function showPaintSet(ci, si) {
     const gal = $('listBody').firstElementChild;
     gal.querySelectorAll('.gitem').forEach(b => { const P = paintPuzzle(+b.dataset.i); drawThumb(b.querySelector('canvas'), P.W, P.H, P.g, palOf(P), maxH, stOf(P.id), S.cur[P.id] && S.cur[P.id].b); b.onclick = () => pick(paintPuzzle(+b.dataset.i)); });
     const at = !FOCUS && gal.querySelector(`[data-i="${set.find(i => !S.done[bk + i]) ?? set[0]}"]`); if (at) gal.scrollLeft = at.offsetLeft - gal.offsetLeft - (gal.clientWidth - at.offsetWidth) / 2; // open on the first one left to paint
+    const all = paintSets().flatMap((c, a) => c.sets.map((_, b) => [a, b])); setNav(all, all.findIndex(([a, b]) => a === ci && b === si), ([a, b]) => showPaintSet(a, b));
   }, true);
 }
 function showLab() {
@@ -521,14 +575,21 @@ function showLab() {
 function showGrids() {
   backStack = [];
   openList('Logic grids', () => {
-    const items = []; let html = '';
-    PACKS.forEach((pk, pi) => {
-      const d = pk.items.filter((_, j) => S.done[pk.key + '-' + j]).length, th = pk.W <= 10 ? 96 : pk.W <= 15 ? 104 : 112;
-      const sub = `${pk.k} colors · ${pk.diff}${pk.cross ? ' · 1 to 3 cross-checks, late in the grid' : ''}`;
-      html += shelfHTML(pk.name.replace(/^\d+×\d+ /, m => m), sub, d + ' / ' + pk.items.length, pk.items.map((it, j) => { const n = items.length, id = pk.key + '-' + j; items.push({ P: () => packPuzzle(pi, j), th }); return tileHTML(n, id, S.done[id] ? fmt(S.done[id].t) : stOf(id) === 'wip' ? pct(id) + '%' : '#' + (j + 1)); }).join(''), 1);
-    });
-    $('listBody').innerHTML = html; wire(items);
-  });
+    const by = {}; PACKS.forEach((pk, pi) => (by[pk.W + ' × ' + pk.H] ||= []).push(pi));
+    $('listBody').innerHTML = Object.entries(by).map(([sz, list]) => { const tot = list.reduce((a, pi) => a + PACKS[pi].items.length, 0), dn = list.reduce((a, pi) => a + PACKS[pi].items.filter((_, j) => S.done[PACKS[pi].key + '-' + j]).length, 0);
+      return `<h2 class="gh">${sz}<em>${dn} / ${tot}</em></h2><div class="strips">${list.map(pi => { const pk = PACKS[pi], d = pk.items.filter((_, j) => S.done[pk.key + '-' + j]).length; return stripHTML('pack' + pi, `data-pi="${pi}"`, `${pk.name.replace(/^\d+×\d+ /, '')} <small style="font:800 13px Nunito;color:var(--mut)">${pk.k} colors</small>`, d, pk.items.length, d / pk.items.length, Math.min(12, pk.items.length)); }).join('')}</div>`; }).join('');
+    $('listBody').querySelectorAll('.strip').forEach(b => { const pi = +b.dataset.pi, pk = PACKS[pi], h = thumbH(12, pk.W / pk.H), first = Math.max(0, Math.min(pk.items.length - 12, pk.items.findIndex((_, j) => !S.done[pk.key + '-' + j]) - 3)); // the 12 around the first one left
+      b.querySelectorAll('canvas').forEach((cv, q) => paintMini(cv, packPuzzle(pi, first + q), h)); b.onclick = () => showPack(pi); });
+  }, true);
+}
+// one pack: all its grids on a board, in order
+function showPack(pi) {
+  const pk = PACKS[pi]; backStack = [() => { FOCUS = { id: 'pack' + pi }; showGrids(); }];
+  openList(pk.name, () => {
+    const items = [], th = pk.W <= 10 ? 132 : pk.W <= 15 ? 150 : 170, d = pk.items.filter((_, j) => S.done[pk.key + '-' + j]).length;
+    $('listBody').innerHTML = `<div class="note">${pk.k} colors, ${pk.diff}${pk.cross ? ': each grid needs 1 to 3 cross-checks, late in the grid' : ''}. ${d} of ${pk.items.length} painted.</div><div class="pgrid">${pk.items.map((it, j) => { const n = items.length, id = pk.key + '-' + j; items.push({ P: () => packPuzzle(pi, j), th }); return tileHTML(n, id, S.done[id] ? fmt(S.done[id].t) : stOf(id) === 'wip' ? pct(id) + '%' : '#' + (j + 1)); }).join('')}</div>`; wire(items);
+    setNav(PACKS.map((_, i) => i), pi, i => showPack(i));
+  }, true);
 }
 // ---------- FRESCOES: gallery wall and framed view, after the original ----------
 // fine white/grey checker, one square per picture pixel
@@ -561,9 +622,9 @@ const fFull = fi => fDone(fi) === fTiles(FRESCO[fi]);
 function showFrescoes() {
   backStack = []; cancelAnimationFrame(fresRAF);
   openList('Frescoes', () => {
-    $('listBody').innerHTML = `<div class="groups">${FGROUPS.map(([t, sub], gi) => { const sets = frescoSets()[gi], all = sets.flat(); if (!all.length) return '';
-      return `<section class="gcol"><h2>${t}<em>${all.filter(fFull).length} / ${all.length}</em></h2><div class="note" style="font-size:15px">${sub}</div>${sets.map((x, si) => { const sec = x.reduce((a, fi) => a + fDone(fi), 0), tot = x.reduce((a, fi) => a + fTiles(FRESCO[fi]), 0); return `<button class="grow" data-g="${gi}" data-s="${si}" data-id="fset${gi}-${si}"><span>${si + 1}</span><span>${x.filter(fFull).length} / ${x.length}</span><i style="width:${100 * sec / tot}%"></i></button>`; }).join('')}</section>`; }).join('')}</div>`;
-    $('listBody').querySelectorAll('.grow').forEach(b => b.onclick = () => showFrescoWall(+b.dataset.g, +b.dataset.s));
+    $('listBody').innerHTML = FGROUPS.map(([t, sub], gi) => { const sets = frescoSets()[gi], all = sets.flat(); if (!all.length) return '';
+      return `<h2 class="gh">${t} <small>${sub}</small><em>${all.filter(fFull).length} / ${all.length}</em></h2><div class="strips">${sets.map((x, si) => { const sec = x.reduce((a, fi) => a + fDone(fi), 0), tot = x.reduce((a, fi) => a + fTiles(FRESCO[fi]), 0); return stripHTML('fset' + gi + '-' + si, `data-g="${gi}" data-s="${si}"`, 'Set ' + (si + 1), x.filter(fFull).length, x.length, sec / tot, x.length); }).join('')}</div>`; }).join('');
+    $('listBody').querySelectorAll('.strip').forEach(b => { const set = frescoSets()[+b.dataset.g][+b.dataset.s], r = Math.max(...set.map(fi => FRESCO[fi].W / FRESCO[fi].H)), h = thumbH(12, r, +b.dataset.g === 0 ? 60 : 92); b.querySelectorAll('canvas').forEach((cv, q) => { const f = FRESCO[set[q]]; drawFresco(cv, set[q], Math.round(h * f.W / f.H)); }); b.onclick = () => showFrescoWall(+b.dataset.g, +b.dataset.s); });
   }, true);
 }
 function showFrescoWall(gi, si) {
@@ -575,6 +636,7 @@ function showFrescoWall(gi, si) {
     const gal = $('listBody').firstElementChild;
     gal.querySelectorAll('.gitem').forEach(b => { const fi = +b.dataset.fi, f = FRESCO[fi]; drawFresco(b.querySelector('canvas'), fi, Math.floor(Math.min(maxW, maxH * f.W / f.H))); b.onclick = () => showFresco(fi, -1, true); });
     const at = gal.querySelector(`[data-fi="${galAt != null && set.includes(galAt) ? galAt : set.find(fi => !fFull(fi)) ?? set[0]}"]`); if (at) gal.scrollLeft = at.offsetLeft - gal.offsetLeft - (gal.clientWidth - at.offsetWidth) / 2;
+    const all = frescoSets().flatMap((x, a) => x.map((_, b) => [a, b])).filter(([a, b]) => frescoSets()[a][b].length); setNav(all, all.findIndex(([a, b]) => a === gi && b === si), ([a, b]) => { galAt = null; showFrescoWall(a, b); });
   }, true);
 }
 // framed view: every section is its own card; solved ones fill their place. Opening it from the wall runs the cursor across the sections (0.1 s each) like the original.
@@ -639,7 +701,7 @@ function leave(focusNext) {
   G = null; stopWipe();
   if (f && f.t === 'fresco') { showFresco(f.fi, focusNext && nx && nx.from.fi === f.fi ? nx.from.ti : -1); return; }
   if (nx) FOCUS = { id: nx.id, hi: !!focusNext };
-  if (f && f.t === 'pack') showGrids(); else if (f && f.t === 'paint') showPaintSet(...paintSetOf((nx || P).from.i)); else if (f && f.t === 'lab') showLab(); else goHome();
+  if (f && f.t === 'pack') showPack((nx || P).from.pi); else if (f && f.t === 'paint') showPaintSet(...paintSetOf((nx || P).from.i)); else if (f && f.t === 'lab') showLab(); else goHome();
 }
 $('backBtn').onclick = () => leave(false);
 setInterval(() => { if (G && !G.won && !document.hidden && !$('play').classList.contains('hide') && $('pauseOv').classList.contains('hide') && $('setOv').classList.contains('hide')) { G.t++; $('timer').textContent = fmt(G.t); if (G.t % 10 === 0) persist(); } }, 1000);

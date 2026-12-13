@@ -36,12 +36,12 @@ const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
   await pg.click('#wBack'); await pg.waitForTimeout(500); await pg.screenshot({ path: __dirname + '/shots/v3_after.png' });
   console.log('next highlighted', await pg.evaluate(() => { const e = document.querySelector('.tile.next'); return e && e.dataset.id; }));
   // paintings + fresco
-  await pg.click('[data-back]'); await pg.click('[data-m=paint]'); await pg.waitForTimeout(300); await pg.screenshot({ path: __dirname + '/shots/v3_paint.png' });
+  await pg.click('[data-back]'); await pg.click('[data-back]'); await pg.click('[data-m=paint]'); await pg.waitForTimeout(300); await pg.screenshot({ path: __dirname + '/shots/v3_paint.png' });
   await pg.click('[data-back]'); await pg.click('[data-m=fresco]'); await pg.waitForTimeout(300); await pg.screenshot({ path: __dirname + '/shots/v3_fres.png' });
-  await pg.click('.tile >> nth=0'); await pg.waitForTimeout(300);
+  await pg.click('#listBody .strip >> nth=0'); await pg.waitForTimeout(300); await pg.click('#listBody .tile >> nth=0'); await pg.waitForTimeout(300);
   const fb = await pg.locator('#frescoCv').boundingBox(); await pg.mouse.click(fb.x + 20, fb.y + 20); await pg.waitForTimeout(300);
   await pg.evaluate(() => { const G = __cg.G; for (let i = 0; i < 30; i++) G.B[i] = G.sol[i]; }); await pg.click('#backBtn'); await pg.waitForTimeout(300); await pg.screenshot({ path: __dirname + '/shots/v3_fview.png' });
-  await pg.click('[data-back]'); await pg.click('[data-back]'); await pg.waitForTimeout(200); await pg.screenshot({ path: __dirname + '/shots/v3_home2.png' });
+  await pg.click('[data-back]'); await pg.click('[data-back]'); await pg.click('[data-back]'); await pg.waitForTimeout(200); await pg.screenshot({ path: __dirname + '/shots/v3_home2.png' });
   // settings + profile
   await pg.click('#gearBtn'); await pg.waitForTimeout(300); await pg.screenshot({ path: __dirname + '/shots/v3_set.png' }); await pg.click('#setClose');
   await pg.click('#profBtn'); await pg.click('[data-pick="1"]'); await pg.click('#profClose'); await pg.waitForTimeout(200); await pg.screenshot({ path: __dirname + '/shots/v3_prof.png' });
