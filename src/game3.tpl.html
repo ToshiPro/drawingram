@@ -325,6 +325,8 @@ const pct = id => { const c = S.cur[id]; if (!c || !c.b) return 0; let n = 0; fo
 // a painting's name stays hidden until it is solved
 function paintPuzzle(i) { const p = PAINT[i]; return { id: 'p' + i, name: S.done['p' + i] ? p.name : 'Painting #' + (i + 1), W: p.W, H: p.H, k: p.k, g: p.g, pal: p.pal, r: p.r, from: { t: 'paint', i } }; }
 // solver-test grids: one solution, but line logic needs cross-checks between two lines to finish them (see lab.js)
+// how hard its cross-checks are: "2 × 4 lines" = two checks on a two-way line, each through 4 lines at most; "wide" = needs a check with more than two options
+const labTag = it => it.fair ? it.fair.n + ' × ' + it.fair.max + ' lines' : 'wide checks';
 function labPuzzle(j) { const it = LAB[j]; return { id: 'LAB-' + j, name: 'Solver test · ' + (j + 1), W: it.W, H: it.H, k: it.k, g: it.g, h: '', r: it.r, lab: it, from: { t: 'lab', i: j } }; }
 function packPuzzle(pi, i) { const pk = PACKS[pi], it = pk.items[i]; return { id: pk.key + '-' + i, name: pk.name + ' · ' + (i + 1), W: pk.W, H: pk.H, k: pk.k, g: it.g, h: it.h, r: it.r, from: { t: 'pack', pi, i } }; }
 const fTiles = f => f.W / 10 * f.H / 15;
@@ -402,7 +404,7 @@ const ago = u => { const m = Math.max(0, Math.round((Date.now() - u) / 60000)); 
 function openCont(P) {
   contP = P; const c = S.cur[P.id] || {}, dn = S.done[P.id], n = c.b ? [...c.b].filter(ch => ch !== '.').length : 0, kind = { paint: 'Painting', fresco: 'Fresco section', lab: 'Solver test' }[P.from.t] || 'Logic grid';
   $('cName').textContent = P.name; drawThumb($('cCv'), P.W, P.H, P.g, palOf(P), Math.round(Math.min(280, innerHeight * .34)), dn && !c.b ? 'done' : 'wip', c.b);
-  $('cInfo').innerHTML = `${kind} · ${P.W}×${P.H} · ${P.k} colors${P.lab ? ' · ' + P.lab.steps + ' cross-check' + (P.lab.steps > 1 ? 's' : '') + ', chain of ' + P.lab.chain + ' at most' : P.r ? ' · logic depth ' + P.r : ''}` + (dn ? '<br>Solved in ' + fmt(dn.t) : '') + (c.b ? `<br>${n} of ${P.W * P.H} cells painted (${pct(P.id)}%) · ${fmt(c.t || 0)} played${c.u ? '<br>Last played ' + ago(c.u) : ''}` : '');
+  $('cInfo').innerHTML = `${kind} · ${P.W}×${P.H} · ${P.k} colors${P.lab ? ' · ' + labTag(P.lab) : P.r ? ' · logic depth ' + P.r : ''}` + (dn ? '<br>Solved in ' + fmt(dn.t) : '') + (c.b ? `<br>${n} of ${P.W * P.H} cells painted (${pct(P.id)}%) · ${fmt(c.t || 0)} played${c.u ? '<br>Last played ' + ago(c.u) : ''}` : '');
   $('cGo').textContent = c.b ? 'Continue' : 'Play again';
   const e = $('cErase'); e.textContent = 'Erase progress'; e.dataset.arm = ''; open('contOv');
 }
@@ -489,8 +491,8 @@ function showLab() {
   backStack = [];
   openList('Solver test', () => {
     const items = [], d = LAB.filter((_, j) => S.done['LAB-' + j]).length;
-    const tiles = LAB.map((it, j) => { const n = items.length, id = 'LAB-' + j; items.push({ P: () => labPuzzle(j), th: it.W <= 10 ? 150 : 170 }); return tileHTML(n, id, S.done[id] ? fmt(S.done[id].t) : stOf(id) === 'wip' ? pct(id) + '%' : it.W + '×' + it.H + ' · ' + it.steps + (it.steps > 1 ? ' checks' : ' check') + (it.chain > 2 ? ' · long' : '')); }).join('');
-    $('listBody').innerHTML = `<p class="note" style="max-width:760px;margin:6px 0 0">Every grid here has exactly one solution, but no single line finishes it: at some point two lines must be played against each other (\"if this group went here, that other line would break\"). The number under each grid is how many such cross-checks the solver needs; \"long\" means one of them runs through three lines instead of two. If one of them feels like a guess to you, or you find a shortcut, tell me which.</p>` + shelfHTML('4 colors', '', d + ' / ' + LAB.length, tiles, 1); wire(items);
+    const tiles = LAB.map((it, j) => { const n = items.length, id = 'LAB-' + j; items.push({ P: () => labPuzzle(j), th: it.W <= 10 ? 150 : 170 }); return tileHTML(n, id, S.done[id] ? fmt(S.done[id].t) : stOf(id) === 'wip' ? pct(id) + '%' : labTag(it)); }).join('');
+    $('listBody').innerHTML = `<p class="note" style="max-width:760px;margin:6px 0 0">Every grid here has exactly one solution, but no single line finishes it: at some point two lines must be played against each other (\"if this group went here, that other line would break\"). Under each grid: how many such cross-checks it needs and how many lines the widest one runs through, counting only checks on a line with two options left. 4 lines is the size of #1 to #3. \"Wide checks\" means it needs a check with more than two options, like the one in #8.</p>` + shelfHTML('4 colors', '', d + ' / ' + LAB.length, tiles, 1); wire(items);
   });
 }
 function showGrids() {

@@ -2,12 +2,14 @@
 // Each has exactly ONE solution, but whole-line logic cannot finish it: it needs cross-checks ("if this cell had that colour…", refuted by line logic within a few rounds).
 // They are shipped apart from the logic grids, on their own home card, so that a player can check what the solver calls logic.
 //   steps = cross-checks needed, chain = longest chain among them in rounds (2 = the cell's own lines, then the lines crossing them).
+//   fair  = { n, max } when two-way-line checks alone finish it (n checks, the widest spanning max lines), else null. This is the difficulty measure:
+//           the owner finds checks of 4 lines fair (#1 to #3) and a six-line check on a five-way line (#8) too hard even when shown.
 // History: LAB-0..9 (0.10) were found as "needs a what-if step"; the owner solved the first two by plain reasoning, so since 0.10.1 a short cross-check
 // counts as logic (solve(cl, {full: true, cross: N})) and LAB-10.. look for longer chains.
 // node lab.js                 -> regrades lab.json (steps, chain, r) without touching any grid
 // node lab.js --add N [secs]  -> also searches N new grids with chains as long as it can find (default 200 s) and appends them
 const HC = require('./core.js'), fs = require('fs');
-const grade = (g, W, H, k) => { const cl = HC.makeClues(Int8Array.from(g), W, H, k); if (HC.solve(cl, { full: true }).solved) return null; const r = HC.solve(cl, { full: true, cross: 12 }); if (!r.solved) return null; return { steps: r.stats.crossSteps, chain: r.stats.maxChain, r: r.stats.rounds }; };
+const grade = (g, W, H, k) => { const cl = HC.makeClues(Int8Array.from(g), W, H, k); if (HC.solve(cl, { full: true }).solved) return null; const r = HC.solve(cl, { full: true, cross: 12 }); if (!r.solved) return null; const f = HC.solveFair(cl, 20); return { steps: r.stats.crossSteps, chain: r.stats.maxChain, r: r.stats.rounds, fair: f.solved ? { n: f.steps.length, max: Math.max(...f.steps) } : null }; };
 const LAB = JSON.parse(fs.readFileSync('lab.json', 'utf8'));
 for (const it of LAB) { const t = grade(it.g.split('').map(Number), it.W, it.H, it.k); if (!t) throw new Error('lab grid no longer qualifies'); Object.assign(it, t); delete it.left; }
 if (process.argv[2] === '--add') {

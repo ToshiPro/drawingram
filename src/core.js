@@ -257,6 +257,52 @@ function solve(cl, opts) {
   }
 }
 
+// ---------- Fair cross-checks (0.10.2) ----------
+// What the owner calls a cross-check "expected for this game": a line with exactly two arrangements left (a group that goes "here or there"),
+// one of which breaks another line after passing through a few lines. Measured in lines: the two-way line, the lines in between, the line that breaks.
+// (The older opts.cross tier accepts any refuted "what if"; its round count hides how many lines a check sweeps, so it is not a difficulty measure.)
+// every arrangement of a line that fits its clue and the current domains, up to `cap` of them (null when a clue is hidden or the search is too wide)
+function lineWays(n, dom, clue, k, cap) {
+  if (clue.cnt.some(v => v < 0)) return null;
+  const out = [], cur = new Int8Array(n), left = Array.from(clue.cnt), blocks = new Array(k).fill(0); let nodes = 0, wide = false;
+  (function rec(i, last) {
+    if (out.length >= cap || wide) return; if (++nodes > 200000) { wide = true; return; }
+    if (i === n) { for (let x = 0; x < k; x++) if (left[x] || (clue.cnt[x] >= 2 && clue.runs[x] === 2 && blocks[x] < 2)) return; out.push(Int8Array.from(cur)); return; }
+    for (let x = 0; x < k; x++) { if (!(dom[i] >> x & 1) || !left[x]) continue; const nb = x !== last; if (nb && blocks[x] >= 1 && clue.runs[x] === 1) continue;
+      left[x]--; if (nb) blocks[x]++; cur[i] = x; rec(i + 1, x); left[x]++; if (nb) blocks[x]--; }
+  })(0, -1);
+  return wide ? null : out;
+}
+const lineCells = (cl, li) => li < cl.H ? Array.from({ length: cl.W }, (_, c) => li * cl.W + c) : Array.from({ length: cl.H }, (_, r) => r * cl.W + (li - cl.H));
+// the smallest fair cross-check available on the board D, or null. Result: { line, keep, drop, lines (in between + the one that breaks), size }
+function fairCheck(cl, D, maxLines) {
+  const { W, H, k } = cl, one = (dom, li) => solve(cl, { dom, full: true, maxRounds: 1, dirty: [li] }); let best = null;
+  for (let li = 0; li < W + H; li++) {
+    const idx = lineCells(cl, li), dom = idx.map(i => D[i]); if (!dom.some(d => d & (d - 1))) continue;
+    const ways = lineWays(idx.length, dom, li < H ? cl.rows[li] : cl.cols[li - H], k, 3); if (!ways || ways.length !== 2) continue;
+    for (let w = 0; w < 2; w++) {
+      const t = Int32Array.from(D), queue = [], used = []; let st = t, broke = -1;
+      idx.forEach((i, q) => { if (t[i] !== 1 << ways[w][q]) { t[i] = 1 << ways[w][q]; queue.push(li < H ? H + q : q); } });
+      while (queue.length && used.length < 16) { // breadth-first through the crossing lines
+        const l = queue.shift(), s = one(st, l); if (s.stats.contradiction) { broke = l; break; } let ch = false;
+        for (let i = 0; i < st.length; i++) if (s.dom[i] !== st[i]) { ch = true; const l2 = l < H ? H + i % W : Math.floor(i / W); if (!queue.includes(l2)) queue.push(l2); }
+        if (ch) { used.push(l); st = s.dom; } }
+      if (broke < 0) continue;
+      const replay = lines => { let s2 = t; for (let pass = 0; pass < 4; pass++) { let any = false; for (const l of lines) { const s = one(s2, l); if (s.stats.contradiction) return true; for (let i = 0; i < s2.length; i++) if (s.dom[i] !== s2[i]) { any = true; break; } s2 = s.dom; } if (!any) break; } return one(s2, broke).stats.contradiction; };
+      let need = used.slice(); for (let q = need.length - 1; q >= 0; q--) { const tr = need.slice(0, q).concat(need.slice(q + 1)); if (replay(tr)) need = tr; } // keep only the lines the contradiction needs
+      const size = new Set(need).size + 2;
+      if (size <= maxLines && (!best || size < best.size)) best = { line: li, keep: ways[1 - w], drop: ways[w], lines: need.concat([broke]), size };
+    }
+  }
+  return best;
+}
+// whole-line logic plus fair cross-checks of at most maxLines lines. steps = the size of each check that was needed, in order
+function solveFair(cl, maxLines) {
+  let res = solve(cl, { full: true }); const steps = [];
+  while (!res.solved && !res.stats.contradiction) { const f = fairCheck(cl, res.dom, maxLines); if (!f) break; steps.push(f.size); const t = Int32Array.from(res.dom); lineCells(cl, f.line).forEach((i, q) => { t[i] = 1 << f.keep[q]; }); res = solve(cl, { dom: t, full: true }); }
+  return { solved: res.solved, dom: res.dom, steps, rounds: res.stats.rounds };
+}
+
 // ---------- Base pattern generators ----------
 function genBase(W, H, k, style, density, rnd) {
   const g = new Int8Array(W * H);
@@ -464,6 +510,6 @@ function profile(p) {
   };
 }
 
-const api = { repairPicture, compactColors, make, cluesWithHidden, DIFFS, addMystery, harden, hardScore, mulberry32, lineClue, makeClues, solve, genBase, generate, profile, countSolved, popcount, tier1Line, jointLine };
+const api = { repairPicture, compactColors, make, cluesWithHidden, DIFFS, addMystery, harden, hardScore, mulberry32, lineClue, makeClues, solve, genBase, generate, profile, countSolved, popcount, tier1Line, jointLine, lineWays, fairCheck, solveFair };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.HC = api;
 })(typeof self !== 'undefined' ? self : this);
