@@ -156,7 +156,8 @@ function jointLine(n, dom, clue, k, cap) {
 }
 
 // ---------- Grid solver ----------
-// opts.joint: allow tier 2; opts.probe: allow tier 3 (contradiction, 1 level)
+// opts.full: every line is solved exactly (all colours together) in each round; this is the line logic a player has.
+// opts.joint: allow tier 2 only when tier 1 stalls; opts.probe: allow tier 3 (contradiction, 1 level)
 function solve(cl, opts) {
   opts = opts || {};
   const { W, H, k } = cl;
@@ -183,8 +184,13 @@ function solve(cl, opts) {
       const next = new Set();
       for (const li of dirty) {
         const buf = getLine(li);
-        const r = tier1Line(lineLen(li), buf, lineClueOf(li), k);
+        let r = tier1Line(lineLen(li), buf, lineClueOf(li), k);
         if (r === false) { stats.contradiction = true; return false; }
+        if (opts.full) { // whole-line logic: every arrangement of all the colours of the line at once (what a player does when they reason on the order of the blocks)
+          const j = jointLine(lineLen(li), buf, lineClueOf(li), k, opts.cap || 40000);
+          if (j === false) { stats.contradiction = true; return false; }
+          if (j) { r += j; stats.t2Steps++; const r1 = tier1Line(lineLen(li), buf, lineClueOf(li), k); if (r1 === false) { stats.contradiction = true; return false; } r += r1; }
+        }
         if (r) { stats.t1Steps++; if (stats.rounds === 1) stats.firstRoundCells += r; putLine(li, buf, next); }
       }
       dirty = next;

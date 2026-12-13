@@ -1,5 +1,12 @@
 [
  {
+  "v": "0.9.2",
+  "notes": [
+   "Logic depth is now measured the way a player reasons: each line with all its colors together (order of the blocks, a color that must split another…), not one color at a time. Depth numbers drop a little on about half the grids; no grid changed",
+   "The fresco wall order follows the new numbers"
+  ]
+ },
+ {
   "v": "0.9.1",
   "notes": [
    "A fresco's name stays hidden until every section is solved, on the home page and its card too (shown as “Fresco n · section m”, n being its place on the wall)"
