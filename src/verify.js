@@ -28,7 +28,7 @@ function check(name, W, H, k, grid, hidden, mode) { // mode 'easy': beginner pic
 function run(quiet) {
   const res = { packs: [], paintings: [], tiles: [] }, fails = [];
   for (const pk of J('packs4.json')) pk.items.forEach((it, j) => { const c = check(`${pk.key}-${j}`, pk.W, pk.H, pk.k, it.g.split('').map(Number), it.h ? it.h.split(',').map(s => s.split('.').map(Number)) : [], pk.cross || undefined); c.group = pk.key; if (it.h || pk.myst) c.bad.push('hidden clues'); if (c.rounds !== it.r) c.bad.push(`stored depth ${it.r} != ${c.rounds}`); res.packs.push(c); });
-  [...J('paintings.json'), ...J('paintings_more.json')].filter(p => p.k <= 6).forEach((p, i) => { const c = check(`p${i} ${p.name}`, p.W, p.H, p.k, p.g.split('').map(Number)); c.group = p.W + 'x' + p.H; if (c.rounds !== p.r) c.bad.push(`stored depth ${p.r} != ${c.rounds}`); res.paintings.push(c); });
+  [...J('paintings.json'), ...J('paintings_more.json'), ...J('paintings_big.json')].filter(p => p.k <= 6).forEach((p, i) => { const c = check(`p${i} ${p.name}`, p.W, p.H, p.k, p.g.split('').map(Number)); c.group = p.W + 'x' + p.H; if (c.rounds !== p.r) c.bad.push(`stored depth ${p.r} != ${c.rounds}`); res.paintings.push(c); });
   [...J('frescoes.json'), ...J('frescoes_more.json'), ...J('frescoes_wide.json'), ...J('frescoes_portrait.json'), ...J('frescoes_wide2.json'), ...J('frescoes_portrait2.json')].filter(f => f.tiles && f.tiles.length).filter(f => !f.fails && f.tiles.every(t => t.k <= 6)).forEach((f, fi) => {
     if (f.W % 10 || f.H % 15) fails.push(`f${fi} ${f.name}: size ${f.W}x${f.H}`);
     for (let ti = 0; ti < f.W / 10 * f.H / 15; ti++) { const i0 = ti % (f.W / 10), j0 = Math.floor(ti / (f.W / 10)), sub = [];
@@ -37,7 +37,7 @@ function run(quiet) {
   res.easy = J('easy.json').map((p, i) => { const c = check(`e${i} ${p.name}`, p.W, p.H, p.k, p.g.split('').map(Number), [], 'easy'); c.group = p.W + 'x' + p.H; if (c.rounds !== p.r) c.bad.push(`stored depth ${p.r} != ${c.rounds}`); return c; });
   // colours that share a grid must be easy to tell apart (recolor.js spreads them; a little under its target is tolerated)
   const RC = require('./recolor.js'), near = (pal, pairs) => pairs.reduce((m, [i, j]) => Math.min(m, RC.dist(pal[i], pal[j])), 999);
-  [...J('paintings.json'), ...J('paintings_more.json')].forEach((p, i) => { const d = near(p.pal, RC.allPairs(p.pal.length)); if (d < RC.MIN - 2) fails.push(`p${i} ${p.name}: two colours too close (${d.toFixed(1)})`); });
+  [...J('paintings.json'), ...J('paintings_more.json'), ...J('paintings_big.json')].forEach((p, i) => { const d = near(p.pal, RC.allPairs(p.pal.length)); if (d < RC.MIN - 2) fails.push(`p${i} ${p.name}: two colours too close (${d.toFixed(1)})`); });
   J('easy.json').forEach((p, i) => { const d = near(p.pal, RC.allPairs(p.pal.length)); if (d < RC.MIN - 2) fails.push(`e${i} ${p.name}: two colours too close (${d.toFixed(1)})`); });
   [...J('frescoes.json'), ...J('frescoes_more.json'), ...J('frescoes_wide.json'), ...J('frescoes_portrait.json'), ...J('frescoes_wide2.json'), ...J('frescoes_portrait2.json')].forEach((f, i) => { const d = near(f.pal, RC.frescoPairs(f)); if (d < RC.MIN - 2) fails.push(`f${i} ${f.name}: two colours of one section too close (${d.toFixed(1)})`); });
   res.lab = J('lab.json').map((it, j) => { const grid = it.g.split('').map(Number), bad = [], key = 'lab3:' + it.W + 'x' + it.H + ':' + it.k + ':' + it.g;

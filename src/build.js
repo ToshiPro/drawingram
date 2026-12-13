@@ -7,7 +7,7 @@ const fails = require('./verify.js')(true); if (fails.length) { console.error('C
 const core = fs.readFileSync(S('core.js'), 'utf8'); if (core.includes('</script')) throw new Error('core.js must not contain </script');
 const strip = a => a.map(({ orig, pal0, ...x }) => x);
 const packs = J('packs4.json');
-const paint = strip([...J('paintings.json'), ...J('paintings_more.json')]).filter(p => p.k <= 6);
+const paint = strip([...J('paintings.json'), ...J('paintings_more.json'), ...J('paintings_big.json')]).filter(p => p.k <= 6);
 const fres = strip([...J('frescoes.json'), ...J('frescoes_more.json'), ...J('frescoes_wide.json'), ...J('frescoes_portrait.json'), ...J('frescoes_wide2.json'), ...J('frescoes_portrait2.json')].filter(f => f.tiles && f.tiles.length)) // a file whose sections are not built yet (tiles empty) is left out; it must be the last one, ids are positions.filter(f => !f.fails && f.tiles.every(t => t.k <= 6));
 const CL = J('changelog.json');
 const now = new Date(Date.now() - 5 * 3600e3); // Montreal time (EST)

@@ -540,11 +540,12 @@ const PSETS = {};
 function paintSets(bk = bookKey()) {
   if (PSETS[bk]) return PSETS[bk]; const B = BOOKS[bk], by = {}, out = []; B.forEach((p, i) => (by[p.W + ' × ' + p.H] ||= []).push(i));
   const cut = (title, part) => { const ns = Math.ceil(part.length / 12), q = Math.ceil(part.length / ns); out.push({ title, sets: Array.from({ length: ns }, (_, x) => part.slice(x * q, (x + 1) * q)) }); };
-  for (const [sz, idx] of Object.entries(by)) {
+  const area = k => k.split(' × ').reduce((a, b) => a * b, 1);
+  for (const [sz, idx] of Object.entries(by).sort((a, b) => area(a[0]) - area(b[0]))) { // smallest size first, whatever the order of the files
     if (bk === 'e') { // easy book: fewer colours first, then depth; one group per number of colours when there are enough pictures for it
       idx.sort((a, b) => B[a].k - B[b].k || (B[a].r || 0) - (B[b].r || 0) || a - b); const ks = [...new Set(idx.map(i => B[i].k))];
       if (ks.every(k => idx.filter(i => B[i].k === k).length >= 8)) for (const k of ks) cut(sz + ' · ' + k + ' colors', idx.filter(i => B[i].k === k)); else cut(sz + ' · ' + (ks.length > 1 ? ks[0] + ' to ' + ks[ks.length - 1] : ks[0]) + ' colors', idx);
-    } else { idx.sort((a, b) => (B[a].r || 0) - (B[b].r || 0) || a - b); const tiers = idx.length >= 36 ? ['Easy', 'Medium', 'Hard'] : [''], per = Math.ceil(idx.length / tiers.length); tiers.forEach((t, n) => cut(sz + (t ? ' · ' + t : ''), idx.slice(n * per, (n + 1) * per))); }
+    } else { idx.sort((a, b) => (B[a].r || 0) - (B[b].r || 0) || a - b); const tiers = idx.length >= 30 ? ['Easy', 'Medium', 'Hard'] : [''], per = Math.ceil(idx.length / tiers.length); tiers.forEach((t, n) => cut(sz + (t ? ' · ' + t : ''), idx.slice(n * per, (n + 1) * per))); }
   }
   return PSETS[bk] = out;
 }

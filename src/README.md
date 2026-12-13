@@ -74,3 +74,8 @@ Read from screen recordings (never shipped): 3 frescoes of 10×4 sections and 29
 ## 0.16: hypothesis with steps
 - `G.hyp = { steps: [{ base, undoLen, seq, n }, ...] }`, one entry per guess (`hypPush()`, `hypTop()`, `hypLv(i, v)` = which guess a cell belongs to). The ? button opens a card: add a guess on top, reject the last guess (`hypReject(steps.length - 1)`), reject all (`hypReject(0)`), approve all. Asked by the owner so that being stuck on the Expert grids can be worked through by stacked guesses instead of a single one.
 - Undo and the eraser only reach the cells of the current guess. With two or more guesses each tested cell carries the number of its guess and the ? button shows the count. The grid still cannot finish before everything is approved, and nothing of a hypothesis is saved (the save holds the board before guess 1).
+
+## 0.17: paintings at 15×15 and easy 15×20
+- `paintings5.js` → `paintings_big.json` (ids p85 and up, after `paintings.json` and `paintings_more.json`; APPEND ONLY, the script refuses to overwrite the file): hand-drawn pictures as rows of characters, 15×15 and 15×20, 2 to 5 colours, big plain shapes, depth 2 to 9. Asked by the owner after 15×20 logic grids felt brutal: "make me a bunch of easier 15x20 so I can train on bigger grids", "make paintings not random things".
+- Paintings are grouped by size (smallest first), each size sorted by depth and cut into Easy / Medium / Hard when it has 30 pictures or more.
+- Three drawings were dropped because line logic could not settle them without too many changes (Sun, Anchor, Pineapple): very symmetric pictures tend to fail.

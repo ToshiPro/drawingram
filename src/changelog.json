@@ -1,5 +1,12 @@
 [
  {
+  "v": "0.17",
+  "notes": [
+   "41 new paintings to train on bigger grids, all real pictures with big plain shapes: 22 at 15×15 (a new size, between 10×15 and 15×20) and 19 easy ones at 15×20. 2 to 5 colors, logic depth 2 to 9.",
+   "Paintings 15×20 are now split into Easy, Medium and Hard; the new ones fill Easy and part of Medium. Nothing already solved moves or is lost."
+  ]
+ },
+ {
   "v": "0.16",
   "notes": [
    "Hypothesis with steps: while testing a guess, tap ? and choose \"Add a guess\" to stack another guess on top of it, as many as you want. From there you can reject only the last guess (back to where it started, earlier guesses stay), reject them all, or approve them all.",
