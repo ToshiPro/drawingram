@@ -302,12 +302,14 @@ function paintPuzzle(i) { const p = PAINT[i]; return { id: 'p' + i, name: S.done
 function packPuzzle(pi, i) { const pk = PACKS[pi], it = pk.items[i]; return { id: pk.key + '-' + i, name: pk.name + ' · ' + (i + 1), W: pk.W, H: pk.H, k: pk.k, g: it.g, h: it.h, r: it.r, from: { t: 'pack', pi, i } }; }
 const fTiles = f => f.W / 10 * f.H / 15;
 const tileCache = {};
+// a fresco's name stays hidden until every section is solved; until then it goes by its place on the wall
+function fTileName(fi, ti) { return (fDone(fi) === fTiles(FRESCO[fi]) ? FRESCO[fi].name : 'Fresco ' + (fOrder().indexOf(fi) + 1)) + ' · section ' + (ti + 1); }
 function frescoTile(fi, ti) {
-  const key = fi + '-' + ti; if (tileCache[key]) return tileCache[key];
+  const key = fi + '-' + ti; if (tileCache[key]) { tileCache[key].name = fTileName(fi, ti); return tileCache[key]; }
   const f = FRESCO[fi], tx = f.W / 10, i = ti % tx, j = Math.floor(ti / tx);
   const sub = []; for (let y = 0; y < 15; y++) for (let x = 0; x < 10; x++) sub.push(+f.g[(j * 15 + y) * f.W + i * 10 + x]);
   const cc = HC.compactColors(sub, f.pal);
-  return tileCache[key] = { id: 'f' + fi + '-' + ti, name: f.name + ' · ' + (ti + 1), W: 10, H: 15, k: cc.k, g: cc.grid.join(''), pal: cc.pal, r: f.tiles && f.tiles[ti] ? f.tiles[ti].r : 0, from: { t: 'fresco', fi, ti } };
+  return tileCache[key] = { id: 'f' + fi + '-' + ti, name: fTileName(fi, ti), W: 10, H: 15, k: cc.k, g: cc.grid.join(''), pal: cc.pal, r: f.tiles && f.tiles[ti] ? f.tiles[ti].r : 0, from: { t: 'fresco', fi, ti } };
 }
 function puzzleById(id) {
   let m;
@@ -480,7 +482,7 @@ function showFrescoes() {
 function showFresco(fi, hiTile, sweep) {
   backStack = [showFrescoes]; galAt = fi; const f = FRESCO[fi], T = fTiles(f), tx = f.W / 10, ty = f.H / 15; cancelAnimationFrame(fresRAF);
   openList('', () => {
-    const nd = fDone(fi); $('listTitle').textContent = nd === T ? f.name + ' · ' + fmt(fTime(fi)) : 'Fresco · ' + nd + ' / ' + T;
+    const nd = fDone(fi); $('listTitle').textContent = nd === T ? f.name + ' · ' + fmt(fTime(fi)) : 'Fresco ' + (fOrder().indexOf(fi) + 1) + ' · ' + nd + ' / ' + T;
     const u = Math.min(1, innerWidth / 1032), fb = 46 * u, fm = 30 * u, top = $('listBody').getBoundingClientRect().top + $('list').scrollTop, availH = Math.max(260, innerHeight - top - 50);
     const p = Math.floor(Math.min((Math.min(innerWidth - 36, 900 * u) - 2 * (fb + fm)) / tx, (availH - 2 * (fb + fm)) / (ty * 1.5)));
     $('listBody').innerHTML = `<div class="fbig${sweep ? ' zoom' : ''}" style="--fb:${fb}px;--fm:${fm}px"><div class="pframe"><div class="pmat"><canvas id="frescoCv"></canvas></div></div></div>`;

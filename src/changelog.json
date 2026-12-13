@@ -1,5 +1,11 @@
 [
  {
+  "v": "0.9.1",
+  "notes": [
+   "A fresco's name stays hidden until every section is solved, on the home page and its card too (shown as “Fresco n · section m”, n being its place on the wall)"
+  ]
+ },
+ {
   "v": "0.9",
   "notes": [
    "6 new frescoes in the original's format, 10×4 sections (40 grids each): Alpine lake, Tropical sunset, Castle valley, Winter town, Night fair, Deep ocean",
