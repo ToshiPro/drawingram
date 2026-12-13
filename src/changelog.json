@@ -1,5 +1,11 @@
 [
  {
+  "v": "0.15.2",
+  "notes": [
+   "Finishing a painting: the button brings you back to that painting on the wall, finished, instead of jumping to the next one."
+  ]
+ },
+ {
   "v": "0.15.1",
   "notes": [
    "The 20×25 logic grids are removed too (20 grids). 15×20 is now the largest size. Anything solved or started in them is erased; nothing else changes."

@@ -705,10 +705,10 @@ function boardStr() { const b = G.hyp ? G.hyp.base : G.B; let s = ''; for (const
 function persist() { if (!G || G.won) return; if (boardStr().replace(/\./g, '') === '' && !S.cur[G.P.id]) return; S.cur[G.P.id] = { b: boardStr(), t: G.t, rb: G.rbUsed, h: G.hints, u: Date.now() }; save(); sync(G.P.id); }
 function leave(focusNext) {
   persist(); const P = G && G.P, f = P && P.from; let nx = null;
-  if (P) { nx = focusNext ? nextOf(f) : P; }
+  if (P) { nx = focusNext && !(f && f.t === 'paint') ? nextOf(f) : P; } // a finished painting: back on its own frame, to look at it before moving on (0.15.2)
   G = null; stopWipe();
   if (f && f.t === 'fresco') { showFresco(f.fi, focusNext && nx && nx.from.fi === f.fi ? nx.from.ti : -1); return; }
-  if (nx) FOCUS = { id: nx.id, hi: !!focusNext };
+  if (nx) FOCUS = { id: nx.id, hi: !!focusNext && nx !== P };
   if (f && f.t === 'pack') showPack((nx || P).from.pi); else if (f && f.t === 'paint') showPaintSet(...paintSetOf((nx || P).from.i)); else if (f && f.t === 'lab') showLab(); else goHome();
 }
 $('backBtn').onclick = () => leave(false);
