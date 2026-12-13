@@ -1,5 +1,19 @@
 [
  {
+  "v": "0.10",
+  "notes": [
+   "Every fresco was rebuilt: each section now uses 4 colors at most, like the original, and takes more deduction steps (median depth 8 instead of 5 to 6; the original's sections measure 6). A few easy sections remain.",
+   "Every painting was reworked for more deduction steps (median depth 6, was 5). Paintings keep up to 6 colors: at 4 the small pictures lose their subject.",
+   "Because these grids changed, progress on paintings and fresco sections starts over. Logic grids keep their progress.",
+   "Paintings are grouped by size and difficulty (10×15 Easy, Medium, Hard, and 15×20), in sets of 12 shown on a gallery wall.",
+   "Back button at the lower right of every selection screen.",
+   "Tapping a started or solved grid opens a card: continue or play again, or erase it. A fresco has an \"Erase this fresco\" button.",
+   "Settings: slide to erase all progress of the current profile.",
+   "New home section \"Solver test\": 10 grids with one solution that the solver cannot finish by line logic alone.",
+   "Oswald is the only font; the font picker is gone. Gear icon for settings. Logo and app icon without the black square."
+  ]
+ },
+ {
   "v": "0.9.2",
   "notes": [
    "Logic depth is now measured the way a player reasons: each line with all its colors together (order of the blocks, a color that must split another…), not one color at a time. Depth numbers drop a little on about half the grids; no grid changed",

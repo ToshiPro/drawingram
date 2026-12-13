@@ -13,11 +13,14 @@ Writes `../index.html`, `../sw.js`, `../version.json`. `manifest.webmanifest` an
 - `core.js` — puzzle engine (UMD, also usable from Node): clues (`makeClues`, `cluesWithHidden`), line-logic solver (`solve`; `{full: true}` = whole-line logic, the default `{}` = colour by colour, which the generators use and is stricter), grid generator (`make`, `harden`, `addMystery`), picture repair (`repairPicture`, `compactColors`), RNG `mulberry32`.
 - `changelog.json` — newest first; `[0].v` is the version shown in the app. **Add an entry for every release.**
 - `sw.tpl.js` — service worker template (cache name is set per build). Pages are network-first, other assets cache-first, `version.json` never cached.
-- Content (all ≤ 6 colors per grid, every grid uniquely solvable by line logic):
+- Content (all ≤ 6 colors per grid, fresco sections ≤ 4, every grid uniquely solvable by line logic):
   - `packs4.json` ← `packs4.js` (logic grid packs, 10×15 to 25×35). **Do not re-run `packs4.js`**: hardening is time-budgeted, so it would produce different grids and break saves. Add packs with `packs5.js`, which only appends packs whose key is not in the file yet.
   - `paintings.json` ← `sprites.js` + `pics.js`; `paintings_more.json` ← `sprites2.js` + `pics2.js`
   - `frescoes.json` ← `scenes.js` + `frescoes.js`; `frescoes_more.json` ← `scenes2.js` + `frescoes2.js` (pictures split into 10×15 tiles); `frescoes_wide.json` ← `scenes3.js` + `frescoes3.js` (100×60 pictures = 10×4 tiles, the original's fresco format; palette up to 10, each tile cut to 6). The three files are concatenated in that order, so fresco ids only stay valid if new files are added after the existing ones
   - Appending new items keeps saves valid. Reordering or editing existing items breaks saved progress for those ids (`p<i>`, `f<i>-<tile>`, `<packkey>-<j>`).
+- `frescoes4.js` — **rebuilds every fresco** from its drawing (`orig`), since 0.10: each 10×15 section is cut to 4 colours at most (the least important colours fold into the closest kept one), repaired until whole-line logic solves it uniquely, then deepened by nudging cells on ragged borders. Straight edges (3+ cells upright, 6+ level), 1-cell lines and details of 5 cells or fewer are never touched. `--try N` writes one fresco to `/tmp` without saving. Re-running it changes grids, so it voids fresco saves.
+- `paintings4.js` — same steps on whole paintings, keeping their colours (up to 6: at 4 the small pictures lose their subject). Keeps `orig` and the full palette `pal0` so it can be repeated. Voids painting saves.
+- `lab.js` → `lab.json` — the "Solver test" grids (ids `LAB-<j>`): one solution, proved with "what if" steps (`solve(cl, {full: true, probe: true})`), that whole-line logic alone cannot finish. The only content allowed to break the line-logic rule; shown on its own home card.
 - `redepth.js` — recomputes the stored logic depth `r` of every grid with whole-line logic (`solve(cl, {full: true})`: each line is reasoned on with all its colours together, which is what a player does). Run it after adding content. It never changes a grid.
 - `verify.js` — checks every shipped grid (size multiple of 5, ≤ 6 colors, unique line-logic solution, stored depth) and prints the depth spread per pack. `build.js` runs it and refuses to build on a failure.
 - `test/e2e.js` — Playwright smoke test (set `PLAYWRIGHT` to the module path if not installed locally).
@@ -35,3 +38,13 @@ All puzzle-screen sizes are in `--u` (1 u = 1 pt on a 1032-pt-wide iPad; `setUni
 
 ## Saves
 localStorage per profile: `drawingram.profiles`, `drawingram.save.<profileId>` (`done`, `cur` = in-progress board strings, `opts`).
+
+## Reference: the original's fresco sections
+Read from screen recordings (never shipped): 3 frescoes of 10×4 sections and 29 of 3×3, 378 sections solved. Every section uses exactly 4 colours (one has 3) and is uniquely solvable by whole-line logic. Depth: median 6, mean 6.4, 3% at 3 or less, 7% at 10 or more, max 17. Since 0.10 ours measure median 8, mean 7.9, 5% at 3 or less, 32% at 10 or more.
+
+## Menus (0.10)
+- Paintings: groups by size and difficulty (`paintSets()`: sorted by depth inside a size, cut into Easy / Medium / Hard when there are 36 or more, sets of 12 at most). Sets are views; ids stay `p<index>`.
+- Back button at the lower right of every selection screen (`.rback`), as in the original.
+- A started or solved grid opens the card (`pick()` → `openCont()`): continue / play again / erase. A fresco page has "Erase this fresco". Settings has a slide-to-confirm "erase all progress" (current profile).
+- One font (Oswald) for clues, timer and plates; the picker was removed at the owner's request.
+- 0.10 dropped saves of paintings and fresco sections once per profile (`S.opts.c10`), because those grids were rebuilt.

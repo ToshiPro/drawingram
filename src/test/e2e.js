@@ -43,7 +43,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
   await pg.evaluate(() => { const G = __cg.G; for (let i = 0; i < 30; i++) G.B[i] = G.sol[i]; }); await pg.click('#backBtn'); await pg.waitForTimeout(300); await pg.screenshot({ path: __dirname + '/shots/v3_fview.png' });
   await pg.click('[data-back]'); await pg.click('[data-back]'); await pg.waitForTimeout(200); await pg.screenshot({ path: __dirname + '/shots/v3_home2.png' });
   // settings + profile
-  await pg.click('#gearBtn'); await pg.click('[data-f="4"]'); await pg.waitForTimeout(500); await pg.screenshot({ path: __dirname + '/shots/v3_set.png' }); await pg.click('#setClose');
+  await pg.click('#gearBtn'); await pg.waitForTimeout(300); await pg.screenshot({ path: __dirname + '/shots/v3_set.png' }); await pg.click('#setClose');
   await pg.click('#profBtn'); await pg.click('[data-pick="1"]'); await pg.click('#profClose'); await pg.waitForTimeout(200); await pg.screenshot({ path: __dirname + '/shots/v3_prof.png' });
   console.log('profile b done count', await pg.evaluate(() => Object.keys(__cg.S.done).length));
   console.log('errors', errs);

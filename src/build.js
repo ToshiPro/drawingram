@@ -5,7 +5,7 @@ const ROOT = path.join(__dirname, '..'), S = f => path.join(__dirname, f);
 const J = f => fs.existsSync(S(f)) ? JSON.parse(fs.readFileSync(S(f), 'utf8')) : [];
 const fails = require('./verify.js')(true); if (fails.length) { console.error('Content check failed:\n' + fails.join('\n')); process.exit(1); } // never ship a grid that breaks the content rules
 const core = fs.readFileSync(S('core.js'), 'utf8'); if (core.includes('</script')) throw new Error('core.js must not contain </script');
-const strip = a => a.map(({ orig, ...x }) => x);
+const strip = a => a.map(({ orig, pal0, ...x }) => x);
 const packs = J('packs4.json');
 const paint = strip([...J('paintings.json'), ...J('paintings_more.json')]).filter(p => p.k <= 6);
 const fres = strip([...J('frescoes.json'), ...J('frescoes_more.json'), ...J('frescoes_wide.json')]).filter(f => !f.fails && f.tiles.every(t => t.k <= 6));
@@ -13,7 +13,7 @@ const CL = J('changelog.json');
 const now = new Date(Date.now() - 5 * 3600e3); // Montreal time (EST)
 const VER = { v: CL[0].v, d: now.toISOString().slice(5, 16).replace('T', ' '), b: Date.now().toString(36) };
 const html = fs.readFileSync(S('game3.tpl.html'), 'utf8')
-  .replace('/*CORE*/', () => core).replace('/*PACKS*/', () => JSON.stringify(packs)).replace('/*PAINTINGS*/', () => JSON.stringify(paint)).replace('/*FRESCOES*/', () => JSON.stringify(fres))
+  .replace('/*CORE*/', () => core).replace('/*PACKS*/', () => JSON.stringify(packs)).replace('/*PAINTINGS*/', () => JSON.stringify(paint)).replace('/*FRESCOES*/', () => JSON.stringify(fres)).replace('/*LAB*/', () => JSON.stringify(J('lab.json').map(({ left, ...x }) => x)))
   .replace('/*CHANGELOG*/', () => JSON.stringify(CL)).replace('/*VER*/', () => JSON.stringify(VER))
   .replace('<!--PWA-->', '<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">')
   .replace('/*SW*/', "initUpdate(); if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});");

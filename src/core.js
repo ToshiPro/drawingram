@@ -216,12 +216,13 @@ function solve(cl, opts) {
     }
     if (opts.probe) {
       // try each undecided cell/color; if assuming it leads to contradiction under tier1, eliminate it
-      for (let i = 0; i < D.length && !progressed; i++) {
+      // with opts.full a second pass follows each "what if" with whole-line logic too (slower, so only when the quick pass finds nothing)
+      for (let pass = 0; pass < (opts.full ? 2 : 1) && !progressed; pass++) for (let i = 0; i < D.length && !progressed; i++) {
         if (!(D[i] & (D[i] - 1))) continue;
         for (let x = 0; x < k; x++) {
           if (!(D[i] >> x & 1)) continue;
           const trial = Int32Array.from(D); trial[i] = 1 << x;
-          const sub = solve(cl, { dom: trial });
+          const sub = solve(cl, pass ? { dom: trial, full: true, cap: opts.cap } : { dom: trial });
           if (sub.stats.contradiction) {
             D[i] &= ~(1 << x); stats.t3Steps++; progressed = true;
             const r = Math.floor(i / W), c = i % W;
