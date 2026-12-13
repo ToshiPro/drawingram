@@ -59,3 +59,8 @@ Read from screen recordings (never shipped): 3 frescoes of 10×4 sections and 29
 - Frescoes are shown in three groups (`FGROUPS`, `fGroup`): Classic = 100×60 (10 × 4 sections), Portrait = 30×45 (3 × 3), Patchwork = the rest. Groups are views; ids stay `f<i>-<tile>`.
 - Removed at the owner's request, do not bring back: mystery packs (hidden clues), the duotone pack, the font picker, the Solver test section (0.11.1: `build.js` ships an empty list; `lab.json` / `lab.js` remain as the solver's own test set and `verify.js` still checks them).
 - Pause opens on the second tap within 3 s; a tap outside the pause menu resumes. A finished grid shows one pictogram button. A finished fresco section cannot be reopened. A grid completed in hypothesis mode waits for approval.
+
+## 0.14: mascot and phone layout
+- Cam, a chameleon, is drawn by `mascot()` in the corner above the row clues (where the original has its cat): body = colour of the brush in hand, one spot per colour of the grid that lights up when that colour's count is on the board, a blink at the end of a stroke, a tongue at the win. Pixel map in `CAM`.
+- Phone layout (tested at 440×956, iPhone 16 Pro Max): `setUnit()` scales the puzzle screen against 700×1100 instead of 1032×1376 when the screen is narrower than 700 px; `MU()` does the same for gallery frames; a block of `@media (max-width:620px)` rules tightens the selection pages.
+- Version, "What's new" and "Check for update" live in Settings; only the new-version banner stays on the home page.

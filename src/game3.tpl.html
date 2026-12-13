@@ -113,7 +113,9 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .wing .pbar{margin-top:8px}.wing .pbar i{background:var(--wc,#F2C230)}
 .wthumbs{display:flex;align-items:center;justify-content:flex-end;gap:10px;overflow:hidden;min-height:120px}
 .wthumbs canvas{display:block;flex:none;background:#F1ECE1;box-shadow:0 0 0 3px #0E0E12,0 6px 12px rgba(0,0,0,.4)}
-@media (max-width:620px){.wing{grid-template-columns:1fr}.wthumbs{justify-content:flex-start}}
+@media (max-width:620px){.wing{grid-template-columns:1fr;gap:12px;padding:16px 16px 16px 22px}.wthumbs{justify-content:flex-start;min-height:0}.wing b{font-size:32px}
+  .mhead h1{font-size:30px}.gh{font-size:23px;margin-top:26px}.gh em{font-size:19px}.strip{gap:10px;padding:10px 12px 15px 10px}.thumbs{gap:4px}.smeta{min-width:72px;font-size:20px}.smeta b{font-size:15px}
+  .logo{font-size:34px}.chip{padding:4px 10px 4px 4px;min-height:42px;font-size:15px}.chip .av{width:32px;height:32px}.gear{width:42px;height:42px}.pgrid{gap:16px 10px;justify-content:space-between}}
 .shelf{margin:18px 0 8px}
 .shelf h2{display:flex;align-items:baseline;gap:10px;margin:0 0 2px;font:900 22px/1.2 "Nunito"}
 .shelf h2 small{font-size:14px;color:var(--mut);font-weight:700}
@@ -165,7 +167,6 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
     <div id="cont"></div>
     <div class="modes" id="modes"></div>
     <div class="stats" id="stats"></div>
-    <div class="vrow"><button class="ver" id="verBtn"></button><button class="ver hide" id="updBtn">↻ Check for update</button></div>
   </div>
 </div>
 <div id="list" class="screen menu hide">
@@ -271,6 +272,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <button class="big" id="copyTimes" style="font-size:17px;min-height:50px">Copy my solving times</button>
   <div id="wipeSec"><div class="sec">Progress</div>
   <div class="slide" id="wipeAll"><div class="sfill"></div><span id="wipeTxt"></span><div class="sknob" id="wipeKnob"><svg viewBox="0 0 24 24"><path d="M6 6l6 6-6 6M13 6l6 6-6 6"/></svg></div></div></div>
+  <div class="sec">App</div>
+  <div class="vrow" style="margin-top:0"><button class="ver" id="verBtn" style="background:#3A3B43"></button><button class="ver hide" id="updBtn" style="background:#3A3B43">↻ Check for update</button></div>
   <div class="btns"><button class="pri" id="setClose">Done</button></div>
 </div></div>
 <div id="profOv" class="ov hide"><div class="dlg">
@@ -539,7 +542,7 @@ const paintSetOf = i => { const C = paintSets(); for (let c = 0; c < C.length; c
 // ---- contact strips ----
 // one strip = one set: its pictures in small (solved ones painted, the rest blank), a label and a count
 function stripHTML(id, attrs, label, done, total, frac, n) { return `<button class="strip${done === total ? ' full' : ''}" data-id="${id}" ${attrs}><div class="thumbs">${'<canvas></canvas>'.repeat(n)}</div><div class="smeta"><b>${label}</b>${done} / ${total}</div><i style="width:${100 * frac}%"></i></button>`; }
-const stripW = () => Math.min(1000, innerWidth - 36) - 32 - 120; // room for the pictures of a strip
+const stripW = () => Math.min(1000, innerWidth - 36) - 32 - (innerWidth < 700 ? 84 : 120); // room for the pictures of a strip
 const thumbH = (n, ratio, max = 92) => Math.max(18, Math.floor(Math.min(max, (stripW() - (n - 1) * 6) / n / ratio))); // ratio = width / height of one picture
 function paintMini(cv, P, h) { drawThumb(cv, P.W, P.H, P.g, palOf(P), h, stOf(P.id), S.cur[P.id] && S.cur[P.id].b); }
 // previous / next set buttons on a wall. list = every set in order, at = this one, go(i) opens another
@@ -555,7 +558,7 @@ function showPaintings() {
 function showPaintSet(ci, si) {
   const bk = bookKey(), C = paintSets()[ci], set = C.sets[si]; backStack = [() => { FOCUS = { id: 'pset' + ci + '-' + si }; showPaintings(); }];
   openList(C.title + (C.sets.length > 1 ? ' · ' + (si + 1) : ''), () => {
-    const u = Math.min(1, innerWidth / 1032), top = $('listBody').getBoundingClientRect().top + $('list').scrollTop, availH = Math.max(260, innerHeight - top - 36);
+    const u = MU(), top = $('listBody').getBoundingClientRect().top + $('list').scrollTop, availH = Math.max(260, innerHeight - top - 36);
     const fb = 38 * u, fm = 31 * u, maxH = Math.floor(Math.min(390 * u, availH - 2 * (fb + fm) - 110 * u));
     $('listBody').innerHTML = `<div class="gal" style="--fb:${fb}px;--fm:${fm}px;gap:${100 * u}px;height:${availH}px">${set.map(i => { const d = S.done[bk + i]; return `<button class="tile gitem" data-i="${i}" data-id="${bk}${i}"><div class="pframe"><div class="pmat"><canvas></canvas></div></div><div class="gplate"${d ? '' : ' style="visibility:hidden"'}>${fmt(d ? d.t : 0)}</div></button>`; }).join('')}</div>`;
     const gal = $('listBody').firstElementChild;
@@ -630,7 +633,7 @@ function showFrescoes() {
 function showFrescoWall(gi, si) {
   const sets = frescoSets()[gi], set = sets[si] || sets[0]; backStack = [() => { FOCUS = { id: 'fset' + gi + '-' + si }; showFrescoes(); }]; cancelAnimationFrame(fresRAF);
   openList(FGROUPS[gi][0] + (sets.length > 1 ? ' · ' + (si + 1) : ''), () => {
-    const u = Math.min(1, innerWidth / 1032), top = $('listBody').getBoundingClientRect().top + $('list').scrollTop, availH = Math.max(260, innerHeight - top - 36);
+    const u = MU(), top = $('listBody').getBoundingClientRect().top + $('list').scrollTop, availH = Math.max(260, innerHeight - top - 36);
     const fb = 38 * u, fm = 31 * u, maxW = 430 * u, maxH = Math.min((gi === 0 ? 330 : 430) * u, availH - 2 * (fb + fm) - 110 * u);
     $('listBody').innerHTML = `<div class="gal" style="--fb:${fb}px;--fm:${fm}px;gap:${110 * u}px;height:${availH}px">${set.map(fi => { const t = fTime(fi); return `<button class="tile gitem" data-fi="${fi}" data-id="fresco${fi}"><div class="pframe"><div class="pmat"><canvas></canvas></div></div><div class="gplate"${t < 0 ? ' style="visibility:hidden"' : ''}>${fmt(Math.max(0, t))}</div></button>`; }).join('')}</div>`;
     const gal = $('listBody').firstElementChild;
@@ -644,7 +647,7 @@ function showFresco(fi, hiTile, sweep) {
   backStack = [() => showFrescoWall(...fSetOf(fi))]; galAt = fi; const f = FRESCO[fi], T = fTiles(f), tx = f.W / 10, ty = f.H / 15; cancelAnimationFrame(fresRAF);
   openList('', () => {
     const nd = fDone(fi); $('listTitle').textContent = nd === T ? f.name + ' · ' + fmt(fTime(fi)) + ' · ' + fmt(Math.round(fTime(fi) / T)) + ' per section' : 'Fresco ' + (fOrder().indexOf(fi) + 1) + ' · ' + nd + ' / ' + T;
-    const u = Math.min(1, innerWidth / 1032), fb = 46 * u, fm = 30 * u, top = $('listBody').getBoundingClientRect().top + $('list').scrollTop, availH = Math.max(260, innerHeight - top - 50);
+    const u = innerWidth < 700 ? Math.min(.5, innerWidth / 880) : Math.min(1, innerWidth / 1032), fb = 46 * u, fm = 30 * u, top = $('listBody').getBoundingClientRect().top + $('list').scrollTop, availH = Math.max(260, innerHeight - top - 50);
     const any = Array.from({ length: T }, (_, t) => 'f' + fi + '-' + t).some(id => S.done[id] || S.cur[id]);
     const p = Math.floor(Math.min((Math.min(innerWidth - 36, 900 * u) - 2 * (fb + fm)) / tx, (availH - 2 * (fb + fm) - 150 * u) / (ty * 1.5)));
     $('listBody').innerHTML = `<div class="fbig${sweep ? ' zoom' : ''}" style="--fb:${fb}px;--fm:${fm}px"><div class="pframe"><div class="pmat"><canvas id="frescoCv"></canvas></div></div></div>${any ? '<button class="ebtn" id="fErase">Erase this fresco</button>' : ''}`;
@@ -770,7 +773,8 @@ function metrics(cs) { const ss = cs * SLOT, g = cs * CLUEK; return { ss, gw: g,
 function resize() {
   const r = $('stage').getBoundingClientRect(); DPR = devicePixelRatio || 1; CW = r.width; CH = r.height; cv.width = Math.round(CW * DPR); cv.height = Math.round(CH * DPR);
 }
-function setUnit() { document.documentElement.style.setProperty('--vh', innerHeight + 'px'); U = Math.min(1, innerWidth / 1032, innerHeight / 1376); $('play').style.setProperty('--u', U + 'px'); timerFont(); }
+function setUnit() { document.documentElement.style.setProperty('--vh', innerHeight + 'px'); const ph = innerWidth < 700; U = Math.min(1, innerWidth / (ph ? 700 : 1032), innerHeight / (ph ? 1100 : 1376)); $('play').style.setProperty('--u', U + 'px'); timerFont(); } // on a phone the bars and buttons are scaled against a narrower reference, so they stay finger-sized
+const MU = () => Math.min(1, innerWidth / (innerWidth < 700 ? 500 : 1032)); // same idea for the frames of the gallery walls
 function timerFont() { const c = document.createElement('canvas').getContext('2d'); $('timer').style.fontSize = 38.7 * U / digitRatio(c) + 'px'; }
 function fit() { if (!G) return; const { W, H } = G.P, mt = 46 * U, mb = 12.5 * U, mx = 8 * U; // the original leaves 27.5 u and lets the buttons (hanging 40 u) cover the top of the clues; here the board starts just under them
   const cs = Math.min((CW - 2 * mx) / (W + CLUEK), (CH - mt - mb) / (H + CLUEK), 70);
@@ -857,8 +861,32 @@ function render() {
       ctx.globalAlpha = .16; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.arc(x - R * .06, y - R * .1, R * .9, 0, 7, true); ctx.fill();
       ctx.globalAlpha = .2; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(x - R * .12, y - R * .4, R * .52, R * .36, 0, 0, 7); ctx.fill(); }
     ctx.globalAlpha = 1; }
+  if (mascot(gx, gy, rx - gx, by - gy, now, t, P)) anim = true;
   if (G.pulse) { if (now - G.pulse.t < PULSE_MS) anim = true; else G.pulse = null; }
   if (anim) draw();
+}
+// ---- Cam, the chameleon in the corner above the row clues (the original has its cat there) ----
+// It takes the colour of the brush in hand. Each spot on its back stands for one colour of the grid and lights up once that colour's count is on the
+// board (like a clue that hides: placed, not necessarily right). It blinks when a stroke ends, swells a little when a brush is picked, and when the
+// grid is finished it shoots its tongue across the top.  b body, s shade, 1-6 spots, e eye, p pupil, t branch
+const CAM = ['.......bbbb.......', '.....bbbbbbbb.bb..', '....bb1b2b3bbbbbb.', '...bbbbbbbbbbbeeb.', '..bbb4b5b6bbbbepbb', '.bbb.bbbbbbbbbbbbb', 'bbb...sbbbbbbbsss.', 'bb.bb..sbb..sbb...', 'bbbbb..sb...sb....', '.bbb..ttbttttbtttt', '...ttttttttttttttt'];
+const darker = (h, f) => { const n = parseInt(h.slice(1), 16); return 'rgb(' + [n >> 16, n >> 8 & 255, n & 255].map(v => Math.round(v * f)).join(',') + ')'; };
+function mascot(x0, y0, w, h, now, t, P) {
+  const px = Math.floor(Math.min(w, h) * .8 / 18); if (px < 2 || w < 40 || h < 30) return false; let anim = false;
+  const body = G.brush < 0 ? '#D5DAE0' : P[G.brush], shadeC = G.brush < 0 ? '#9AA3AD' : darker(body, .68), light = t.v > 128, edge = light ? 'rgba(0,0,0,.4)' : 'rgba(255,255,255,.45)', branch = light ? '#6B4A32' : '#A9825E';
+  const ps = G.pulse ? pulseScale(G.pulse.x, now) : 1, sc = 1 + (ps - 1) * .4, q = px * sc, X = x0 + (w - 18 * q) / 2, Y = y0 + (h - 11 * q) / 2 + q * .5;
+  // which colours have their count on the board
+  const need = new Array(G.P.k).fill(0), have = new Array(G.P.k).fill(0); for (let i = 0; i < G.sol.length; i++) { need[G.sol[i]]++; if (G.B[i] >= 0) have[G.B[i]]++; }
+  const blink = G.blink && now - G.blink < 170; if (blink) anim = true;
+  const cell = (cx, cy, c, grow = 0) => { ctx.fillStyle = c; ctx.fillRect(Math.round(X + cx * q - grow), Math.round(Y + cy * q - grow), Math.ceil(q + 2 * grow), Math.ceil(q + 2 * grow)); };
+  for (let pass = 0; pass < 2; pass++) for (let y = 0; y < CAM.length; y++) for (let x = 0; x < 18; x++) { const ch = CAM[y][x]; if (ch === '.') continue;
+    if (!pass) { if (ch !== 't') cell(x, y, edge, Math.max(1, q * .14)); continue; } // a thin contrasting edge first, so a dark body shows on a dark board
+    let c = body; if (ch === 's') c = shadeC; else if (ch === 't') c = branch; else if (ch === 'e') c = blink ? shadeC : '#FFFFFF'; else if (ch === 'p') c = blink ? shadeC : '#1B1B1B';
+    else if (ch >= '1' && ch <= '6') { const k = +ch - 1; c = k < G.P.k ? (have[k] === need[k] ? P[k] : shadeC) : body; }
+    cell(x, y, c); }
+  if (G.won && G.wonAt) { const a = (now - G.wonAt) / 420, len = a < 1 ? 1 - (1 - a) ** 3 : Math.max(0, 1 - (a - 1) * 2.2); if (a < 1.46) anim = true; // tongue out fast, back in slower
+    const L = Math.round(len * Math.min(26, (CW - X) / q - 20)); ctx.fillStyle = '#F2788F'; if (L > 0) { ctx.fillRect(Math.round(X + 17 * q), Math.round(Y + 5.3 * q), Math.ceil(L * q), Math.ceil(q * .7)); ctx.fillRect(Math.round(X + (17 + L) * q - q * .3), Math.round(Y + 4.8 * q), Math.ceil(q * 1.6), Math.ceil(q * 1.7)); } }
+  return anim;
 }
 // picking a colour: its clues swell to 1.31 in 4 frames, then ease back over 8
 const PULSE_UP = 4 * FR, PULSE_MS = 12 * FR;
@@ -929,7 +957,7 @@ function extendStroke(p) { // free path: every cell the finger crosses
   for (let s = 1; s <= n; s++) { const i = cellAt(a.x + dx * s / n, a.y + dy * s / n); if (i >= 0) { const before = stroke.ch.size; addCell(i); if (stroke.ch.size !== before) any = true; } }
   stroke.last = p; if (Math.hypot(dx, dy) > 2) stroke.young = false; if (any) { updateStatus(); draw(); }
 }
-function commitStroke() { if (!stroke) return; if (stroke.ch.size) { for (const [i, old] of stroke.ch) G.undo.push([[i, old, G.B[i]]]); afterChange(); } stroke = null; }
+function commitStroke() { if (!stroke) return; if (stroke.ch.size) { G.blink = performance.now(); for (const [i, old] of stroke.ch) G.undo.push([[i, old, G.B[i]]]); afterChange(); } stroke = null; }
 function revertStroke() { if (!stroke) return; for (const [i, old] of stroke.ch) { G.B[i] = old; G.grow.delete(i); G.fade.delete(i); } stroke = null; G.bub = []; updateStatus(); draw(); }
 // a grid completed while testing a hypothesis is not finished yet: the player still has to approve it (0.10.4)
 function afterChange() { updateStatus(); draw(); persist(); if (isSolved() && !G.hyp) win(false); }
@@ -1011,7 +1039,7 @@ let toastT = 0; function toast(m) { const el = $('toast'); if (!m) { el.classLis
 
 // ---------- win ----------
 function win(silent) {
-  G.won = true; G.hypMark = null; const id = G.P.id, prev = S.done[id]; S.done[id] = { t: prev ? Math.min(prev.t, G.t) : G.t }; delete S.cur[id]; save(); sync(id); draw();
+  G.won = true; G.wonAt = performance.now(); G.hypMark = null; const id = G.P.id, prev = S.done[id]; S.done[id] = { t: prev ? Math.min(prev.t, G.t) : G.t }; delete S.cur[id]; save(); sync(id); draw();
   const w = Math.min(240, innerWidth - 80), h = Math.min(w * G.P.H / G.P.W, innerHeight * .45);
   drawThumb($('winCv'), G.P.W, G.P.H, Array.from(G.sol).join(''), pal(), h, 'done');
   $('wTitle').textContent = G.P.from && G.P.from.t === 'paint' ? BOOKS[G.P.from.bk || 'p'][G.P.from.i].name : 'Painted!'; $('wTime').textContent = fmt(G.t); $('wDepth').textContent = G.P.r || '–';

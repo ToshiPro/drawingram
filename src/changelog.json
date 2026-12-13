@@ -1,5 +1,13 @@
 [
  {
+  "v": "0.14",
+  "notes": [
+   "Meet Cam, the chameleon in the corner above the row clues. It takes the color of the brush in your hand; each spot on its back lights up when that color's count is on the board; it blinks when you finish a stroke and shoots its tongue when the grid is done.",
+   "The game now fits a phone: bars, buttons, gallery frames and selection pages are sized for a screen like the iPhone 16 Pro Max.",
+   "The version, \"What's new\" and \"Check for update\" moved from the home page to Settings. The banner announcing a new version still shows on the home page."
+  ]
+ },
+ {
   "v": "0.13",
   "notes": [
    "New selection pages. Every set is shown as a strip of its own pictures: the ones you finished appear, the others stay blank, so progress reads at a glance.",
