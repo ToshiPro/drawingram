@@ -298,9 +298,9 @@ function fairCheck(cl, D, maxLines) {
 }
 // whole-line logic plus fair cross-checks of at most maxLines lines. steps = the size of each check that was needed, in order
 function solveFair(cl, maxLines) {
-  let res = solve(cl, { full: true }); const steps = [];
-  while (!res.solved && !res.stats.contradiction) { const f = fairCheck(cl, res.dom, maxLines); if (!f) break; steps.push(f.size); const t = Int32Array.from(res.dom); lineCells(cl, f.line).forEach((i, q) => { t[i] = 1 << f.keep[q]; }); res = solve(cl, { dom: t, full: true }); }
-  return { solved: res.solved, dom: res.dom, steps, rounds: res.stats.rounds };
+  let res = solve(cl, { full: true }), rounds = res.stats.rounds; const steps = [], first = countSolved(res.dom); // first = cells known when line logic first stalls
+  while (!res.solved && !res.stats.contradiction) { const f = fairCheck(cl, res.dom, maxLines); if (!f) break; steps.push(f.size); const t = Int32Array.from(res.dom); lineCells(cl, f.line).forEach((i, q) => { t[i] = 1 << f.keep[q]; }); res = solve(cl, { dom: t, full: true }); rounds += res.stats.rounds; }
+  return { solved: res.solved, dom: res.dom, steps, rounds, first };
 }
 
 // ---------- Base pattern generators ----------

@@ -1,5 +1,19 @@
 [
  {
+  "v": "0.11",
+  "notes": [
+   "Profiles have a level. Aurore is set to Easy: only small paintings, 5×5 then 5×10, 10×10 and 10×15, 2 colors at first and never more than 4. 246 of them, in their own book. No frescoes or logic grids on an Easy profile. The level can be switched in the profile list.",
+   "New Expert logic packs (10×15 and 15×20, 4 colors): deep grids that need 1 to 3 cross-checks, each on a line with two options left and through 4 lines at most, late in the grid.",
+   "Frescoes are split in three groups: Classic (10 × 4 sections), Portrait (3 × 3) and Patchwork (other formats).",
+   "The duotone pack is removed (15 grids, and any progress on them).",
+   "Pause opens on the second tap within 3 seconds. A tap outside the pause menu resumes the game.",
+   "A finished fresco section can no longer be opened again.",
+   "A finished grid shows one button, with a check mark.",
+   "The timer and back arrow turn dark when the bar is white or cream.",
+   "Settings: \"Copy my solving times\" puts every finished grid's time and depth on the clipboard. A finished fresco shows its average time per section."
+  ]
+ },
+ {
   "v": "0.10.4",
   "notes": [
    "Hypothesis: a grid completed while testing no longer finishes by itself. It finishes once the hypothesis is approved."
