@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Drawingram">
 <meta name="theme-color" content="#1C1D22" id="themeMeta">
 <title>Drawingram</title>
-<meta name="claude:search" content="Drawingram is a color nonogram logic puzzle game. Each row and column gives how many cells of each color it holds and whether they form one run; you paint the grid until every cell is colored. Pixel paintings, large frescoes split into 10×15 grids, logic grids up to 20×25, hypothesis mode, a line-reveal brush, profiles with separate saves.">
+<meta name="claude:search" content="Drawingram is a color nonogram logic puzzle game. Each row and column gives how many cells of each color it holds and whether they form one run; you paint the grid until every cell is colored. Pixel paintings, large frescoes split into 10×15 grids, logic grids up to 15×20, hypothesis mode, a line-reveal brush, profiles with separate saves.">
 <!--PWA-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -344,6 +344,7 @@ function normOpts() { S.opts.bg ??= 2; S.opts.font = DEF_FONT; if (!S.opts.c10) 
   if (!S.opts.d11) { for (const o of [S.done, S.cur]) for (const id of Object.keys(o)) if (GONE2.test(id)) delete o[id]; S.opts.d11 = 1; try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} }
   if (!S.opts.l111) { for (const o of [S.done, S.cur]) for (const id of Object.keys(o)) if (GONE3.test(id)) delete o[id]; S.opts.l111 = 1; try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} } // 0.11.1: Solver test removed
   if (!S.opts.g15) { for (const o of [S.done, S.cur]) for (const id of Object.keys(o)) if (/^L-(25[sh]|20h)-\d+$/.test(id)) delete o[id]; S.opts.g15 = 1; try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} } // 0.15: the 25×35 and 20×30 packs removed (too big to play, even on the iPad); 20×25 is the largest size
+  if (!S.opts.g151) { for (const o of [S.done, S.cur]) for (const id of Object.keys(o)) if (/^L-20s-\d+$/.test(id)) delete o[id]; S.opts.g151 = 1; try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} } // 0.15.1: the 20×25 pack removed too; 15×20 is the largest size
   if (!S.opts.w121) { for (const o of [S.done, S.cur]) for (const id of Object.keys(o)) { const m = /^f(\d+)-\d+$/.exec(id); if (m && +m[1] >= 142 && +m[1] <= 181) delete o[id]; } S.opts.w121 = 1; try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} } } // 0.12.1: the 40 classic frescoes of 0.12 were redrawn
 let S = load(); normOpts();
 let saveT = 0; function save() { clearTimeout(saveT); const k = skey(), data = JSON.stringify(S); saveT = setTimeout(() => { try { localStorage.setItem(k, data); } catch (e) {} }, 200); }
@@ -456,7 +457,7 @@ function renderHome() {
   const next = (ids, n) => { const f = Math.max(0, ids.findIndex(id => !S.done[id])); return ids.slice(Math.max(0, Math.min(ids.length - n, f - 1)), Math.max(0, Math.min(ids.length - n, f - 1)) + n); };
   const pIds = paintSets().flatMap(c => c.sets.flat()).map(i => bk + i), fNext = FGROUPS.map((_, gi) => { const a = frescoSets()[gi].flat(); return a.find(fi => fDone(fi) && !fFull(fi)) ?? a.find(fi => !fFull(fi)) ?? a[0]; }).filter(fi => fi != null);
   const gIds = PACKS.flatMap(p => p.items.map((_, j) => p.key + '-' + j));
-  const wings = [['paint', 'Paintings', ez ? 'Small pictures, from 5×5 up to 10×15.' : 'Pictures to uncover, one grid each.', pDone, BK.length, 'paintings', '#E8433F'], ['fresco', 'Frescoes', 'Big pictures, one section at a time.', FRESCO.filter((_, fi) => fFull(fi)).length, FRESCO.length, `frescoes, ${fD} of ${fT} sections`, '#3D63C8'], ['grids', 'Logic grids', 'No picture, only logic. Up to 20×25.', gD, gT, 'grids', '#3FA65A']].filter(c => c[4] && (!ez || c[0] === 'paint'));
+  const wings = [['paint', 'Paintings', ez ? 'Small pictures, from 5×5 up to 10×15.' : 'Pictures to uncover, one grid each.', pDone, BK.length, 'paintings', '#E8433F'], ['fresco', 'Frescoes', 'Big pictures, one section at a time.', FRESCO.filter((_, fi) => fFull(fi)).length, FRESCO.length, `frescoes, ${fD} of ${fT} sections`, '#3D63C8'], ['grids', 'Logic grids', 'No picture, only logic. Up to 15×20.', gD, gT, 'grids', '#3FA65A']].filter(c => c[4] && (!ez || c[0] === 'paint'));
   $('modes').className = 'wings'; $('modes').style.gridTemplateColumns = '';
   $('modes').innerHTML = wings.map(([k, t, d, a, b, unit, col]) => `<button class="wing" data-m="${k}" style="--wc:${col}"><div><b>${t}</b><span class="wd">${d}</span><div class="pbar"><i style="width:${b ? 100 * a / b : 0}%"></i></div><div class="cnt">${a} / ${b} <small>${unit}</small></div></div><div class="wthumbs"></div></button>`).join('');
   $('modes').querySelectorAll('.wing').forEach(b => { const box = b.querySelector('.wthumbs'), add = () => box.appendChild(document.createElement('canvas'));

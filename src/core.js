@@ -518,7 +518,7 @@ function profile(p) {
 //  4. a line read with more crossing lines (a cell where its row and its column leave one common colour is the same kind of step);
 //  5. a fair cross-check: a line with two arrangements left, one of which breaks another line.
 // Result: { type: 'line' | 'cross', line, also: [lines], cells: [[cell, colour], ...] } or null when line logic and cross-checks both stall.
-// Lines are numbered rows first (0..H-1), then columns (H..H+W-1). The all-colours passes are the slow part (up to half a second on a 20×25 with 6 colours).
+// Lines are numbered rows first (0..H-1), then columns (H..H+W-1). The all-colours passes are the slow part (about a tenth of a second at worst on a 15×20 with 6 colours).
 function hint(cl, B) {
   const { W, H, k } = cl, N = W * H, nL = W + H, all = (1 << k) - 1, fixed = d => !(d & (d - 1)), bit = d => 31 - Math.clz32(d);
   const D0 = new Int32Array(N); for (let i = 0; i < N; i++) D0[i] = B[i] >= 0 ? 1 << B[i] : all;

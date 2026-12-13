@@ -1,5 +1,11 @@
 [
  {
+  "v": "0.15.1",
+  "notes": [
+   "The 20×25 logic grids are removed too (20 grids). 15×20 is now the largest size. Anything solved or started in them is erased; nothing else changes."
+  ]
+ },
+ {
   "v": "0.15",
   "notes": [
    "Hint: the bulb in the top bar shows where the next logical step is (the row or column in yellow, and in blue the lines it has to be read with). A second tap shows the cells. If a cell on the board is wrong, it points to that first. The number of hints used is shown on the button and on the finished card.",
