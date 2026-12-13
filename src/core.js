@@ -510,6 +510,53 @@ function profile(p) {
   };
 }
 
-const api = { repairPicture, compactColors, make, cluesWithHidden, DIFFS, addMystery, harden, hardScore, mulberry32, lineClue, makeClues, solve, genBase, generate, profile, countSolved, popcount, tier1Line, jointLine, lineWays, fairCheck, solveFair };
+// ---------- Hint: the next logical step from a board (0.15) ----------
+// B: the player's board (-1 = empty); every painted cell must be right. Looks for the step that is easiest to see, in this order:
+//  1. one line, one colour at a time, fixes a cell (the line where the largest share of the empty cells gets fixed wins);
+//  2. the same with what one or two crossing lines still allow;
+//  3. one line with all its colours read together;
+//  4. a line read with more crossing lines (a cell where its row and its column leave one common colour is the same kind of step);
+//  5. a fair cross-check: a line with two arrangements left, one of which breaks another line.
+// Result: { type: 'line' | 'cross', line, also: [lines], cells: [[cell, colour], ...] } or null when line logic and cross-checks both stall.
+// Lines are numbered rows first (0..H-1), then columns (H..H+W-1). The all-colours passes are the slow part (up to half a second on a 20×25 with 6 colours).
+function hint(cl, B) {
+  const { W, H, k } = cl, N = W * H, nL = W + H, all = (1 << k) - 1, fixed = d => !(d & (d - 1)), bit = d => 31 - Math.clz32(d);
+  const D0 = new Int32Array(N); for (let i = 0; i < N; i++) D0[i] = B[i] >= 0 ? 1 << B[i] : all;
+  const cross = (li, q) => li < H ? H + q : q;
+  const idxOf = []; for (let li = 0; li < nL; li++) idxOf.push(lineCells(cl, li));
+  const open = []; for (let li = 0; li < nL; li++) if (idxOf[li].some(i => B[i] < 0)) open.push(li);
+  const first = [[], []]; // what each line gives on its own, kept so the second all-colours run does not pay for it twice
+  function run(full, maxRound) {
+    const one = (dom, li) => solve(cl, { dom, full, maxRounds: 1, dirty: [li] }), own = first[+full];
+    let D = Int32Array.from(D0), dirty = new Set(open);
+    for (let round = 1; round <= maxRound; round++) {
+      const next = Int32Array.from(D), cands = [];
+      for (const li of open) { if (!dirty.has(li)) continue; const idx = idxOf[li], cells = []; let ld;
+        if (round === 1 && own[li]) ld = own[li]; else { const s = one(D, li); if (s.stats.contradiction) return { bad: true }; ld = idx.map(i => s.dom[i]); if (round === 1) own[li] = ld; }
+        idx.forEach((i, q) => { next[i] &= ld[q]; if (B[i] < 0 && fixed(ld[q])) cells.push([i, bit(ld[q])]); });
+        if (cells.length) { const sup = []; if (round > 1) idx.forEach((i, q) => { if (B[i] < 0 && D[i] !== own[li][q]) sup.push(cross(li, q)); }); cands.push({ line: li, cells, sup, share: cells.length / idx.filter(i => B[i] < 0).length }); } }
+      if (cands.length && round === 1) { cands.sort((a, b) => b.share - a.share || b.cells.length - a.cells.length); return { pick: { type: 'line', line: cands[0].line, also: [], cells: cands[0].cells } }; }
+      if (cands.length) { // keep only the crossing lines the step needs, on the few most promising lines
+        cands.sort((a, b) => a.sup.length - b.sup.length || b.share - a.share); let pick = null;
+        for (const c of cands.slice(0, 6)) { const idx = idxOf[c.line]; let need = c.sup.slice();
+          const ok = S => { const t = Int32Array.from(D0); idx.forEach((i, q) => { t[i] = S.includes(cross(c.line, q)) ? D[i] : own[c.line][q]; }); const s = one(t, c.line); return !s.stats.contradiction && c.cells.every(([i]) => fixed(s.dom[i])); };
+          if (ok(need)) for (let q = need.length - 1; q >= 0; q--) { const tr = need.slice(0, q).concat(need.slice(q + 1)); if (ok(tr)) need = tr; }
+          if (!pick || need.length < pick.also.length || (need.length === pick.also.length && c.cells.length > pick.cells.length)) pick = { type: 'line', line: c.line, also: need, cells: c.cells }; }
+        return { pick }; }
+      // a cell where its row and its column each leave a single common colour
+      for (let i = 0; i < N; i++) if (B[i] < 0 && next[i] && fixed(next[i])) return { pick: { type: 'line', line: Math.floor(i / W), also: [H + i % W], cells: [[i, bit(next[i])]] } };
+      dirty = new Set(); for (let i = 0; i < N; i++) if (next[i] !== D[i]) { dirty.add(Math.floor(i / W)); dirty.add(H + i % W); }
+      if (!dirty.size) return { stall: D }; D = next;
+    }
+    return { stall: D };
+  }
+  const a = run(false, 80); if (a.bad) return null; if (a.pick && a.pick.also.length <= 2) return a.pick;
+  const b = run(true, 1); if (b.bad) return null; if (b.pick) return b.pick; if (a.pick) return a.pick;
+  const c = run(true, 80); if (c.bad) return null; if (c.pick) return c.pick;
+  const f = fairCheck(cl, c.stall, 99); if (!f) return null;
+  return { type: 'cross', line: f.line, also: Array.from(new Set(f.lines)).filter(l => l !== f.line), cells: idxOf[f.line].map((i, q) => [i, f.keep[q]]).filter(([i]) => B[i] < 0) };
+}
+
+const api = { repairPicture, compactColors, make, cluesWithHidden, DIFFS, addMystery, harden, hardScore, mulberry32, lineClue, makeClues, solve, genBase, generate, profile, countSolved, popcount, tier1Line, jointLine, lineWays, fairCheck, solveFair, hint };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.HC = api;
 })(typeof self !== 'undefined' ? self : this);

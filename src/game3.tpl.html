@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Drawingram">
 <meta name="theme-color" content="#1C1D22" id="themeMeta">
 <title>Drawingram</title>
-<meta name="claude:search" content="Drawingram is a color nonogram logic puzzle game. Each row and column gives how many cells of each color it holds and whether they form one run; you paint the grid until every cell is colored. Pixel paintings, large frescoes split into 10×15 grids, logic grids up to 25×35, hypothesis mode, a line-reveal brush, profiles with separate saves.">
+<meta name="claude:search" content="Drawingram is a color nonogram logic puzzle game. Each row and column gives how many cells of each color it holds and whether they form one run; you paint the grid until every cell is colored. Pixel paintings, large frescoes split into 10×15 grids, logic grids up to 20×25, hypothesis mode, a line-reveal brush, profiles with separate saves.">
 <!--PWA-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -191,7 +191,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #play.lite #timer{color:#2B2B33;text-shadow:none}#play.lite .top .back svg{stroke:#2B2B33}
 .tb.on{background:#F4F4F4}
 .tb.arm{box-shadow:0 0 0 calc(5 * var(--u)) #F04A4A,0 calc(2 * var(--u)) calc(4 * var(--u)) rgba(0,0,0,.35)}
-.tb[disabled]{opacity:.45}
+.tb[disabled]{opacity:.45}.tb.busy svg{animation:busy .5s ease-in-out infinite alternate}@keyframes busy{to{opacity:.35}}
+@media (max-width:520px){.tb{width:calc(72 * var(--u));height:calc(72 * var(--u))}.tbs{gap:calc(6 * var(--u));bottom:calc(-33 * var(--u))}.tb .q{font-size:calc(60 * var(--u))}}
 .tb .q{font:900 calc(72 * var(--u))/1 "Nunito",sans-serif;color:#2FA8E8;text-shadow:0 calc(2 * var(--u)) 0 rgba(0,0,0,.25)}
 .tb em{position:absolute;right:calc(2 * var(--u));bottom:calc(2 * var(--u));min-width:calc(34 * var(--u));height:calc(34 * var(--u));font:var(--nw) calc(22 * var(--u))/calc(34 * var(--u)) var(--nf),sans-serif;font-style:normal;background:#2E2E2E;color:#fff;border-radius:calc(17 * var(--u));padding:0 calc(5 * var(--u));text-align:center}
 #stage{flex:1;position:relative;overflow:hidden}
@@ -213,6 +214,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
     <button class="back" id="backBtn" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div id="timer">00:00</div>
     <div class="tbs">
+    <button class="tb" id="hintBtn" aria-label="Hint: show the next logical step"><svg viewBox="0 0 32 32"><path d="M16 3.5a9.2 9.2 0 0 0-5.6 16.5c1 .8 1.6 1.8 1.6 3h8c0-1.2.6-2.2 1.6-3A9.2 9.2 0 0 0 16 3.5z" fill="#FFD60A"/><path d="M13.2 13.5l2.8 3 2.8-3" fill="none" stroke="#B98A00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="12" y="24.4" width="8" height="2.6" rx="1.3" fill="#D9D9D9"/><rect x="13.2" y="28" width="5.6" height="2.3" rx="1.15" fill="#BDBDBD"/></svg><em id="hintCount" class="hide">0</em></button>
     <button class="tb" id="bgBtn" aria-label="Background shade"><svg viewBox="0 0 32 32"><rect x="5" y="5" width="11" height="11" fill="#D9D9D9"/><rect x="16" y="5" width="11" height="11" fill="#8C8C8C"/><rect x="5" y="16" width="11" height="11" fill="#111"/><rect x="16" y="16" width="11" height="11" fill="#555"/></svg></button>
     <button class="tb" id="rbBtn" aria-label="Rainbow brush: reveal a row and column"><svg viewBox="0 0 32 32"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E8433F"/><stop offset=".25" stop-color="#F6B634"/><stop offset=".5" stop-color="#52C15A"/><stop offset=".75" stop-color="#3F8FE8"/><stop offset="1" stop-color="#A75BE0"/></linearGradient></defs><path d="M4 22c2-6 7-11 13-12l4 4c-1 6-6 11-12 13z" fill="url(#rg)"/><path d="M17 10l5-5 5 5-5 5z" fill="#C9C9C9"/><path d="M22 5l3-3 5 5-3 3z" fill="#E59A55"/></svg><em id="rbCount" class="hide">0</em></button>
     <button class="tb" id="hypBtn" aria-label="Hypothesis"><span class="q">?</span></button>
@@ -295,7 +297,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </div></div>
 <div id="winOv" class="ov hide"><div class="dlg" style="text-align:center">
   <h2 id="wTitle">Painted!</h2><canvas id="winCv"></canvas>
-  <div class="stat"><div><b id="wTime"></b>time</div><div><b id="wDepth"></b>logic depth</div></div>
+  <div class="stat"><div><b id="wTime"></b>time</div><div><b id="wDepth"></b>logic depth</div><div id="wHintBox"><b id="wHints"></b>hints</div></div>
 </div><button class="rback okr" id="wBack" aria-label="Done"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
 
 <script id="core">/*CORE*/</script>
@@ -341,6 +343,7 @@ function normOpts() { S.opts.bg ??= 2; S.opts.font = DEF_FONT; if (!S.opts.c10) 
   if (!S.opts.m103) { for (const o of [S.done, S.cur]) for (const id of Object.keys(o)) if (GONE.test(id)) delete o[id]; S.opts.m103 = 1; try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} }
   if (!S.opts.d11) { for (const o of [S.done, S.cur]) for (const id of Object.keys(o)) if (GONE2.test(id)) delete o[id]; S.opts.d11 = 1; try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} }
   if (!S.opts.l111) { for (const o of [S.done, S.cur]) for (const id of Object.keys(o)) if (GONE3.test(id)) delete o[id]; S.opts.l111 = 1; try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} } // 0.11.1: Solver test removed
+  if (!S.opts.g15) { for (const o of [S.done, S.cur]) for (const id of Object.keys(o)) if (/^L-(25[sh]|20h)-\d+$/.test(id)) delete o[id]; S.opts.g15 = 1; try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} } // 0.15: the 25×35 and 20×30 packs removed (too big to play, even on the iPad); 20×25 is the largest size
   if (!S.opts.w121) { for (const o of [S.done, S.cur]) for (const id of Object.keys(o)) { const m = /^f(\d+)-\d+$/.exec(id); if (m && +m[1] >= 142 && +m[1] <= 181) delete o[id]; } S.opts.w121 = 1; try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} } } // 0.12.1: the 40 classic frescoes of 0.12 were redrawn
 let S = load(); normOpts();
 let saveT = 0; function save() { clearTimeout(saveT); const k = skey(), data = JSON.stringify(S); saveT = setTimeout(() => { try { localStorage.setItem(k, data); } catch (e) {} }, 200); }
@@ -453,7 +456,7 @@ function renderHome() {
   const next = (ids, n) => { const f = Math.max(0, ids.findIndex(id => !S.done[id])); return ids.slice(Math.max(0, Math.min(ids.length - n, f - 1)), Math.max(0, Math.min(ids.length - n, f - 1)) + n); };
   const pIds = paintSets().flatMap(c => c.sets.flat()).map(i => bk + i), fNext = FGROUPS.map((_, gi) => { const a = frescoSets()[gi].flat(); return a.find(fi => fDone(fi) && !fFull(fi)) ?? a.find(fi => !fFull(fi)) ?? a[0]; }).filter(fi => fi != null);
   const gIds = PACKS.flatMap(p => p.items.map((_, j) => p.key + '-' + j));
-  const wings = [['paint', 'Paintings', ez ? 'Small pictures, from 5×5 up to 10×15.' : 'Pictures to uncover, one grid each.', pDone, BK.length, 'paintings', '#E8433F'], ['fresco', 'Frescoes', 'Big pictures, one section at a time.', FRESCO.filter((_, fi) => fFull(fi)).length, FRESCO.length, `frescoes, ${fD} of ${fT} sections`, '#3D63C8'], ['grids', 'Logic grids', 'No picture, only logic. Up to 25×35.', gD, gT, 'grids', '#3FA65A']].filter(c => c[4] && (!ez || c[0] === 'paint'));
+  const wings = [['paint', 'Paintings', ez ? 'Small pictures, from 5×5 up to 10×15.' : 'Pictures to uncover, one grid each.', pDone, BK.length, 'paintings', '#E8433F'], ['fresco', 'Frescoes', 'Big pictures, one section at a time.', FRESCO.filter((_, fi) => fFull(fi)).length, FRESCO.length, `frescoes, ${fD} of ${fT} sections`, '#3D63C8'], ['grids', 'Logic grids', 'No picture, only logic. Up to 20×25.', gD, gT, 'grids', '#3FA65A']].filter(c => c[4] && (!ez || c[0] === 'paint'));
   $('modes').className = 'wings'; $('modes').style.gridTemplateColumns = '';
   $('modes').innerHTML = wings.map(([k, t, d, a, b, unit, col]) => `<button class="wing" data-m="${k}" style="--wc:${col}"><div><b>${t}</b><span class="wd">${d}</span><div class="pbar"><i style="width:${b ? 100 * a / b : 0}%"></i></div><div class="cnt">${a} / ${b} <small>${unit}</small></div></div><div class="wthumbs"></div></button>`).join('');
   $('modes').querySelectorAll('.wing').forEach(b => { const box = b.querySelector('.wthumbs'), add = () => box.appendChild(document.createElement('canvas'));
@@ -689,15 +692,16 @@ function start(P) {
   const cl = HC.cluesWithHidden({ W: P.W, H: P.H, k: P.k, grid: Array.from(sol), hidden });
   const B = new Int8Array(P.W * P.H).fill(-1), cur = S.cur[P.id];
   if (cur && cur.b && cur.b.length === B.length) for (let i = 0; i < B.length; i++) B[i] = cur.b[i] === '.' ? -1 : +cur.b[i];
-  G = { P, sol, cl, B, undo: [], t: cur ? cur.t : 0, brush: 0, won: false, bub: [], grow: new Map(), fade: new Map(), can: new Map(), status: null, hyp: null, hypMark: null, rb: false, rbUsed: cur ? cur.rb || 0 : 0 };
-  close('winOv'); show('play'); applyShade(); buildBrushes(); resize(); fit(); setBrush(0); setHyp(); $('timer').textContent = fmt(G.t);
-  $('rbCount').textContent = G.rbUsed; $('rbCount').classList.toggle('hide', !G.rbUsed);
+  G = { P, sol, cl, B, undo: [], t: cur ? cur.t : 0, brush: 0, won: false, bub: [], grow: new Map(), fade: new Map(), can: new Map(), status: null, hyp: null, hypMark: null, rb: false, rbUsed: cur ? cur.rb || 0 : 0, hint: null, hints: cur ? cur.h || 0 : 0 };
+  close('winOv'); show('play'); applyShade(); buildBrushes(); resize(); fit(); setBrush(0); setHyp(); showTime();
+  $('rbCount').textContent = G.rbUsed; $('rbCount').classList.toggle('hide', !G.rbUsed); hintBadge();
   G.needZoom = V.cs < 18; updateStatus(); draw();
   if (G.needZoom && !S.opts.zoom) setTimeout(() => toast('Bigger than this screen: pinch to zoom'), 400);
   if (isSolved()) win(true);
 }
+function showTime() { const el = $('timer'), s = fmt(G.t), n = el.textContent.length; el.textContent = s; if (s.length !== n) timerFont(); }
 function boardStr() { const b = G.hyp ? G.hyp.base : G.B; let s = ''; for (const v of b) s += v < 0 ? '.' : v; return s; }
-function persist() { if (!G || G.won) return; if (boardStr().replace(/\./g, '') === '' && !S.cur[G.P.id]) return; S.cur[G.P.id] = { b: boardStr(), t: G.t, rb: G.rbUsed, u: Date.now() }; save(); sync(G.P.id); }
+function persist() { if (!G || G.won) return; if (boardStr().replace(/\./g, '') === '' && !S.cur[G.P.id]) return; S.cur[G.P.id] = { b: boardStr(), t: G.t, rb: G.rbUsed, h: G.hints, u: Date.now() }; save(); sync(G.P.id); }
 function leave(focusNext) {
   persist(); const P = G && G.P, f = P && P.from; let nx = null;
   if (P) { nx = focusNext ? nextOf(f) : P; }
@@ -707,7 +711,7 @@ function leave(focusNext) {
   if (f && f.t === 'pack') showPack((nx || P).from.pi); else if (f && f.t === 'paint') showPaintSet(...paintSetOf((nx || P).from.i)); else if (f && f.t === 'lab') showLab(); else goHome();
 }
 $('backBtn').onclick = () => leave(false);
-setInterval(() => { if (G && !G.won && !document.hidden && !$('play').classList.contains('hide') && $('pauseOv').classList.contains('hide') && $('setOv').classList.contains('hide')) { G.t++; $('timer').textContent = fmt(G.t); if (G.t % 10 === 0) persist(); } }, 1000);
+setInterval(() => { if (G && !G.won && !document.hidden && !$('play').classList.contains('hide') && $('pauseOv').classList.contains('hide') && $('setOv').classList.contains('hide')) { G.t++; showTime(); if (G.t % 10 === 0) persist(); } }, 1000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { persist(); flush(); } });
 addEventListener('pagehide', () => { persist(); flush(); });
 
@@ -775,7 +779,7 @@ function resize() {
 }
 function setUnit() { document.documentElement.style.setProperty('--vh', innerHeight + 'px'); const ph = innerWidth < 700; U = Math.min(1, innerWidth / (ph ? 700 : 1032), innerHeight / (ph ? 1100 : 1376)); $('play').style.setProperty('--u', U + 'px'); timerFont(); } // on a phone the bars and buttons are scaled against a narrower reference, so they stay finger-sized
 const MU = () => Math.min(1, innerWidth / (innerWidth < 700 ? 500 : 1032)); // same idea for the frames of the gallery walls
-function timerFont() { const c = document.createElement('canvas').getContext('2d'); $('timer').style.fontSize = 38.7 * U / digitRatio(c) + 'px'; }
+function timerFont() { const c = document.createElement('canvas').getContext('2d'); const n = $('timer').textContent.length, f = innerWidth <= 520 && n > 5 ? (n > 7 ? .7 : .8) : 1; $('timer').style.fontSize = 38.7 * U * f / digitRatio(c) + 'px'; } // on a phone the timer shrinks past the hour, to stay clear of the six buttons
 function fit() { if (!G) return; const { W, H } = G.P, mt = 46 * U, mb = 12.5 * U, mx = 8 * U; // the original leaves 27.5 u and lets the buttons (hanging 40 u) cover the top of the clues; here the board starts just under them
   const cs = Math.min((CW - 2 * mx) / (W + CLUEK), (CH - mt - mb) / (H + CLUEK), 70);
   const m = metrics(cs); V.cs = cs; V.fitCs = cs; V.user = false; V.ox = (CW - (m.gw + W * cs)) / 2 + m.gw; V.oy = mt + (CH - mt - mb - (m.gh + H * cs)) / 2 + m.gh; }
@@ -861,28 +865,37 @@ function render() {
       ctx.globalAlpha = .16; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.arc(x - R * .06, y - R * .1, R * .9, 0, 7, true); ctx.fill();
       ctx.globalAlpha = .2; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(x - R * .12, y - R * .4, R * .52, R * .36, 0, 0, 7); ctx.fill(); }
     ctx.globalAlpha = 1; }
+  if (G.hint) { const h = G.hint, age = now - h.t, beat = age < 2400 ? .5 + .5 * Math.sin(age / 190) : .5; if (age < 2400) anim = true; // it pulses a moment, then holds still
+    const band = (li, main) => { if (li < 0) return; const row = li < H, lw = Math.max(2.5, cs * (main ? .11 : .07)), x = row ? gx : ox + (li - H) * cs, y = row ? oy + li * cs : gy, w = row ? ox + gw - gx : cs, hh = row ? cs : oy + gh - gy;
+      ctx.save(); ctx.beginPath(); if (row) ctx.rect(gx, by, CW - gx, CH - by); else ctx.rect(rx, gy, CW - rx, CH - gy); ctx.clip();
+      ctx.fillStyle = main ? `rgba(255,205,0,${.16 + .14 * beat})` : 'rgba(40,150,255,.17)'; ctx.fillRect(x, y, w, hh);
+      ctx.lineWidth = lw + 2; ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.strokeRect(x + lw / 2, y + lw / 2, w - lw, hh - lw); ctx.lineWidth = lw; ctx.strokeStyle = main ? '#FFCD00' : '#2896FF'; ctx.strokeRect(x + lw / 2, y + lw / 2, w - lw, hh - lw); ctx.restore(); };
+    for (const l of h.also) band(l, false); band(h.line, true);
+    if (h.lvl === 2) { ctx.save(); ctx.beginPath(); ctx.rect(rx, by, CW - rx, CH - by); ctx.clip();
+      for (const [i, c] of h.cells) { const cx = ox + (i % W + .5) * cs, cy = oy + ((i / W | 0) + .5) * cs;
+        if (h.type === 'wrong') { const r = cs * (.27 + .05 * beat); ctx.lineCap = 'round'; for (const [col, lw] of [['#fff', cs * .2], ['#E81A38', cs * .12]]) { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(cx - r, cy - r); ctx.lineTo(cx + r, cy + r); ctx.moveTo(cx + r, cy - r); ctx.lineTo(cx - r, cy + r); ctx.stroke(); } }
+        else { const r = cs * (.2 + .05 * beat); ctx.beginPath(); ctx.arc(cx, cy, r + cs * .075, 0, 7); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fill(); ctx.beginPath(); ctx.arc(cx, cy, r + cs * .045, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fillStyle = P[c]; ctx.fill(); } }
+      ctx.restore(); } }
   if (mascot(gx, gy, rx - gx, by - gy, now, t, P)) anim = true;
   if (G.pulse) { if (now - G.pulse.t < PULSE_MS) anim = true; else G.pulse = null; }
   if (anim) draw();
 }
 // ---- Cam, the chameleon in the corner above the row clues (the original has its cat there) ----
-// It takes the colour of the brush in hand. Each spot on its back stands for one colour of the grid and lights up once that colour's count is on the
-// board (like a clue that hides: placed, not necessarily right). It blinks when a stroke ends, swells a little when a brush is picked, and when the
-// grid is finished it shoots its tongue across the top.  b body, s shade, 1-6 spots, e eye, p pupil, t branch
+// It takes the colour of the brush in hand. The spots on its back always show the colours of the grid, one each (the spot of the colour in hand
+// melts into the body). It blinks when a stroke ends, swells a little when a brush is picked, and when the grid is finished it shoots its tongue
+// across the top.  b body, s shade, 1-6 spots, e eye, p pupil, t branch
 const CAM = ['.......bbbb.......', '.....bbbbbbbb.bb..', '....bb1b2b3bbbbbb.', '...bbbbbbbbbbbeeb.', '..bbb4b5b6bbbbepbb', '.bbb.bbbbbbbbbbbbb', 'bbb...sbbbbbbbsss.', 'bb.bb..sbb..sbb...', 'bbbbb..sb...sb....', '.bbb..ttbttttbtttt', '...ttttttttttttttt'];
 const darker = (h, f) => { const n = parseInt(h.slice(1), 16); return 'rgb(' + [n >> 16, n >> 8 & 255, n & 255].map(v => Math.round(v * f)).join(',') + ')'; };
 function mascot(x0, y0, w, h, now, t, P) {
   const px = Math.floor(Math.min(w, h) * .8 / 18); if (px < 2 || w < 40 || h < 30) return false; let anim = false;
   const body = G.brush < 0 ? '#D5DAE0' : P[G.brush], shadeC = G.brush < 0 ? '#9AA3AD' : darker(body, .68), light = t.v > 128, edge = light ? 'rgba(0,0,0,.4)' : 'rgba(255,255,255,.45)', branch = light ? '#6B4A32' : '#A9825E';
   const ps = G.pulse ? pulseScale(G.pulse.x, now) : 1, sc = 1 + (ps - 1) * .4, q = px * sc, X = x0 + (w - 18 * q) / 2, Y = y0 + (h - 11 * q) / 2 + q * .5;
-  // which colours have their count on the board
-  const need = new Array(G.P.k).fill(0), have = new Array(G.P.k).fill(0); for (let i = 0; i < G.sol.length; i++) { need[G.sol[i]]++; if (G.B[i] >= 0) have[G.B[i]]++; }
   const blink = G.blink && now - G.blink < 170; if (blink) anim = true;
   const cell = (cx, cy, c, grow = 0) => { ctx.fillStyle = c; ctx.fillRect(Math.round(X + cx * q - grow), Math.round(Y + cy * q - grow), Math.ceil(q + 2 * grow), Math.ceil(q + 2 * grow)); };
   for (let pass = 0; pass < 2; pass++) for (let y = 0; y < CAM.length; y++) for (let x = 0; x < 18; x++) { const ch = CAM[y][x]; if (ch === '.') continue;
     if (!pass) { if (ch !== 't') cell(x, y, edge, Math.max(1, q * .14)); continue; } // a thin contrasting edge first, so a dark body shows on a dark board
     let c = body; if (ch === 's') c = shadeC; else if (ch === 't') c = branch; else if (ch === 'e') c = blink ? shadeC : '#FFFFFF'; else if (ch === 'p') c = blink ? shadeC : '#1B1B1B';
-    else if (ch >= '1' && ch <= '6') { const k = +ch - 1; c = k < G.P.k ? (have[k] === need[k] ? P[k] : shadeC) : body; }
+    else if (ch >= '1' && ch <= '6') { const k = +ch - 1; c = k < G.P.k ? P[k] : body; }
     cell(x, y, c); }
   if (G.won && G.wonAt) { const a = (now - G.wonAt) / 420, len = a < 1 ? 1 - (1 - a) ** 3 : Math.max(0, 1 - (a - 1) * 2.2); if (a < 1.46) anim = true; // tongue out fast, back in slower
     const L = Math.round(len * Math.min(26, (CW - X) / q - 20)); ctx.fillStyle = '#F2788F'; if (L > 0) { ctx.fillRect(Math.round(X + 17 * q), Math.round(Y + 5.3 * q), Math.ceil(L * q), Math.ceil(q * .7)); ctx.fillRect(Math.round(X + (17 + L) * q - q * .3), Math.round(Y + 4.8 * q), Math.ceil(q * 1.6), Math.ceil(q * 1.7)); } }
@@ -949,7 +962,7 @@ function addCell(i) {
   if (stroke.nv < 0) fadeOut(i, old);
   stroke.ch.set(i, old); G.B[i] = stroke.nv;
   if (stroke.nv >= 0) { G.fade.delete(i); splash(i); }
-  if (G.hyp && G.hyp.first < 0 && stroke.nv >= 0) G.hyp.first = i;
+  if (G.hyp && stroke.nv >= 0) G.hyp.seq.set(i, ++G.hyp.n); // order of the tested cells
   if (G.hypMark && G.hypMark.i === i) G.hypMark = null;
 }
 function extendStroke(p) { // free path: every cell the finger crosses
@@ -960,7 +973,7 @@ function extendStroke(p) { // free path: every cell the finger crosses
 function commitStroke() { if (!stroke) return; if (stroke.ch.size) { G.blink = performance.now(); for (const [i, old] of stroke.ch) G.undo.push([[i, old, G.B[i]]]); afterChange(); } stroke = null; }
 function revertStroke() { if (!stroke) return; for (const [i, old] of stroke.ch) { G.B[i] = old; G.grow.delete(i); G.fade.delete(i); } stroke = null; G.bub = []; updateStatus(); draw(); }
 // a grid completed while testing a hypothesis is not finished yet: the player still has to approve it (0.10.4)
-function afterChange() { updateStatus(); draw(); persist(); if (isSolved() && !G.hyp) win(false); }
+function afterChange() { G.hint = null; updateStatus(); draw(); persist(); if (isSolved() && !G.hyp) win(false); }
 function isSolved() { const B = G.B, s = G.sol; for (let i = 0; i < B.length; i++) if (B[i] !== s[i]) return false; return true; }
 const zoomOK = () => !!(S.opts.zoom || (G && G.needZoom));
 cv.addEventListener('pointerdown', e => {
@@ -986,7 +999,7 @@ cv.addEventListener('wheel', e => { if (!G) return; e.preventDefault(); if (!zoo
 ['gesturestart', 'gesturechange'].forEach(tp => document.addEventListener(tp, e => e.preventDefault()));
 
 // ---------- toolbar ----------
-function doUndo() { if (!G) return; if (G.hyp && G.undo.length <= G.hyp.undoLen) return; const s = G.undo.pop(); if (!s) return; for (const [i, old, nv] of s) { if (old < 0 && nv >= 0) fadeOut(i, nv); G.B[i] = old; if (old >= 0) { G.fade.delete(i); G.grow.set(i, { t: performance.now() }); } } if (G.hyp && G.hyp.first >= 0 && G.B[G.hyp.first] === G.hyp.base[G.hyp.first]) G.hyp.first = -1; afterChange(); }
+function doUndo() { if (!G) return; if (G.hyp && G.undo.length <= G.hyp.undoLen) return; const s = G.undo.pop(); if (!s) return; for (const [i, old, nv] of s) { if (old < 0 && nv >= 0) fadeOut(i, nv); G.B[i] = old; if (old >= 0) { G.fade.delete(i); G.grow.set(i, { t: performance.now() }); } } afterChange(); }
 $('undoBtn').onclick = doUndo;
 $('bgBtn').onclick = () => { S.opts.bg = (S.opts.bg + 1) % SHADES.length; save(); applyShade(); draw(); };
 $('rbBtn').onclick = () => { if (!G || G.hyp) return; G.rb = !G.rb; $('rbBtn').classList.toggle('on', G.rb); toast(G.rb ? 'Tap a cell: its row and column get painted' : ''); };
@@ -998,10 +1011,41 @@ function reveal(i) {
   G.rb = false; G.rbUsed++; $('rbBtn').classList.remove('on'); $('rbCount').textContent = G.rbUsed; $('rbCount').classList.toggle('hide', !G.rbUsed);
   afterChange();
 }
-function setHyp() { $('hypBtn').classList.toggle('on', !!(G && G.hyp)); $('rbBtn').disabled = !!(G && G.hyp); }
-$('hypBtn').onclick = () => { if (!G) return; if (!G.hyp) { G.hyp = { base: Int8Array.from(G.B), undoLen: G.undo.length, first: -1 }; G.rb = false; $('rbBtn').classList.remove('on'); G.hypMark = null; setHyp(); toast('Hypothesis: paint to test an idea'); } else if (!Array.from(G.B).some((v, i) => v !== G.hyp.base[i])) { G.hyp = null; setHyp(); draw(); } else open('hypOv'); };
+// ---- hint (0.15): the bulb shows where the next logical step is; a second tap shows the cells ----
+// G.hint = { type: 'wrong' | 'line' | 'cross' | 'cell', line, also: [lines], cells: [[cell, colour]], lvl: 1 | 2, t }. Lines: rows 0..H-1, then columns.
+// A wrong cell on the board comes first (logic on a wrong board proves nothing). Any change on the board ends the hint. Off while a hypothesis is tested.
+function hintBadge() { $('hintCount').textContent = G.hints; $('hintCount').classList.toggle('hide', !G.hints); }
+function findHint() {
+  const { W, H } = G.P, B = G.B, sol = G.sol, per = new Array(W + H).fill(0), bad = [];
+  for (let i = 0; i < B.length; i++) if (B[i] >= 0 && B[i] !== sol[i]) { bad.push(i); per[i / W | 0]++; per[H + i % W]++; }
+  if (bad.length) { let li = 0; for (let l = 1; l < W + H; l++) if (per[l] > per[li]) li = l; return { type: 'wrong', line: li, also: [], cells: bad.filter(i => (li < H ? (i / W | 0) : H + i % W) === li).map(i => [i, B[i]]) }; }
+  const h = HC.hint(G.cl, B); if (h && h.cells.length) return h;
+  // neither line logic nor a cross-check moves: give one cell of the line that is closest to done
+  const left = new Array(W + H).fill(0); for (let i = 0; i < B.length; i++) if (B[i] < 0) { left[i / W | 0]++; left[H + i % W]++; }
+  let c = -1, sc = 1e9; for (let i = 0; i < B.length; i++) if (B[i] < 0) { const v = Math.min(left[i / W | 0], left[H + i % W]); if (v < sc) { sc = v; c = i; } }
+  return c < 0 ? null : { type: 'cell', line: -1, also: [], cells: [[c, sol[c]]] };
+}
+function hintText(h) {
+  const H = G.P.H, nm = h.line < H ? 'row' : 'column', n = h.also.length, more = ' Tap the bulb again to see the cells.';
+  if (h.type === 'cell') return 'No simple step from here. This cell is safe.';
+  if (h.lvl === 2) return h.type === 'wrong' ? (h.cells.length > 1 ? 'These cells are wrong.' : 'This cell is wrong.') : (h.cells.length > 1 ? 'These cells can be painted.' : 'This cell can be painted.');
+  if (h.type === 'wrong') return 'Something is wrong in this ' + nm + '.' + more;
+  if (h.type === 'cross') return 'This ' + nm + ' has two ways left. One of them breaks ' + (n > 1 ? 'the blue lines.' : 'the blue line.') + more;
+  if (!n) return 'This ' + nm + ' gives a cell from its own clues.' + more;
+  return 'This ' + nm + ' gives a cell once you count what the blue ' + (n > 1 ? 'lines' : 'line') + ' still allow' + (n > 1 ? '.' : 's.') + more;
+}
+$('hintBtn').onclick = () => {
+  if (!G || G.won || G.hyp || $('hintBtn').classList.contains('busy')) return;
+  if (G.hint && G.hint.lvl === 1) { G.hint.lvl = 2; G.hint.t = performance.now(); toast(hintText(G.hint), 3200); draw(); return; }
+  if (G.hint) { toast(hintText(G.hint), 3200); G.hint.t = performance.now(); draw(); return; }
+  const id = G.P.id; $('hintBtn').classList.add('busy');
+  setTimeout(() => { $('hintBtn').classList.remove('busy'); if (!G || G.P.id !== id || G.won || G.hyp) return; // the search can take a moment on the big grids
+    const h = findHint(); if (!h) return; G.hint = Object.assign(h, { lvl: h.type === 'cell' ? 2 : 1, t: performance.now() }); G.hints++; hintBadge(); persist(); toast(hintText(h), 5200); draw(); }, 30);
+};
+function setHyp() { $('hypBtn').classList.toggle('on', !!(G && G.hyp)); $('rbBtn').disabled = $('hintBtn').disabled = !!(G && G.hyp); }
+$('hypBtn').onclick = () => { if (!G) return; if (!G.hyp) { G.hyp = { base: Int8Array.from(G.B), undoLen: G.undo.length, seq: new Map(), n: 0 }; G.hint = null; G.rb = false; $('rbBtn').classList.remove('on'); G.hypMark = null; setHyp(); toast('Hypothesis: paint to test an idea'); } else if (!Array.from(G.B).some((v, i) => v !== G.hyp.base[i])) { G.hyp = null; setHyp(); draw(); } else open('hypOv'); };
 $('hOk').onclick = () => { close('hypOv'); const h = G.hyp, now = performance.now(); G.hyp = null; for (let i = 0; i < G.B.length; i++) if (G.B[i] !== h.base[i] && G.B[i] >= 0) G.grow.set(i, { t: now, from: HYP_SC }); setHyp(); draw(); persist(); if (isSolved()) win(false); };
-$('hNo').onclick = () => { close('hypOv'); const h = G.hyp, first = h.first, col = first >= 0 ? G.B[first] : -1; for (let i = 0; i < G.B.length; i++) if (G.B[i] !== h.base[i] && G.B[i] >= 0 && i !== first) fadeOut(i, G.B[i]); G.B.set(h.base); G.undo.length = h.undoLen; G.hyp = null; G.hypMark = first >= 0 && col >= 0 && G.B[first] < 0 ? { i: first, c: col, t: performance.now() } : null; setHyp(); afterChange(); };
+$('hNo').onclick = () => { close('hypOv'); const h = G.hyp; let first = -1; for (const [i, q] of h.seq) if (h.base[i] < 0 && G.B[i] >= 0 && (first < 0 || q < h.seq.get(first))) first = i; const col = first >= 0 ? G.B[first] : -1; for (let i = 0; i < G.B.length; i++) if (G.B[i] !== h.base[i] && G.B[i] >= 0 && i !== first) fadeOut(i, G.B[i]); G.B.set(h.base); G.undo.length = h.undoLen; G.hyp = null; G.hypMark = first >= 0 && col >= 0 && G.B[first] < 0 ? { i: first, c: col, t: performance.now() } : null; setHyp(); afterChange(); };
 $('hCancel').onclick = () => close('hypOv');
 // pause opens on the second tap within 3 s (the button sits next to undo, a stray tap must not stop the game); a tap outside the menu resumes
 let pauseArm = 0, pauseT = 0;
@@ -1019,7 +1063,7 @@ function openSettings() {
   open('setOv');
 }
 // solving times as text (id, seconds, logic depth, size, colours), to paste to whoever tunes the difficulty: saves never leave the device otherwise
-function timesText() { const rows = Object.entries(S.done).map(([id, d]) => { const P = puzzleById(id); return P ? [id, d.t, P.r || 0, P.W + 'x' + P.H, P.k].join(',') : null; }).filter(Boolean); return 'Drawingram ' + VER.v + ' · ' + curProf().name + ' · id,seconds,depth,size,colors\n' + rows.join('\n'); }
+function timesText() { const rows = Object.entries(S.done).map(([id, d]) => { const P = puzzleById(id); return P ? [id, d.t, P.r || 0, P.W + 'x' + P.H, P.k, d.h || 0].join(',') : null; }).filter(Boolean); return 'Drawingram ' + VER.v + ' · ' + curProf().name + ' · id,seconds,depth,size,colors,hints\n' + rows.join('\n'); }
 $('copyTimes').onclick = async () => { const b = $('copyTimes'), t = timesText(); let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (e) { try { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (x) {} } b.textContent = ok ? 'Copied: ' + Object.keys(S.done).length + ' grids. Paste it in a message' : 'Copy failed'; setTimeout(() => { b.textContent = 'Copy my solving times'; }, 4000); };
 // "erase all progress" is a slider: the knob has to be dragged to the end, a tap or a short drag does nothing
 let slX = null, slAt = 0;
@@ -1035,14 +1079,14 @@ $('oRepaint').onchange = e => { S.opts.repaint = e.target.checked; save(); };
 $('oMist').onchange = e => { S.opts.mist = e.target.checked; save(); draw(); };
 $('oZoom').onchange = e => { S.opts.zoom = e.target.checked; save(); if (G && !zoomOK()) { fit(); draw(); } };
 document.addEventListener('keydown', e => { if (!G || $('play').classList.contains('hide')) return; const k = e.key.toLowerCase(); if ((e.metaKey || e.ctrlKey) && k === 'z') { e.preventDefault(); doUndo(); return; } if (k >= '1' && k <= '6') setBrush(+k - 1, 'bar'); else if (k === '0' || k === 'e') setBrush(-1, 'bar'); else if (k === 'z') doUndo(); });
-let toastT = 0; function toast(m) { const el = $('toast'); if (!m) { el.classList.remove('on'); return; } el.textContent = m; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2400); }
+let toastT = 0; function toast(m, ms) { const el = $('toast'); if (!m) { el.classList.remove('on'); return; } el.textContent = m; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), ms || 2400); }
 
 // ---------- win ----------
 function win(silent) {
-  G.won = true; G.wonAt = performance.now(); G.hypMark = null; const id = G.P.id, prev = S.done[id]; S.done[id] = { t: prev ? Math.min(prev.t, G.t) : G.t }; delete S.cur[id]; save(); sync(id); draw();
+  G.won = true; G.wonAt = performance.now(); G.hypMark = null; G.hint = null; const id = G.P.id, prev = S.done[id], rec = !prev || G.t < prev.t ? { t: G.t, h: G.hints } : prev; S.done[id] = rec.h ? { t: rec.t, h: rec.h } : { t: rec.t }; delete S.cur[id]; save(); sync(id); draw();
   const w = Math.min(240, innerWidth - 80), h = Math.min(w * G.P.H / G.P.W, innerHeight * .45);
   drawThumb($('winCv'), G.P.W, G.P.H, Array.from(G.sol).join(''), pal(), h, 'done');
-  $('wTitle').textContent = G.P.from && G.P.from.t === 'paint' ? BOOKS[G.P.from.bk || 'p'][G.P.from.i].name : 'Painted!'; $('wTime').textContent = fmt(G.t); $('wDepth').textContent = G.P.r || '–';
+  $('wTitle').textContent = G.P.from && G.P.from.t === 'paint' ? BOOKS[G.P.from.bk || 'p'][G.P.from.i].name : 'Painted!'; $('wTime').textContent = fmt(G.t); $('wDepth').textContent = G.P.r || '–'; $('wHints').textContent = G.hints; $('wHintBox').classList.toggle('hide', !G.hints);
   // the original cuts to the finished picture 56 frames after the last tap, and the picture spins in
   setTimeout(() => { if (!G || !G.won || G.P.id !== id) return; open('winOv'); const c = $('winCv'); c.classList.remove('spin'); if (!silent) { void c.offsetWidth; c.classList.add('spin'); } }, silent ? 0 : 56 * FR);
 }

@@ -1,5 +1,14 @@
 [
  {
+  "v": "0.15",
+  "notes": [
+   "Hint: the bulb in the top bar shows where the next logical step is (the row or column in yellow, and in blue the lines it has to be read with). A second tap shows the cells. If a cell on the board is wrong, it points to that first. The number of hints used is shown on the button and on the finished card.",
+   "Hypothesis: after a reject, the cell that stays a moment is now the first tested cell still on the board. It could be a wrong one, or none, when the first cell had been erased.",
+   "Cam: the spots on its back always show the colors of the grid.",
+   "The 25×35 and 20×30 logic grids are removed (37 grids): too big to play, even on the iPad. 20×25 is now the largest size. Anything solved or started in the removed grids is erased; nothing else changes."
+  ]
+ },
+ {
   "v": "0.14",
   "notes": [
    "Meet Cam, the chameleon in the corner above the row clues. It takes the color of the brush in your hand; each spot on its back lights up when that color's count is on the board; it blinks when you finish a stroke and shoots its tongue when the grid is done.",
