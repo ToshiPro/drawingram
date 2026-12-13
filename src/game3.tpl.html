@@ -296,10 +296,11 @@ const curProf = () => PR.list.find(x => x.id === PR.cur), easy = () => curProf()
 const skey = () => 'drawingram.save.' + PR.cur;
 function load() { const d = { done: {}, cur: {}, opts: {} }; try { return Object.assign(d, JSON.parse(localStorage.getItem(skey()) || '{}')); } catch (e) { return d; } }
 // 0.10: every painting and fresco section was rebuilt, so saves of the old versions are dropped once per profile (logic grids keep theirs)
-const VOID = /^(p\d+|f\d+-\d+)$/, GONE = /^L-(10|15|20)m-\d+$/, GONE2 = /^L-15d-\d+$/; // 0.10.3: the mystery packs were removed, their saves go with them; 0.11: the duotone pack too
+const VOID = /^(p\d+|f\d+-\d+)$/, GONE = /^L-(10|15|20)m-\d+$/, GONE2 = /^L-15d-\d+$/, GONE3 = /^LAB-\d+$/; // 0.10.3: the mystery packs were removed, their saves go with them; 0.11: the duotone pack too
 function normOpts() { S.opts.bg ??= 2; S.opts.font = DEF_FONT; if (!S.opts.c10) { for (const o of [S.done, S.cur]) for (const id of Object.keys(o)) if (VOID.test(id)) delete o[id]; S.opts.c10 = 1; try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} }
   if (!S.opts.m103) { for (const o of [S.done, S.cur]) for (const id of Object.keys(o)) if (GONE.test(id)) delete o[id]; S.opts.m103 = 1; try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} }
-  if (!S.opts.d11) { for (const o of [S.done, S.cur]) for (const id of Object.keys(o)) if (GONE2.test(id)) delete o[id]; S.opts.d11 = 1; try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} } }
+  if (!S.opts.d11) { for (const o of [S.done, S.cur]) for (const id of Object.keys(o)) if (GONE2.test(id)) delete o[id]; S.opts.d11 = 1; try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} }
+  if (!S.opts.l111) { for (const o of [S.done, S.cur]) for (const id of Object.keys(o)) if (GONE3.test(id)) delete o[id]; S.opts.l111 = 1; try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} } } // 0.11.1: Solver test removed
 let S = load(); normOpts();
 let saveT = 0; function save() { clearTimeout(saveT); const k = skey(), data = JSON.stringify(S); saveT = setTimeout(() => { try { localStorage.setItem(k, data); } catch (e) {} }, 200); }
 function flush() { clearTimeout(saveT); try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} }

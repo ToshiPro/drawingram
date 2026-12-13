@@ -1,5 +1,11 @@
 [
  {
+  "v": "0.11.1",
+  "notes": [
+   "The Solver test section is removed, with any progress on its 10 grids. Its job is done: the cross-checks it tested now live in the Expert packs."
+  ]
+ },
+ {
   "v": "0.11",
   "notes": [
    "Profiles have a level. Aurore is set to Easy: only small paintings, 5×5 then 5×10, 10×10 and 10×15, 2 colors at first and never more than 4. 246 of them, in their own book. No frescoes or logic grids on an Easy profile. The level can be switched in the profile list.",

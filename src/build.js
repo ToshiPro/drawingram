@@ -13,7 +13,7 @@ const CL = J('changelog.json');
 const now = new Date(Date.now() - 5 * 3600e3); // Montreal time (EST)
 const VER = { v: CL[0].v, d: now.toISOString().slice(5, 16).replace('T', ' '), b: Date.now().toString(36) };
 const html = fs.readFileSync(S('game3.tpl.html'), 'utf8')
-  .replace('/*CORE*/', () => core).replace('/*PACKS*/', () => JSON.stringify(packs)).replace('/*PAINTINGS*/', () => JSON.stringify(paint)).replace('/*FRESCOES*/', () => JSON.stringify(fres)).replace('/*EASY*/', () => JSON.stringify(J('easy.json'))).replace('/*LAB*/', () => JSON.stringify(J('lab.json').map(({ left, ...x }) => x)))
+  .replace('/*CORE*/', () => core).replace('/*PACKS*/', () => JSON.stringify(packs)).replace('/*PAINTINGS*/', () => JSON.stringify(paint)).replace('/*FRESCOES*/', () => JSON.stringify(fres)).replace('/*EASY*/', () => JSON.stringify(J('easy.json'))).replace('/*LAB*/', () => '[]') // the Solver test section was removed in 0.11.1 (owner's request); lab.json stays in the repo as the solver's test set, it is no longer shipped
   .replace('/*CHANGELOG*/', () => JSON.stringify(CL)).replace('/*VER*/', () => JSON.stringify(VER))
   .replace('<!--PWA-->', '<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">')
   .replace('/*SW*/', "initUpdate(); if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});");

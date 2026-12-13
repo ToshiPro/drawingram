@@ -55,5 +55,5 @@ Read from screen recordings (never shipped): 3 frescoes of 10×4 sections and 29
 - A profile has a level (`kind` in `drawingram.profiles`): `easy` shows only the easy painting book, `full` everything else. Default: a profile named Aurore is `easy`. Switched in the profile list.
 - Painting ids are the book letter + index: `p<i>` regular, `e<i>` easy (`BOOKS`, `paintPuzzle(i, bk)`).
 - Frescoes are shown in three groups (`FGROUPS`, `fGroup`): Classic = 100×60 (10 × 4 sections), Portrait = 30×45 (3 × 3), Patchwork = the rest. Groups are views; ids stay `f<i>-<tile>`.
-- Removed at the owner's request, do not bring back: mystery packs (hidden clues), the duotone pack, the font picker.
+- Removed at the owner's request, do not bring back: mystery packs (hidden clues), the duotone pack, the font picker, the Solver test section (0.11.1: `build.js` ships an empty list; `lab.json` / `lab.js` remain as the solver's own test set and `verify.js` still checks them).
 - Pause opens on the second tap within 3 s; a tap outside the pause menu resumes. A finished grid shows one pictogram button. A finished fresco section cannot be reopened. A grid completed in hypothesis mode waits for approval.
