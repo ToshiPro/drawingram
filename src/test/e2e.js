@@ -5,8 +5,8 @@ const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
   await pg.goto('file://' + require('path').join(__dirname, '../../index.html')); await pg.waitForTimeout(500);
   await pg.screenshot({ path: __dirname + '/shots/v3_home.png' });
   await pg.click('[data-m=grids]'); await pg.waitForTimeout(300); await pg.screenshot({ path: __dirname + '/shots/v3_grids.png' });
-  // start a mystery pack puzzle
-  await pg.evaluate(() => __cg.start(__cg.puzzleById('L-10m-0'))); await pg.waitForTimeout(300);
+  // start a logic grid (no pack has hidden clues any more, so the hidden-clue tap below is skipped)
+  await pg.evaluate(() => __cg.start(__cg.puzzleById('L-10s-0'))); await pg.waitForTimeout(300);
   const info = await pg.evaluate(() => { const G = __cg.G, V = __cg.V; return { cs: V.cs, ox: V.ox, oy: V.oy, W: G.P.W, H: G.P.H, k: G.P.k, rows: G.cl.rows.map(r => r.cnt) }; });
   console.log('cs', info.cs.toFixed(1), 'k', info.k);
   const box = await pg.locator('#cv').boundingBox();

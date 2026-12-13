@@ -285,8 +285,9 @@ const curProf = () => PR.list.find(x => x.id === PR.cur);
 const skey = () => 'drawingram.save.' + PR.cur;
 function load() { const d = { done: {}, cur: {}, opts: {} }; try { return Object.assign(d, JSON.parse(localStorage.getItem(skey()) || '{}')); } catch (e) { return d; } }
 // 0.10: every painting and fresco section was rebuilt, so saves of the old versions are dropped once per profile (logic grids keep theirs)
-const VOID = /^(p\d+|f\d+-\d+)$/;
-function normOpts() { S.opts.bg ??= 2; S.opts.font = DEF_FONT; if (!S.opts.c10) { for (const o of [S.done, S.cur]) for (const id of Object.keys(o)) if (VOID.test(id)) delete o[id]; S.opts.c10 = 1; try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} } }
+const VOID = /^(p\d+|f\d+-\d+)$/, GONE = /^L-(10|15|20)m-\d+$/; // 0.10.3: the mystery packs were removed, their saves go with them
+function normOpts() { S.opts.bg ??= 2; S.opts.font = DEF_FONT; if (!S.opts.c10) { for (const o of [S.done, S.cur]) for (const id of Object.keys(o)) if (VOID.test(id)) delete o[id]; S.opts.c10 = 1; try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} }
+  if (!S.opts.m103) { for (const o of [S.done, S.cur]) for (const id of Object.keys(o)) if (GONE.test(id)) delete o[id]; S.opts.m103 = 1; try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} } }
 let S = load(); normOpts();
 let saveT = 0; function save() { clearTimeout(saveT); const k = skey(), data = JSON.stringify(S); saveT = setTimeout(() => { try { localStorage.setItem(k, data); } catch (e) {} }, 200); }
 function flush() { clearTimeout(saveT); try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} }
@@ -501,7 +502,7 @@ function showGrids() {
     const items = []; let html = '';
     PACKS.forEach((pk, pi) => {
       const d = pk.items.filter((_, j) => S.done[pk.key + '-' + j]).length, th = pk.W <= 10 ? 96 : pk.W <= 15 ? 104 : 112;
-      const sub = `${pk.k} colors · ${pk.diff}${pk.myst ? ' · mystery clues' : ''}`;
+      const sub = `${pk.k} colors · ${pk.diff}`;
       html += shelfHTML(pk.name.replace(/^\d+×\d+ /, m => m), sub, d + ' / ' + pk.items.length, pk.items.map((it, j) => { const n = items.length, id = pk.key + '-' + j; items.push({ P: () => packPuzzle(pi, j), th }); return tileHTML(n, id, S.done[id] ? fmt(S.done[id].t) : stOf(id) === 'wip' ? pct(id) + '%' : '#' + (j + 1)); }).join(''), 1);
     });
     $('listBody').innerHTML = html; wire(items);

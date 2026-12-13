@@ -26,7 +26,7 @@ Writes `../index.html`, `../sw.js`, `../version.json`. `manifest.webmanifest` an
 - `test/e2e.js` — Playwright smoke test (set `PLAYWRIGHT` to the module path if not installed locally).
 
 ## Game rules implemented
-Each line gives per color a count, circled = one contiguous block, plain = 2+ blocks; hidden clues show `?`. Clues hide once their count is placed (right or wrong); red slash = over count / color not in line; red `!` = block-shape rule broken. Clue area always reserves 6 color slots.
+Each line gives per color a count, circled = one contiguous block, plain = 2+ blocks; hidden clues show `?` (still supported by the engine, but no shipped grid has any since 0.10.3: the owner finds them a different game, and `verify.js` rejects them). Clues hide once their count is placed (right or wrong); red slash = over count / color not in line; red `!` = block-shape rule broken. Clue area always reserves 6 color slots.
 
 ## Puzzle screen, measured from the original
 All puzzle-screen sizes are in `--u` (1 u = 1 pt on a 1032-pt-wide iPad; `setUnit()` scales it down on smaller screens). Numbers come from a 60 fps recording of the original and are kept as tables in `game3.tpl.html`:

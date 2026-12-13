@@ -4,6 +4,7 @@
 //  - exactly one solution, reachable by line logic alone (core.js solver with the hidden clues applied)
 //  - the stored depth `r` is the number of rounds of whole-line logic ({full: true}); redepth.js recomputes it
 //  - fresco sections use at most 4 colours (as every section of the original does)
+//  - no hidden "?" clues anywhere (the owner removed the mystery grids in 0.10.3; the engine still supports them)
 //  - solver-test grids (lab.json) are the one exception to line logic: exactly one solution (proved with cross-checks, `solve(cl, {full: true, cross: 12})`), and line logic alone must NOT finish them
 const HC = require('./core.js'), fs = require('fs'), path = require('path');
 const J = f => fs.existsSync(path.join(__dirname, f)) ? JSON.parse(fs.readFileSync(path.join(__dirname, f), 'utf8')) : [];
@@ -22,7 +23,7 @@ function check(name, W, H, k, grid, hidden) {
 }
 function run(quiet) {
   const res = { packs: [], paintings: [], tiles: [] }, fails = [];
-  for (const pk of J('packs4.json')) pk.items.forEach((it, j) => { const c = check(`${pk.key}-${j}`, pk.W, pk.H, pk.k, it.g.split('').map(Number), it.h ? it.h.split(',').map(s => s.split('.').map(Number)) : []); c.group = pk.key; if (c.rounds !== it.r) c.bad.push(`stored depth ${it.r} != ${c.rounds}`); res.packs.push(c); });
+  for (const pk of J('packs4.json')) pk.items.forEach((it, j) => { const c = check(`${pk.key}-${j}`, pk.W, pk.H, pk.k, it.g.split('').map(Number), it.h ? it.h.split(',').map(s => s.split('.').map(Number)) : []); c.group = pk.key; if (it.h || pk.myst) c.bad.push('hidden clues'); if (c.rounds !== it.r) c.bad.push(`stored depth ${it.r} != ${c.rounds}`); res.packs.push(c); });
   [...J('paintings.json'), ...J('paintings_more.json')].filter(p => p.k <= 6).forEach((p, i) => { const c = check(`p${i} ${p.name}`, p.W, p.H, p.k, p.g.split('').map(Number)); c.group = p.W + 'x' + p.H; if (c.rounds !== p.r) c.bad.push(`stored depth ${p.r} != ${c.rounds}`); res.paintings.push(c); });
   [...J('frescoes.json'), ...J('frescoes_more.json'), ...J('frescoes_wide.json')].filter(f => !f.fails && f.tiles.every(t => t.k <= 6)).forEach((f, fi) => {
     if (f.W % 10 || f.H % 15) fails.push(`f${fi} ${f.name}: size ${f.W}x${f.H}`);

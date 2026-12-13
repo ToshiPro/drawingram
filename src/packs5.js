@@ -5,7 +5,7 @@ const HC = require('./core.js'); const fs = require('fs');
 const ADD = [
   ['L-10s6', '10×15 six colors', 10, 15, 6, 'standard', 0, 25, 'L-10s5'],
   ['L-15s6', '15×20 six colors', 15, 20, 6, 'hard', 0, 15, 'L-15h'],
-  ['L-20m', '20×25 mystery', 20, 25, 5, 'standard', 0.3, 12, 'L-20s'],
+  // no pack with hidden "?" clues: the mystery packs (L-10m, L-15m, L-20m) were removed in 0.10.3 at the owner's request. Do not reuse those keys.
 ];
 const out = JSON.parse(fs.readFileSync('packs4.json', 'utf8'));
 for (const [key, name, W, H, k, diff, myst, n, after] of ADD) {
