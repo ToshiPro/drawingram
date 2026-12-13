@@ -16,7 +16,7 @@ Writes `../index.html`, `../sw.js`, `../version.json`. `manifest.webmanifest` an
 - Content (all ≤ 6 colors per grid, every grid uniquely solvable by line logic):
   - `packs4.json` ← `packs4.js` (logic grid packs, 10×15 to 25×35). **Do not re-run `packs4.js`**: hardening is time-budgeted, so it would produce different grids and break saves. Add packs with `packs5.js`, which only appends packs whose key is not in the file yet.
   - `paintings.json` ← `sprites.js` + `pics.js`; `paintings_more.json` ← `sprites2.js` + `pics2.js`
-  - `frescoes.json` ← `scenes.js` + `frescoes.js`; `frescoes_more.json` ← `scenes2.js` + `frescoes2.js` (pictures split into 10×15 tiles)
+  - `frescoes.json` ← `scenes.js` + `frescoes.js`; `frescoes_more.json` ← `scenes2.js` + `frescoes2.js` (pictures split into 10×15 tiles); `frescoes_wide.json` ← `scenes3.js` + `frescoes3.js` (100×60 pictures = 10×4 tiles, the original's fresco format; palette up to 10, each tile cut to 6). The three files are concatenated in that order, so fresco ids only stay valid if new files are added after the existing ones
   - Appending new items keeps saves valid. Reordering or editing existing items breaks saved progress for those ids (`p<i>`, `f<i>-<tile>`, `<packkey>-<j>`).
 - `verify.js` — checks every shipped grid (size multiple of 5, ≤ 6 colors, unique line-logic solution, stored depth) and prints the depth spread per pack. `build.js` runs it and refuses to build on a failure.
 - `test/e2e.js` — Playwright smoke test (set `PLAYWRIGHT` to the module path if not installed locally).

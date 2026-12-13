@@ -8,7 +8,7 @@ const core = fs.readFileSync(S('core.js'), 'utf8'); if (core.includes('</script'
 const strip = a => a.map(({ orig, ...x }) => x);
 const packs = J('packs4.json');
 const paint = strip([...J('paintings.json'), ...J('paintings_more.json')]).filter(p => p.k <= 6);
-const fres = strip([...J('frescoes.json'), ...J('frescoes_more.json')]).filter(f => !f.fails && f.tiles.every(t => t.k <= 6));
+const fres = strip([...J('frescoes.json'), ...J('frescoes_more.json'), ...J('frescoes_wide.json')]).filter(f => !f.fails && f.tiles.every(t => t.k <= 6));
 const CL = J('changelog.json');
 const now = new Date(Date.now() - 5 * 3600e3); // Montreal time (EST)
 const VER = { v: CL[0].v, d: now.toISOString().slice(5, 16).replace('T', ' '), b: Date.now().toString(36) };

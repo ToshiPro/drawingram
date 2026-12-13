@@ -74,6 +74,18 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .tile.next .fr{box-shadow:0 0 0 3px #0E0E12,0 0 0 7px var(--acc),0 8px 22px rgba(242,179,61,.45);animation:nx 1.2s ease-in-out infinite}
 @keyframes nx{50%{transform:translateY(-4px)}}
 .note{color:var(--mut);font-size:15px}
+/* frescoes: dark gallery wall, black bevelled frames with a white mat */
+.menu.wall{background:#222222}.wall .mhead{background:#222222;box-shadow:none}
+.gal{display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding:0 30vw;margin:0 -18px;scrollbar-width:none;overscroll-behavior-x:contain}
+.gal::-webkit-scrollbar{display:none}
+.tile.gitem{flex:none;scroll-snap-align:center;gap:calc(var(--fb) * .55)}
+.pframe{border:var(--fb) solid;border-color:#17140F #0D0B08 #080705 #120F0B;background:#0D0B08;box-shadow:0 10px 24px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.03);transition:transform .12s}
+.tile.gitem:active .pframe{transform:scale(.97)}
+.pmat{background:#FFFFFF;padding:var(--fm);box-shadow:0 0 0 2px #3B372F,inset 0 4px 0 rgba(0,0,0,.12)}
+.pmat canvas{display:block}
+.gplate{background:#272727;color:#F2C230;font:var(--nw) 24px/1 var(--nf),sans-serif;padding:10px 24px;font-variant-numeric:tabular-nums}
+.fbig{display:grid;place-items:center;padding-top:10px}.fbig.zoom .pframe{animation:fzoom .1s ease-out}
+@keyframes fzoom{from{transform:scale(.62)}}
 .fwrap{position:relative;margin:10px auto 0;width:max-content;max-width:100%}
 .fwrap .fr{padding:6px}
 #frescoCv{display:block;touch-action:manipulation}
@@ -322,7 +334,7 @@ function applyFocus() {
   if (f.hi) el.classList.add('next');
   requestAnimationFrame(() => { el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); });
 }
-function openList(title, fn) { $('listTitle').textContent = title; listView = fn; show('list'); $('list').scrollTop = 0; fn(); bars($('listBody')); applyFocus(); }
+function openList(title, fn, wall) { $('listTitle').textContent = title; listView = fn; $('list').classList.toggle('wall', !!wall); show('list'); $('list').scrollTop = 0; fn(); bars($('listBody')); applyFocus(); }
 $('list').querySelector('[data-back]').onclick = () => { const f = backStack.pop(); if (f) f(); else goHome(); };
 function refresh() { if (!$('home').classList.contains('hide')) renderHome(); else if (!$('list').classList.contains('hide') && listView) { const y = $('list').scrollTop, xs = [...$('listBody').querySelectorAll('.track')].map(t => t.scrollLeft); listView(); bars($('listBody')); $('list').scrollTop = y; $('listBody').querySelectorAll('.track').forEach((t, i) => t.scrollLeft = xs[i] || 0); } }
 
@@ -433,42 +445,61 @@ function showGrids() {
     $('listBody').innerHTML = html; wire(items);
   });
 }
+// ---------- FRESCOES: gallery wall and framed view, after the original ----------
+// fine white/grey checker, one square per picture pixel
+function fineChecker(c, x0, y0, cs, W, H) { c.fillStyle = '#FFFFFF'; c.fillRect(x0, y0, W * cs, H * cs); c.fillStyle = '#E4E4E4'; for (let y = 0; y < H; y++) for (let x = y & 1; x < W; x += 2) c.fillRect(x0 + x * cs, y0 + y * cs, cs, cs); }
+function frescoCells(c, f, i, j, x0, y0, cs) { for (let y = 0; y < 15; y++) for (let x = 0; x < 10; x++) { c.fillStyle = f.pal[+f.g[(j * 15 + y) * f.W + i * 10 + x]]; c.fillRect(x0 + x * cs, y0 + y * cs, cs + .5, cs + .5); } }
+// small view on the wall: one continuous picture, solved sections painted, the rest checkered
 function drawFresco(cv, fi, w) {
   const f = FRESCO[fi], d = Math.min(2, devicePixelRatio || 1), cs = w / f.W, h = cs * f.H; cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv.style.width = w + 'px'; cv.style.height = h + 'px'; const c = cv.getContext('2d'); c.scale(d, d);
   const tx = f.W / 10, ty = f.H / 15;
   for (let j = 0; j < ty; j++) for (let i = 0; i < tx; i++) {
     const ti = j * tx + i, x0 = i * 10 * cs, y0 = j * 15 * cs, id = 'f' + fi + '-' + ti;
-    if (S.done[id]) { for (let y = 0; y < 15; y++) for (let x = 0; x < 10; x++) { c.fillStyle = f.pal[+f.g[(j * 15 + y) * f.W + i * 10 + x]]; c.fillRect(x0 + x * cs, y0 + y * cs, cs + .5, cs + .5); } }
-    else { checker(c, x0, y0, 10 * cs, 15 * cs, 4); if (S.cur[id] && S.cur[id].b) paintCells(c, x0, y0, cs, 10, 15, S.cur[id].b, frescoTile(fi, ti).pal); }
+    if (S.done[id]) frescoCells(c, f, i, j, x0, y0, cs);
+    else { fineChecker(c, x0, y0, cs, 10, 15); if (S.cur[id] && S.cur[id].b) paintCells(c, x0, y0, cs, 10, 15, S.cur[id].b, frescoTile(fi, ti).pal); }
   }
-  c.strokeStyle = 'rgba(0,0,0,.3)'; c.lineWidth = 1;
-  for (let i = 1; i < tx; i++) { c.beginPath(); c.moveTo(i * 10 * cs, 0); c.lineTo(i * 10 * cs, h); c.stroke(); }
-  for (let j = 1; j < ty; j++) { c.beginPath(); c.moveTo(0, j * 15 * cs); c.lineTo(w, j * 15 * cs); c.stroke(); }
-  return { cs, tx, ty };
 }
-// frescoes: a single sideways row, easiest first (average logic depth of the tiles, then fewer tiles), each drawn as large as the screen allows
+const fDone = fi => { const T = fTiles(FRESCO[fi]); let n = 0; for (let t = 0; t < T; t++) if (S.done['f' + fi + '-' + t]) n++; return n; };
+const fTime = fi => { const T = fTiles(FRESCO[fi]); let s = 0; for (let t = 0; t < T; t++) { const d = S.done['f' + fi + '-' + t]; if (!d) return -1; s += d.t || 0; } return s; };
+// easiest first: average logic depth of the tiles, then fewer tiles
 const fDiff = f => f.tiles && f.tiles.length ? f.tiles.reduce((a, t) => a + ((t && t.r) || 0), 0) / f.tiles.length : 0;
 const fOrder = () => FRESCO.map((f, fi) => fi).sort((a, b) => fDiff(FRESCO[a]) - fDiff(FRESCO[b]) || fTiles(FRESCO[a]) - fTiles(FRESCO[b]) || a - b);
+let galAt = null, fresRAF = 0;
 function showFrescoes() {
-  backStack = [];
+  backStack = []; cancelAnimationFrame(fresRAF);
   openList('Frescoes', () => {
-    const order = fOrder();
-    $('listBody').innerHTML = `<section class="shelf" style="margin:0"><div class="track" style="align-items:center;gap:26px">${order.map((fi, n) => { const f = FRESCO[fi], T = fTiles(f), d = Array.from({ length: T }, (_, t) => S.done['f' + fi + '-' + t] ? 1 : 0).reduce((a, b) => a + b, 0), w = Array.from({ length: T }, (_, t) => S.cur['f' + fi + '-' + t] && !S.done['f' + fi + '-' + t] ? 1 : 0).some(Boolean);
-      return `<button class="tile ${d === T ? 'done' : d || w ? 'wip' : ''}" data-fi="${fi}" data-id="fresco${fi}"><div class="fr"><canvas></canvas></div><small style="font-size:16px">${n + 1}. ${esc(f.name)} · ${d}/${T}</small>${d === T ? '<span class="bd">✓</span>' : ''}</button>`; }).join('')}</div><div class="sbar"><i></i></div></section>`;
-    const top = $('listBody').getBoundingClientRect().top + $('list').scrollTop, maxH = Math.max(180, innerHeight - top - 104), maxW = Math.max(160, Math.min(innerWidth - 70, 940));
-    $('listBody').querySelectorAll('.tile').forEach(b => { const fi = +b.dataset.fi, f = FRESCO[fi]; drawFresco(b.querySelector('canvas'), fi, Math.floor(Math.min(maxW, maxH * f.W / f.H))); b.onclick = () => showFresco(fi); });
-  });
+    const u = Math.min(1, innerWidth / 1032), top = $('listBody').getBoundingClientRect().top + $('list').scrollTop, availH = Math.max(260, innerHeight - top - 36);
+    const fb = 38 * u, fm = 31 * u, maxW = 430 * u, maxH = Math.min(330 * u, availH - 2 * (fb + fm) - 110 * u);
+    $('listBody').innerHTML = `<div class="gal" style="--fb:${fb}px;--fm:${fm}px;gap:${110 * u}px;height:${availH}px">${fOrder().map(fi => { const t = fTime(fi); return `<button class="tile gitem" data-fi="${fi}" data-id="fresco${fi}"><div class="pframe"><div class="pmat"><canvas></canvas></div></div><div class="gplate"${t < 0 ? ' style="visibility:hidden"' : ''}>${fmt(Math.max(0, t))}</div></button>`; }).join('')}</div>`;
+    const gal = $('listBody').firstElementChild;
+    gal.querySelectorAll('.gitem').forEach(b => { const fi = +b.dataset.fi, f = FRESCO[fi]; drawFresco(b.querySelector('canvas'), fi, Math.floor(Math.min(maxW, maxH * f.W / f.H))); b.onclick = () => showFresco(fi, -1, true); });
+    const at = galAt != null && gal.querySelector(`[data-fi="${galAt}"]`); if (at) gal.scrollLeft = at.offsetLeft - gal.offsetLeft - (gal.clientWidth - at.offsetWidth) / 2;
+  }, true);
 }
-function showFresco(fi, hiTile) {
-  backStack = [showFrescoes]; const f = FRESCO[fi];
-  openList(f.name, () => {
-    const T = fTiles(f), d = Array.from({ length: T }, (_, t) => S.done['f' + fi + '-' + t] ? 1 : 0).reduce((a, b) => a + b, 0);
-    $('listBody').innerHTML = `<div class="note" style="text-align:center">${d} / ${T} sections painted · tap a section to paint it</div><div class="fwrap"><div class="fr"><canvas id="frescoCv"></canvas></div></div>`;
-    const cv = $('frescoCv'), top = cv.getBoundingClientRect().top, maxW = Math.min(innerWidth - 50, 940), w = Math.floor(Math.min(maxW, (innerHeight - top - 40) * f.W / f.H));
-    const geo = drawFresco(cv, fi, w);
-    if (hiTile != null && hiTile >= 0) { const hi = document.createElement('div'); hi.className = 'thi'; const x = hiTile % geo.tx, y = Math.floor(hiTile / geo.tx); Object.assign(hi.style, { left: 6 + x * 10 * geo.cs - 3 + 'px', top: 6 + y * 15 * geo.cs - 3 + 'px', width: 10 * geo.cs + 6 + 'px', height: 15 * geo.cs + 6 + 'px' }); cv.parentNode.appendChild(hi); }
-    cv.onclick = e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / (10 * geo.cs), y = (e.clientY - r.top) / (15 * geo.cs); const ti = Math.floor(y) * geo.tx + Math.floor(x); if (x >= 0 && y >= 0 && ti >= 0 && ti < geo.tx * geo.ty) start(frescoTile(fi, ti)); };
-  });
+// framed view: every section is its own card; solved ones fill their place. Opening it from the wall runs the cursor across the sections (0.1 s each) like the original.
+function showFresco(fi, hiTile, sweep) {
+  backStack = [showFrescoes]; galAt = fi; const f = FRESCO[fi], T = fTiles(f), tx = f.W / 10, ty = f.H / 15; cancelAnimationFrame(fresRAF);
+  openList('', () => {
+    const nd = fDone(fi); $('listTitle').textContent = nd === T ? f.name + ' · ' + fmt(fTime(fi)) : 'Fresco · ' + nd + ' / ' + T;
+    const u = Math.min(1, innerWidth / 1032), fb = 46 * u, fm = 30 * u, top = $('listBody').getBoundingClientRect().top + $('list').scrollTop, availH = Math.max(260, innerHeight - top - 50);
+    const p = Math.floor(Math.min((Math.min(innerWidth - 36, 900 * u) - 2 * (fb + fm)) / tx, (availH - 2 * (fb + fm)) / (ty * 1.5)));
+    $('listBody').innerHTML = `<div class="fbig${sweep ? ' zoom' : ''}" style="--fb:${fb}px;--fm:${fm}px"><div class="pframe"><div class="pmat"><canvas id="frescoCv"></canvas></div></div></div>`;
+    const cv = $('frescoCv'), d = Math.min(2, devicePixelRatio || 1), w = p * tx, h = p * 1.5 * ty; cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv.style.width = w + 'px'; cv.style.height = h + 'px'; const c = cv.getContext('2d');
+    const t0 = performance.now(), STEP = 100, card = (c2, ti, grow) => { const i = ti % tx, j = Math.floor(ti / tx), s = (.8 + (grow || 0)) * p; return [i * p + (p - s) / 2, j * p * 1.5 + (p * 1.5 - s * 1.5) / 2, s, s * 1.5]; };
+    const paint = now => {
+      c.setTransform(d, 0, 0, d, 0, 0); c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, w, h);
+      const n = sweep ? (now - t0) / STEP : T + 1, cur = Math.floor(n), fr = n - cur;
+      for (let ti = 0; ti < T; ti++) { const i = ti % tx, j = Math.floor(ti / tx), id = 'f' + fi + '-' + ti;
+        if (S.done[id]) { if (ti === cur) c.globalAlpha = Math.abs(1 - 2 * fr); frescoCells(c, f, i, j, i * p, j * p * 1.5, p / 10); c.globalAlpha = 1; }
+        else { const [x, y, cw] = card(c, ti); fineChecker(c, x, y, cw / 10, 10, 15); if (S.cur[id] && S.cur[id].b) paintCells(c, x, y, cw / 10, 10, 15, S.cur[id].b, frescoTile(fi, ti).pal); } }
+      const box = (ti, col, lw, grow) => { if (ti < 0 || ti >= T || S.done['f' + fi + '-' + ti]) return; const [x, y, cw, ch] = card(c, ti, grow); c.strokeStyle = col; c.lineWidth = lw; c.strokeRect(x, y, cw, ch); };
+      if (cur < T) { box(cur - 1, '#B9B9B9', 3 * u, .1); box(cur, fr < .3 ? '#8E8E8E' : '#333333', 4.5 * u, .06); }
+      else if (hiTile != null && hiTile >= 0) { c.globalAlpha = .55 + .45 * Math.cos((now - t0) / 175); box(hiTile, '#333333', 4.5 * u, .06); c.globalAlpha = 1; }
+      if ((cur < T || (hiTile != null && hiTile >= 0)) && cv.isConnected && !$('list').classList.contains('hide')) fresRAF = requestAnimationFrame(paint);
+    };
+    paint(t0);
+    cv.onclick = e => { const r = cv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / p), y = Math.floor((e.clientY - r.top) / (p * 1.5)); if (x >= 0 && y >= 0 && x < tx && y < ty) { cancelAnimationFrame(fresRAF); start(frescoTile(fi, y * tx + x)); } };
+  }, true);
 }
 
 // ---------- GAME ----------

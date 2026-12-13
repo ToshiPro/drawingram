@@ -1,5 +1,15 @@
 [
  {
+  "v": "0.9",
+  "notes": [
+   "6 new frescoes in the original's format, 10×4 sections (40 grids each): Alpine lake, Tropical sunset, Castle valley, Winter town, Night fair, Deep ocean",
+   "Frescoes hang on a dark gallery wall in black frames with a white mat, one centered at a time; swipe sideways, easiest first",
+   "A finished fresco shows its total time under the frame (where the original shows stars)",
+   "Opening a fresco zooms into its frame: each section is a separate card, solved ones fill their place, and a cursor runs across the sections",
+   "Fresco names stay hidden until the fresco is complete"
+  ]
+ },
+ {
   "v": "0.8.3",
   "notes": [
    "Frescoes: one sideways row, easiest first, each fresco as large as the screen allows",

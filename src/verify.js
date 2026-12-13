@@ -19,7 +19,7 @@ function run(quiet) {
   const res = { packs: [], paintings: [], tiles: [] }, fails = [];
   for (const pk of J('packs4.json')) pk.items.forEach((it, j) => { const c = check(`${pk.key}-${j}`, pk.W, pk.H, pk.k, it.g.split('').map(Number), it.h ? it.h.split(',').map(s => s.split('.').map(Number)) : []); c.group = pk.key; if (c.rounds !== it.r) c.bad.push(`stored depth ${it.r} != ${c.rounds}`); res.packs.push(c); });
   [...J('paintings.json'), ...J('paintings_more.json')].filter(p => p.k <= 6).forEach((p, i) => { const c = check(`p${i} ${p.name}`, p.W, p.H, p.k, p.g.split('').map(Number)); c.group = p.W + 'x' + p.H; res.paintings.push(c); });
-  [...J('frescoes.json'), ...J('frescoes_more.json')].filter(f => !f.fails && f.tiles.every(t => t.k <= 6)).forEach((f, fi) => {
+  [...J('frescoes.json'), ...J('frescoes_more.json'), ...J('frescoes_wide.json')].filter(f => !f.fails && f.tiles.every(t => t.k <= 6)).forEach((f, fi) => {
     if (f.W % 10 || f.H % 15) fails.push(`f${fi} ${f.name}: size ${f.W}x${f.H}`);
     for (let ti = 0; ti < f.W / 10 * f.H / 15; ti++) { const i0 = ti % (f.W / 10), j0 = Math.floor(ti / (f.W / 10)), sub = [];
       for (let y = 0; y < 15; y++) for (let x = 0; x < 10; x++) sub.push(+f.g[(j0 * 15 + y) * f.W + i0 * 10 + x]);
