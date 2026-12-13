@@ -206,3 +206,4 @@ scenes.push(() => {
 });
 
 module.exports = scenes;
+module.exports.H = { canvas, set, get, noise1, bands, disc, ridge, rect, pine, blob, streaks, cloud, bird, line, speckle, roof, ellipse, ring, waves, house, replace, palm, tower, star4 }; // drawing helpers, reused by scenes4.js

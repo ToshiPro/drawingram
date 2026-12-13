@@ -552,28 +552,33 @@ let galAt = null, fresRAF = 0;
 // three groups: the original's two formats, and everything else
 const FGROUPS = [['Classic', '10 × 4 sections'], ['Portrait', '3 × 3 sections'], ['Patchwork', 'other formats']];
 const fGroup = fi => { const f = FRESCO[fi]; return f.W === 100 && f.H === 60 ? 0 : f.W === 30 && f.H === 45 ? 1 : 2; };
+// inside a group, frescoes go by difficulty in sets of 12 at most (views only: a fresco's id is its position in the data)
+let FSETS = null;
+function frescoSets() { if (FSETS) return FSETS; const ord = fOrder(); return FSETS = FGROUPS.map((_, gi) => { const idx = ord.filter(fi => fGroup(fi) === gi), ns = Math.max(1, Math.ceil(idx.length / 12)), q = Math.ceil(idx.length / ns) || 1; return Array.from({ length: ns }, (_, x) => idx.slice(x * q, (x + 1) * q)); }); }
+const fSetOf = fi => { const g = fGroup(fi); return [g, Math.max(0, frescoSets()[g].findIndex(x => x.includes(fi)))]; };
+const fFull = fi => fDone(fi) === fTiles(FRESCO[fi]);
 function showFrescoes() {
   backStack = []; cancelAnimationFrame(fresRAF);
   openList('Frescoes', () => {
-    $('listBody').innerHTML = `<div class="groups" style="grid-template-columns:minmax(0,640px);justify-content:center"><section class="gcol"><h2>Frescoes<em>${FRESCO.filter((_, fi) => fDone(fi) === fTiles(FRESCO[fi])).length} / ${FRESCO.length}</em></h2>${FGROUPS.map(([t, sub], gi) => { const idx = FRESCO.map((_, fi) => fi).filter(fi => fGroup(fi) === gi); if (!idx.length) return ''; const full = idx.filter(fi => fDone(fi) === fTiles(FRESCO[fi])).length, sec = idx.reduce((a, fi) => a + fDone(fi), 0), tot = idx.reduce((a, fi) => a + fTiles(FRESCO[fi]), 0);
-      return `<button class="grow" data-g="${gi}" data-id="fgroup${gi}"><span>${t} <small>${sub}</small></span><span>${full} / ${idx.length}</span><i style="width:${100 * sec / tot}%"></i></button>`; }).join('')}</section></div>`;
-    $('listBody').querySelectorAll('.grow').forEach(b => b.onclick = () => showFrescoWall(+b.dataset.g));
+    $('listBody').innerHTML = `<div class="groups">${FGROUPS.map(([t, sub], gi) => { const sets = frescoSets()[gi], all = sets.flat(); if (!all.length) return '';
+      return `<section class="gcol"><h2>${t}<em>${all.filter(fFull).length} / ${all.length}</em></h2><div class="note" style="font-size:15px">${sub}</div>${sets.map((x, si) => { const sec = x.reduce((a, fi) => a + fDone(fi), 0), tot = x.reduce((a, fi) => a + fTiles(FRESCO[fi]), 0); return `<button class="grow" data-g="${gi}" data-s="${si}" data-id="fset${gi}-${si}"><span>${si + 1}</span><span>${x.filter(fFull).length} / ${x.length}</span><i style="width:${100 * sec / tot}%"></i></button>`; }).join('')}</section>`; }).join('')}</div>`;
+    $('listBody').querySelectorAll('.grow').forEach(b => b.onclick = () => showFrescoWall(+b.dataset.g, +b.dataset.s));
   }, true);
 }
-function showFrescoWall(gi) {
-  backStack = [() => { FOCUS = { id: 'fgroup' + gi }; showFrescoes(); }]; cancelAnimationFrame(fresRAF);
-  openList(FGROUPS[gi][0] + ' frescoes', () => {
+function showFrescoWall(gi, si) {
+  const sets = frescoSets()[gi], set = sets[si] || sets[0]; backStack = [() => { FOCUS = { id: 'fset' + gi + '-' + si }; showFrescoes(); }]; cancelAnimationFrame(fresRAF);
+  openList(FGROUPS[gi][0] + (sets.length > 1 ? ' · ' + (si + 1) : ''), () => {
     const u = Math.min(1, innerWidth / 1032), top = $('listBody').getBoundingClientRect().top + $('list').scrollTop, availH = Math.max(260, innerHeight - top - 36);
     const fb = 38 * u, fm = 31 * u, maxW = 430 * u, maxH = Math.min((gi === 0 ? 330 : 430) * u, availH - 2 * (fb + fm) - 110 * u);
-    $('listBody').innerHTML = `<div class="gal" style="--fb:${fb}px;--fm:${fm}px;gap:${110 * u}px;height:${availH}px">${fOrder().filter(fi => fGroup(fi) === gi).map(fi => { const t = fTime(fi); return `<button class="tile gitem" data-fi="${fi}" data-id="fresco${fi}"><div class="pframe"><div class="pmat"><canvas></canvas></div></div><div class="gplate"${t < 0 ? ' style="visibility:hidden"' : ''}>${fmt(Math.max(0, t))}</div></button>`; }).join('')}</div>`;
+    $('listBody').innerHTML = `<div class="gal" style="--fb:${fb}px;--fm:${fm}px;gap:${110 * u}px;height:${availH}px">${set.map(fi => { const t = fTime(fi); return `<button class="tile gitem" data-fi="${fi}" data-id="fresco${fi}"><div class="pframe"><div class="pmat"><canvas></canvas></div></div><div class="gplate"${t < 0 ? ' style="visibility:hidden"' : ''}>${fmt(Math.max(0, t))}</div></button>`; }).join('')}</div>`;
     const gal = $('listBody').firstElementChild;
     gal.querySelectorAll('.gitem').forEach(b => { const fi = +b.dataset.fi, f = FRESCO[fi]; drawFresco(b.querySelector('canvas'), fi, Math.floor(Math.min(maxW, maxH * f.W / f.H))); b.onclick = () => showFresco(fi, -1, true); });
-    const at = galAt != null && gal.querySelector(`[data-fi="${galAt}"]`); if (at) gal.scrollLeft = at.offsetLeft - gal.offsetLeft - (gal.clientWidth - at.offsetWidth) / 2;
+    const at = gal.querySelector(`[data-fi="${galAt != null && set.includes(galAt) ? galAt : set.find(fi => !fFull(fi)) ?? set[0]}"]`); if (at) gal.scrollLeft = at.offsetLeft - gal.offsetLeft - (gal.clientWidth - at.offsetWidth) / 2;
   }, true);
 }
 // framed view: every section is its own card; solved ones fill their place. Opening it from the wall runs the cursor across the sections (0.1 s each) like the original.
 function showFresco(fi, hiTile, sweep) {
-  backStack = [() => showFrescoWall(fGroup(fi))]; galAt = fi; const f = FRESCO[fi], T = fTiles(f), tx = f.W / 10, ty = f.H / 15; cancelAnimationFrame(fresRAF);
+  backStack = [() => showFrescoWall(...fSetOf(fi))]; galAt = fi; const f = FRESCO[fi], T = fTiles(f), tx = f.W / 10, ty = f.H / 15; cancelAnimationFrame(fresRAF);
   openList('', () => {
     const nd = fDone(fi); $('listTitle').textContent = nd === T ? f.name + ' · ' + fmt(fTime(fi)) + ' · ' + fmt(Math.round(fTime(fi) / T)) + ' per section' : 'Fresco ' + (fOrder().indexOf(fi) + 1) + ' · ' + nd + ' / ' + T;
     const u = Math.min(1, innerWidth / 1032), fb = 46 * u, fm = 30 * u, top = $('listBody').getBoundingClientRect().top + $('list').scrollTop, availH = Math.max(260, innerHeight - top - 50);

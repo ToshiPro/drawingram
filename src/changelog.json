@@ -1,5 +1,14 @@
 [
  {
+  "v": "0.12",
+  "notes": [
+   "115 new portrait frescoes (3 × 3 sections): one subject each, on a sky, night or plain backdrop.",
+   "40 new classic frescoes (10 × 4 sections): seas, deserts, mountains, towns and night scenes.",
+   "All their sections use 4 colors at most. Existing frescoes and your progress on them are unchanged.",
+   "Fresco groups are split into sets of 12 at most, easiest first, like the paintings."
+  ]
+ },
+ {
   "v": "0.11.2",
   "notes": [
    "The button of a finished grid is at the lower right, where the back button is in the menus."
