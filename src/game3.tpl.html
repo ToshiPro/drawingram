@@ -197,7 +197,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .btns{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 .btns button{background:#3A3B43;border-radius:12px;padding:10px 18px;font-weight:900;font-size:18px;min-height:50px}
 .btns .pri{background:var(--acc);color:#2A1C00}
-.btns .okb{width:96px;height:64px;padding:0;display:grid;place-items:center}.okb svg{width:40px;height:40px;fill:none;stroke:#2A1C00;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+/* finished grid: the one button sits at the lower right, where the back button is in the menus */
+.rback.okr{background:var(--acc)}.rback.okr svg{stroke:#2A1C00;stroke-width:3.4}
 #winCv{display:block;margin:6px auto;max-width:100%}
 #winCv.spin{animation:wspin .467s linear}
 @keyframes wspin{0%{transform:scaleX(.75)}7%{transform:scaleX(.3)}14%{transform:scaleX(-.75)}21%{transform:scaleX(-.35)}29%{transform:scaleX(.15)}36%{transform:scaleX(-1)}43%{transform:scaleX(-.3)}50%{transform:scaleX(1)}57%{transform:scaleX(.1)}64%{transform:scaleX(-.4)}71%{transform:scaleX(.1)}79%{transform:scaleX(.45)}86%{transform:scaleX(.8)}93%{transform:scaleX(.95)}100%{transform:scaleX(1)}}
@@ -255,8 +256,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <div id="winOv" class="ov hide"><div class="dlg" style="text-align:center">
   <h2 id="wTitle">Painted!</h2><canvas id="winCv"></canvas>
   <div class="stat"><div><b id="wTime"></b>time</div><div><b id="wDepth"></b>logic depth</div></div>
-  <div class="btns" style="justify-content:center"><button class="pri okb" id="wBack" aria-label="Done"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
-</div></div>
+</div><button class="rback okr" id="wBack" aria-label="Done"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
 
 <script id="core">/*CORE*/</script>
 <script id="dataPacks" type="application/json">/*PACKS*/</script>
