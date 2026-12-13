@@ -1,5 +1,11 @@
 [
  {
+  "v": "0.10.4",
+  "notes": [
+   "Hypothesis: a grid completed while testing no longer finishes by itself. It finishes once the hypothesis is approved."
+  ]
+ },
+ {
   "v": "0.10.3",
   "notes": [
    "The three mystery packs (grids with hidden \"?\" clues) are removed: 52 grids, and any progress on them. 297 logic grids remain, none with hidden clues."

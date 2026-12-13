@@ -829,7 +829,8 @@ function extendStroke(p) { // free path: every cell the finger crosses
 }
 function commitStroke() { if (!stroke) return; if (stroke.ch.size) { for (const [i, old] of stroke.ch) G.undo.push([[i, old, G.B[i]]]); afterChange(); } stroke = null; }
 function revertStroke() { if (!stroke) return; for (const [i, old] of stroke.ch) { G.B[i] = old; G.grow.delete(i); G.fade.delete(i); } stroke = null; G.bub = []; updateStatus(); draw(); }
-function afterChange() { updateStatus(); draw(); persist(); if (isSolved()) { if (G.hyp) G.hyp = null, setHyp(); win(false); } }
+// a grid completed while testing a hypothesis is not finished yet: the player still has to approve it (0.10.4)
+function afterChange() { updateStatus(); draw(); persist(); if (isSolved() && !G.hyp) win(false); }
 function isSolved() { const B = G.B, s = G.sol; for (let i = 0; i < B.length; i++) if (B[i] !== s[i]) return false; return true; }
 const zoomOK = () => !!(S.opts.zoom || (G && G.needZoom));
 cv.addEventListener('pointerdown', e => {
@@ -869,7 +870,7 @@ function reveal(i) {
 }
 function setHyp() { $('hypBtn').classList.toggle('on', !!(G && G.hyp)); $('rbBtn').disabled = !!(G && G.hyp); }
 $('hypBtn').onclick = () => { if (!G) return; if (!G.hyp) { G.hyp = { base: Int8Array.from(G.B), undoLen: G.undo.length, first: -1 }; G.rb = false; $('rbBtn').classList.remove('on'); G.hypMark = null; setHyp(); toast('Hypothesis: paint to test an idea'); } else if (!Array.from(G.B).some((v, i) => v !== G.hyp.base[i])) { G.hyp = null; setHyp(); draw(); } else open('hypOv'); };
-$('hOk').onclick = () => { close('hypOv'); const h = G.hyp, now = performance.now(); G.hyp = null; for (let i = 0; i < G.B.length; i++) if (G.B[i] !== h.base[i] && G.B[i] >= 0) G.grow.set(i, { t: now, from: HYP_SC }); setHyp(); draw(); persist(); };
+$('hOk').onclick = () => { close('hypOv'); const h = G.hyp, now = performance.now(); G.hyp = null; for (let i = 0; i < G.B.length; i++) if (G.B[i] !== h.base[i] && G.B[i] >= 0) G.grow.set(i, { t: now, from: HYP_SC }); setHyp(); draw(); persist(); if (isSolved()) win(false); };
 $('hNo').onclick = () => { close('hypOv'); const h = G.hyp, first = h.first, col = first >= 0 ? G.B[first] : -1; for (let i = 0; i < G.B.length; i++) if (G.B[i] !== h.base[i] && G.B[i] >= 0 && i !== first) fadeOut(i, G.B[i]); G.B.set(h.base); G.undo.length = h.undoLen; G.hyp = null; G.hypMark = first >= 0 && col >= 0 && G.B[first] < 0 ? { i: first, c: col, t: performance.now() } : null; setHyp(); afterChange(); };
 $('hCancel').onclick = () => close('hypOv');
 $('menuBtn').onclick = () => open('pauseOv');
