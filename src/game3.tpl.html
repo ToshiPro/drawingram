@@ -300,7 +300,8 @@ const VOID = /^(p\d+|f\d+-\d+)$/, GONE = /^L-(10|15|20)m-\d+$/, GONE2 = /^L-15d-
 function normOpts() { S.opts.bg ??= 2; S.opts.font = DEF_FONT; if (!S.opts.c10) { for (const o of [S.done, S.cur]) for (const id of Object.keys(o)) if (VOID.test(id)) delete o[id]; S.opts.c10 = 1; try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} }
   if (!S.opts.m103) { for (const o of [S.done, S.cur]) for (const id of Object.keys(o)) if (GONE.test(id)) delete o[id]; S.opts.m103 = 1; try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} }
   if (!S.opts.d11) { for (const o of [S.done, S.cur]) for (const id of Object.keys(o)) if (GONE2.test(id)) delete o[id]; S.opts.d11 = 1; try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} }
-  if (!S.opts.l111) { for (const o of [S.done, S.cur]) for (const id of Object.keys(o)) if (GONE3.test(id)) delete o[id]; S.opts.l111 = 1; try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} } } // 0.11.1: Solver test removed
+  if (!S.opts.l111) { for (const o of [S.done, S.cur]) for (const id of Object.keys(o)) if (GONE3.test(id)) delete o[id]; S.opts.l111 = 1; try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} } // 0.11.1: Solver test removed
+  if (!S.opts.w121) { for (const o of [S.done, S.cur]) for (const id of Object.keys(o)) { const m = /^f(\d+)-\d+$/.exec(id); if (m && +m[1] >= 142 && +m[1] <= 181) delete o[id]; } S.opts.w121 = 1; try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} } } // 0.12.1: the 40 classic frescoes of 0.12 were redrawn
 let S = load(); normOpts();
 let saveT = 0; function save() { clearTimeout(saveT); const k = skey(), data = JSON.stringify(S); saveT = setTimeout(() => { try { localStorage.setItem(k, data); } catch (e) {} }, 200); }
 function flush() { clearTimeout(saveT); try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} }

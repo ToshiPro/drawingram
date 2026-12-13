@@ -55,10 +55,38 @@ function build([name, sky, land, ground, water, acc, far, mid, gt, extra], n) {
   // ---- sky
   bands(cv, 0, 34, sky === 'polar' ? [0, 0, 0, 0] : [1, 1, 0, 0], s, 3); streaks(cv, 1, 0, 50, 3, 9, s + 1, 0, 16); streaks(cv, 0, 1, 50, 3, 8, s + 2, 14, 34);
   if (sky === 'polar') { for (let x = 0; x < 100; x++) { const y = 9 + Math.round(5 * Math.sin(x / 9) + 3 * Math.sin(x / 4 + 1)); for (let k = 0; k < 4 + (x * 7) % 5; k++) set(cv, x, y + k, 1); } }
-  if (night) { speckle(cv, [0, 1], 2, 60, s + 3, 0, 28); for (let k = 0; k < 5; k++) star4(cv, 6 + Math.floor(rnd() * 88), 3 + Math.floor(rnd() * 16), 2); }
-  if (has('moon')) { disc(cv, 80, 9, 5, 2); disc(cv, 82.5, 7.5, 4, get(cv, 90, 3)); }
-  if (has('sun')) { disc(cv, 30 + (n * 17) % 40, 24, 7, 2); }
-  if (!night) for (let k = 0; k < (sky === 'storm' ? 12 : 8); k++) { const x = Math.floor(rnd() * 90), y = 1 + Math.floor(rnd() * 16), w = 7 + Math.floor(rnd() * 9); if (sky === 'sunset' || sky === 'dusk') rect(cv, x, y, w, 1, 2); else cloud(cv, x, y, w, 2, sky === 'storm' ? 1 : null); }
+  // every scene of a kind gets its own sky: v counts the earlier scenes with the same kind of sky
+  const v = R.slice(0, n).filter(r => (r[1] === 'night') === (sky === 'night') && (['sunset', 'dusk'].includes(r[1])) === (['sunset', 'dusk'].includes(sky)) && (r[1] === 'polar') === (sky === 'polar')).length;
+  const stars = (cnt, big) => { speckle(cv, [0, 1], 2, cnt, s + 3, 0, 30); for (let k = 0; k < big; k++) star4(cv, 6 + Math.floor(rnd() * 88), 3 + Math.floor(rnd() * 18), 2); };
+  const crescent = (x, y, r, dir) => { const bgc = get(cv, x, Math.max(0, y - r - 2)); disc(cv, x, y, r, 2); disc(cv, x + dir * r * .5, y - r * .3, r * .8, bgc); };
+  if (sky === 'polar') stars(50, 4);
+  if (sky === 'night') [
+    () => { stars(60, 5); crescent(80, 9, 5, 1); },                                                             // crescent, upper right
+    () => { stars(25, 2); disc(cv, 24, 22, 9, 2); for (const [x, y] of [[21, 19], [27, 24], [23, 26]]) disc(cv, x, y, 1.6, 0); }, // big full moon, low on the left
+    () => { for (let x = 0; x < 100; x++) { const y = 26 - x * .22 + 3 * Math.sin(x / 11); for (let k = -4; k <= 4; k++) if (rnd() < .5 - Math.abs(k) * .09) set(cv, x, y + k, k % 2 ? 2 : 0); } stars(45, 3); line(cv, 70, 4, 82, 9, 2); }, // milky way, shooting star, no moon
+    () => { stars(40, 3); disc(cv, 14, 8, 4, 2); rect(cv, 14, 4, 5, 9, get(cv, 30, 2)); for (const [x, y, w] of [[30, 6, 22], [58, 12, 26], [8, 17, 18], [70, 20, 24]]) { rect(cv, x + 2, y, w - 4, 1, 0); rect(cv, x, y + 1, w, 1, 0); } },   // half moon on the left, long night clouds
+    () => { stars(30, 0); crescent(50, 7, 4, -1); for (const [x, y] of [[12, 16], [17, 13], [23, 14], [28, 17], [34, 16], [35, 21], [29, 22]]) star4(cv, x, y, 2); for (const [a, b, c, d] of [[12, 16, 17, 13], [17, 13, 23, 14], [23, 14, 28, 17], [28, 17, 34, 16], [34, 16, 35, 21], [35, 21, 29, 22], [29, 22, 28, 17]]) if (rnd() < 2) line(cv, a, b, c, d, 0); for (const [x, y] of [[12, 16], [17, 13], [23, 14], [28, 17], [34, 16], [35, 21], [29, 22]]) set(cv, x, y, 2); }, // a constellation, small crescent
+    () => { stars(70, 8); disc(cv, 62, 12, 7, 2); for (const y of [9, 13, 16]) rect(cv, 50 + (y * 3) % 7, y, 22, 1, 0); },   // full moon behind thin clouds, many stars
+    () => { stars(90, 10); line(cv, 20, 3, 34, 10, 2); line(cv, 60, 6, 70, 11, 2); },                           // no moon, two shooting stars
+  ][v % 7]();
+  if (sky === 'sunset' || sky === 'dusk') [
+    () => { disc(cv, 30, 24, 7, 2); },                                                    // sun on the left
+    () => { disc(cv, 50, 40, 15, 2); },                                                   // huge sun half below the horizon
+    () => { disc(cv, 78, 12, 4, 2); for (const [x, y, w] of [[8, 20, 40], [30, 25, 50], [4, 29, 30]]) rect(cv, x, y, w, 1, 2); },   // small high sun, long light bars
+    () => { for (let k = 0; k < 9; k++) rect(cv, Math.floor(rnd() * 70), 6 + k * 3, 18 + Math.floor(rnd() * 26), 1 + (k % 2), k % 3 ? 2 : 1); }, // no sun, layered cloud bars
+    () => { disc(cv, 70, 27, 8, 2); rect(cv, 60, 26, 22, 1, 1); rect(cv, 63, 30, 16, 1, 1); },     // sun on the right, crossed by two bars
+    () => { disc(cv, 16, 14, 5, 2); },
+    () => { disc(cv, 50, 20, 10, 2); disc(cv, 50, 20, 6, 0); disc(cv, 50, 20, 3, 2); },            // ringed sun
+    () => { disc(cv, 86, 30, 9, 2); },
+    () => { disc(cv, 40, 33, 6, 2); for (let k = 0; k < 6; k++) rect(cv, 10 + k * 14, 8 + (k * 5) % 9, 9, 1, 2); },
+    () => { disc(cv, 60, 16, 6, 2); },
+  ][v % 10]();
+  if (!night && sky !== 'sunset' && sky !== 'dusk') { const kind = sky === 'storm' ? 3 : v % 5;
+    if (kind === 0) for (let k = 0; k < 8; k++) cloud(cv, Math.floor(rnd() * 90), 1 + Math.floor(rnd() * 16), 7 + Math.floor(rnd() * 9), 2, null);              // small flat clouds
+    if (kind === 1) for (const [x, y, r] of [[18, 12, 6], [26, 14, 5], [11, 15, 4], [70, 8, 7], [80, 11, 5], [62, 12, 4]]) { ellipse(cv, x, y, r * 1.5, r, 2); rect(cv, x - r * 1.5, y + r * .5, r * 3, r, get(cv, x, y + r + 3)); } // two big cumulus
+    if (kind === 2) { disc(cv, 82, 10, 6, 2); for (let k = 0; k < 4; k++) cloud(cv, Math.floor(rnd() * 60), 3 + Math.floor(rnd() * 14), 8 + Math.floor(rnd() * 8), 2, null); }   // pale sun, few clouds
+    if (kind === 3) for (let k = 0; k < 12; k++) cloud(cv, Math.floor(rnd() * 90), 1 + Math.floor(rnd() * 18), 9 + Math.floor(rnd() * 12), 2, sky === 'storm' ? 1 : null);       // heavy cover
+    if (kind === 4) for (let k = 0; k < 14; k++) rect(cv, Math.floor(rnd() * 80), 2 + Math.floor(rnd() * 20), 10 + Math.floor(rnd() * 16), 1, 2); }                        // cirrus streaks
   if (has('bolt')) { line(cv, 62, 12, 58, 20, 2); line(cv, 58, 20, 63, 20, 2); line(cv, 63, 20, 57, 31, 2); }
   // ---- far layer (colours 3-4)
   let hz = 40; // horizon / ground line
@@ -73,7 +101,7 @@ function build([name, sky, land, ground, water, acc, far, mid, gt, extra], n) {
   if (far === 'pyramids') { for (const [cx, h, c] of [[28, 24, 3], [58, 30, 3], [84, 16, 3]]) for (let k = 0; k < h; k++) { rect(cv, cx - k, 42 - h + k, 2 * k + 1, 1, c); rect(cv, cx + Math.floor(k / 3), 42 - h + k, k - Math.floor(k / 3) + 1, 1, 4); } }
   // ---- ground (5-6) and water (7-8)
   const wet = gt === 'water' || gt === 'river' || gt === 'pond' || gt === 'beach';
-  if (gt === 'water') { hz = 41; rect(cv, 0, hz, 100, 60 - hz, 7); streaks(cv, 7, 8, 190, 2, 8, s + 10, hz, 60); if (has('sun') || has('moon')) streaks(cv, 7, 2, 40, 2, 5, s + 11, hz, 58); }
+  if (gt === 'water') { hz = 41; rect(cv, 0, hz, 100, 60 - hz, 7); streaks(cv, 7, 8, 190, 2, 8, s + 10, hz, 60); if (night || sky === 'sunset' || sky === 'dusk') streaks(cv, 7, 2, 40, 2, 5, s + 11, hz, 58); }
   else { hz = 42; const gtop = ridge(cv, hz + 2, 4, 18, 6, s + 10); streaks(cv, 6, 5, 110, 2, 7, s + 11, hz, 60);
     if (gt === 'fields') for (let y = hz + 3; y < 60; y++) for (let x = 0; x < 100; x++) if (get(cv, x, y) === 6 || get(cv, x, y) === 5) set(cv, x, y, Math.floor((x + (y - hz) * 2.2 + (y > 50 ? 50 : 0)) / 6) % 2 ? 5 : 6);
     if (gt === 'flowers') { speckle(cv, [5, 6], 9, 130, s + 12, hz + 3, 60); speckle(cv, [5, 6], 2, 70, s + 13, hz + 3, 60); }
@@ -109,6 +137,7 @@ function build([name, sky, land, ground, water, acc, far, mid, gt, extra], n) {
   if (has('balloons')) for (const [x, y, r] of [[22, 12, 6], [52, 7, 5], [78, 16, 7]]) { ellipse(cv, x, y, r, r * 1.15, 9); for (let k = -r; k <= r; k += 3) rect(cv, x + k, y - r, 1, 2 * r, 2); rect(cv, x - 1, y + r + 3, 3, 2, 4); line(cv, x - r + 2, y + r - 1, x - 1, y + r + 3, 4); line(cv, x + r - 2, y + r - 1, x + 1, y + r + 3, 4); }
   if (has('kites')) for (const [x, y] of [[20, 10], [48, 6], [70, 14]]) { for (let k = 0; k < 4; k++) { rect(cv, x - k, y + k, 2 * k + 1, 1, 9); rect(cv, x - (3 - k), y + 4 + k, 2 * (3 - k) + 1, 1, 9); } line(cv, x, y + 8, x + 6, y + 22, 4); }
   if (has('birds')) for (let k = 0; k < 5; k++) bird(cv, 8 + Math.floor(rnd() * 84), 4 + Math.floor(rnd() * 18), 4);
+  if (n % 2) for (let y = 0; y < 60; y++) for (let x = 0; x < 50; x++) { const a = y * 100 + x, b = y * 100 + 99 - x, t = cv.g[a]; cv.g[a] = cv.g[b]; cv.g[b] = t; } // every other scene is mirrored, so layouts differ
   return { name, cv, pal };
 }
 const out = R.map((r, n) => { const { name, cv, pal } = build(r, n); const g = Array.from(cv.g).join(''); return { name, W: 100, H: 60, pal, g, orig: g, tiles: [], fails: 0 }; });

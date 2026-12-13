@@ -1,5 +1,12 @@
 [
  {
+  "v": "0.12.1",
+  "notes": [
+   "The 40 classic frescoes added in 0.12 are redrawn so that no two share a sky: different moons, a milky way, a constellation, shooting stars, suns of different sizes and places, several kinds of clouds. Every other scene is mirrored. Progress on those 40 starts over; the others are untouched.",
+   "14 new portrait frescoes drawn at full size, each filling its frame: a fishbowl, a clay court seen from above, a bouquet, a wave, a desert highway, a robin, a cat in a washing machine and more."
+  ]
+ },
+ {
   "v": "0.12",
   "notes": [
    "115 new portrait frescoes (3 × 3 sections): one subject each, on a sky, night or plain backdrop.",

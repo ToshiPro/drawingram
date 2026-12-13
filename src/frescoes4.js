@@ -9,7 +9,7 @@
 const HC = require('./core.js'), fs = require('fs'), os = require('os'), cp = require('child_process');
 let TW = 10, TH = 15; const MAXK = 4, EDITS = 12, ITERS = 1500, TARGET = 12, SMALL = 5;
 // ONLY=file.json node frescoes4.js rebuilds just that file (new content); without it every file is rebuilt, which voids all fresco saves
-const FILES = process.env.ONLY ? process.env.ONLY.split(',') : ['frescoes.json', 'frescoes_more.json', 'frescoes_wide.json', 'frescoes_portrait.json', 'frescoes_wide2.json'].filter(f => fs.existsSync(f));
+const FILES = process.env.ONLY ? process.env.ONLY.split(',') : ['frescoes.json', 'frescoes_more.json', 'frescoes_wide.json', 'frescoes_portrait.json', 'frescoes_wide2.json', 'frescoes_portrait2.json'].filter(f => fs.existsSync(f));
 const rgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const dist = (a, b) => { const dr = a[0] - b[0], dg = a[1] - b[1], db = a[2] - b[2], rm = (a[0] + b[0]) / 2; return Math.sqrt((2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db); };
 // keep the 4 colours whose loss would cost the picture most; every other colour becomes its closest kept colour
