@@ -1,5 +1,12 @@
 [
  {
+  "v": "0.10.1",
+  "notes": [
+   "The solver now knows the cross-check: when a line has two ways left, one of them can be ruled out because it would break a crossing line (for example by gluing together a color whose clue has no circle). It used to count this as guessing.",
+   "With it, all 10 Solver test grids are solvable by logic. They are relabeled with the number of cross-checks each one needs (1 to 13); no grid changed, so progress there is kept."
+  ]
+ },
+ {
   "v": "0.10",
   "notes": [
    "Every fresco was rebuilt: each section now uses 4 colors at most, like the original, and takes more deduction steps (median depth 8 instead of 5 to 6; the original's sections measure 6). A few easy sections remain.",

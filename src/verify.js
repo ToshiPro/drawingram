@@ -4,7 +4,7 @@
 //  - exactly one solution, reachable by line logic alone (core.js solver with the hidden clues applied)
 //  - the stored depth `r` is the number of rounds of whole-line logic ({full: true}); redepth.js recomputes it
 //  - fresco sections use at most 4 colours (as every section of the original does)
-//  - solver-test grids (lab.json) are the one exception to line logic: exactly one solution (proved with "what if" steps), and line logic alone must NOT finish them
+//  - solver-test grids (lab.json) are the one exception to line logic: exactly one solution (proved with cross-checks, `solve(cl, {full: true, cross: 12})`), and line logic alone must NOT finish them
 const HC = require('./core.js'), fs = require('fs'), path = require('path');
 const J = f => fs.existsSync(path.join(__dirname, f)) ? JSON.parse(fs.readFileSync(path.join(__dirname, f), 'utf8')) : [];
 // solver results are cached per grid in .verify-cache.json (git-ignored): the first run takes about 1.5 min, later ones a second
@@ -29,10 +29,10 @@ function run(quiet) {
     for (let ti = 0; ti < f.W / 10 * f.H / 15; ti++) { const i0 = ti % (f.W / 10), j0 = Math.floor(ti / (f.W / 10)), sub = [];
       for (let y = 0; y < 15; y++) for (let x = 0; x < 10; x++) sub.push(+f.g[(j0 * 15 + y) * f.W + i0 * 10 + x]);
       const cc = HC.compactColors(sub, f.pal), c = check(`f${fi}-${ti} ${f.name}`, 10, 15, cc.k, cc.grid); c.group = f.name; if (cc.k > 4) c.bad.push(`${cc.k} colours in a fresco section`); if (f.tiles[ti] && c.rounds !== f.tiles[ti].r) c.bad.push(`stored depth ${f.tiles[ti].r} != ${c.rounds}`); res.tiles.push(c); } });
-  res.lab = J('lab.json').map((it, j) => { const grid = it.g.split('').map(Number), bad = [], key = 'lab:' + it.W + 'x' + it.H + ':' + it.k + ':' + it.g;
+  res.lab = J('lab.json').map((it, j) => { const grid = it.g.split('').map(Number), bad = [], key = 'lab2:' + it.W + 'x' + it.H + ':' + it.k + ':' + it.g;
     if (it.W % 5 || it.H % 5 || it.W < 10 || it.H < 15) bad.push(`size ${it.W}x${it.H}`); if (it.k > 6 || new Set(grid).size !== it.k) bad.push('colours');
-    let c = CACHE[key]; if (!c) { const cl = HC.makeClues(Int8Array.from(grid), it.W, it.H, it.k), line = HC.solve(cl, { full: true }), pr = HC.solve(cl, { full: true, probe: true }); c = CACHE[key] = { line: line.solved ? 1 : 0, uniq: pr.solved && grid.every((v, i) => pr.dom[i] === 1 << v) ? 1 : 0, rounds: pr.stats.rounds, steps: pr.stats.t3Steps }; }
-    if (c.line) bad.push('line logic finishes it (not a solver-test grid)'); if (!c.uniq) bad.push('solution not proved unique'); if (c.steps !== it.steps) bad.push(`stored steps ${it.steps} != ${c.steps}`);
+    let c = CACHE[key]; if (!c) { const cl = HC.makeClues(Int8Array.from(grid), it.W, it.H, it.k), line = HC.solve(cl, { full: true }), pr = HC.solve(cl, { full: true, cross: 12 }); c = CACHE[key] = { line: line.solved ? 1 : 0, uniq: pr.solved && grid.every((v, i) => pr.dom[i] === 1 << v) ? 1 : 0, rounds: pr.stats.rounds, steps: pr.stats.crossSteps, chain: pr.stats.maxChain }; }
+    if (c.line) bad.push('line logic finishes it (not a solver-test grid)'); if (!c.uniq) bad.push('solution not proved unique'); if (c.steps !== it.steps || c.chain !== it.chain) bad.push(`stored ${it.steps} steps / chain ${it.chain} != ${c.steps} / ${c.chain}`);
     return { name: 'LAB-' + j, bad, rounds: c.rounds, group: 'lab' }; });
   try { fs.writeFileSync(CF, JSON.stringify(CACHE)); } catch (e) {}
   for (const g of Object.values(res)) for (const c of g) if (c.bad.length) fails.push(c.name + ': ' + c.bad.join(', '));
@@ -43,7 +43,7 @@ function run(quiet) {
     for (const [k, v] of Object.entries(by(res.packs))) console.log('  pack', k.padEnd(8), st(v));
     for (const [k, v] of Object.entries(by(res.paintings))) console.log('  paintings', k, st(v));
     console.log('  fresco tiles', st(res.tiles.map(c => c.rounds)), '| depth <= 3:', res.tiles.filter(c => c.rounds <= 3).length);
-    console.log(fails.length ? 'FAILED\n' + fails.join('\n') : `OK: ${res.packs.length} logic grids, ${res.paintings.length} paintings, ${res.tiles.length} fresco tiles (<= 4 colours) all uniquely line-solvable, <= 6 colours, sizes multiple of 5; ${res.lab.length} solver-test grids with one solution that line logic cannot finish`);
+    console.log(fails.length ? 'FAILED\n' + fails.join('\n') : `OK: ${res.packs.length} logic grids, ${res.paintings.length} paintings, ${res.tiles.length} fresco tiles (<= 4 colours) all uniquely line-solvable, <= 6 colours, sizes multiple of 5; ${res.lab.length} solver-test grids with one solution that line logic cannot finish without cross-checks`);
   }
   return fails;
 }

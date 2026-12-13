@@ -324,7 +324,7 @@ const pct = id => { const c = S.cur[id]; if (!c || !c.b) return 0; let n = 0; fo
 // ---------- puzzle sources ----------
 // a painting's name stays hidden until it is solved
 function paintPuzzle(i) { const p = PAINT[i]; return { id: 'p' + i, name: S.done['p' + i] ? p.name : 'Painting #' + (i + 1), W: p.W, H: p.H, k: p.k, g: p.g, pal: p.pal, r: p.r, from: { t: 'paint', i } }; }
-// solver-test grids: one solution, but the solver needs a "what if" step to finish them (see lab.js)
+// solver-test grids: one solution, but line logic needs cross-checks between two lines to finish them (see lab.js)
 function labPuzzle(j) { const it = LAB[j]; return { id: 'LAB-' + j, name: 'Solver test · ' + (j + 1), W: it.W, H: it.H, k: it.k, g: it.g, h: '', r: it.r, lab: it, from: { t: 'lab', i: j } }; }
 function packPuzzle(pi, i) { const pk = PACKS[pi], it = pk.items[i]; return { id: pk.key + '-' + i, name: pk.name + ' · ' + (i + 1), W: pk.W, H: pk.H, k: pk.k, g: it.g, h: it.h, r: it.r, from: { t: 'pack', pi, i } }; }
 const fTiles = f => f.W / 10 * f.H / 15;
@@ -389,7 +389,7 @@ function renderHome() {
   const pDone = PAINT.filter((_, i) => S.done['p' + i]).length;
   const fT = FRESCO.reduce((a, f) => a + fTiles(f), 0), fD = FRESCO.reduce((a, f, fi) => a + Array.from({ length: fTiles(f) }, (_, t) => S.done['f' + fi + '-' + t] ? 1 : 0).reduce((x, y) => x + y, 0), 0);
   const gT = PACKS.reduce((a, p) => a + p.items.length, 0), gD = PACKS.reduce((a, p) => a + p.items.filter((_, i) => S.done[p.key + '-' + i]).length, 0);
-  const cards = [['paint', 'Paintings', 'Pixel drawings to uncover.', pDone, PAINT.length, ['#F4B9C9', '#E8433F', '#F2B33D', '#3FA65A', '#7FC8E8']], ['fresco', 'Frescoes', 'Big pictures made of 10×15 grids.', fD, fT, ['#2E4A7A', '#F2B33D', '#E07A3A', '#5A3A6E', '#9FD0E8']], ['grids', 'Logic grids', '10×15 up to 25×35, relaxed to fiendish.', gD, gT, DEF_PAL], ['lab', 'Solver test', 'Grids my solver cannot finish by logic. Can you?', LAB.filter((_, j) => S.done['LAB-' + j]).length, LAB.length, ['#8E57C9', '#3D63C8', '#7FC8E8', '#F4F1EA', '#E8433F']]].filter(c => c[4]);
+  const cards = [['paint', 'Paintings', 'Pixel drawings to uncover.', pDone, PAINT.length, ['#F4B9C9', '#E8433F', '#F2B33D', '#3FA65A', '#7FC8E8']], ['fresco', 'Frescoes', 'Big pictures made of 10×15 grids.', fD, fT, ['#2E4A7A', '#F2B33D', '#E07A3A', '#5A3A6E', '#9FD0E8']], ['grids', 'Logic grids', '10×15 up to 25×35, relaxed to fiendish.', gD, gT, DEF_PAL], ['lab', 'Solver test', 'Grids that need cross-checks between two lines.', LAB.filter((_, j) => S.done['LAB-' + j]).length, LAB.length, ['#8E57C9', '#3D63C8', '#7FC8E8', '#F4F1EA', '#E8433F']]].filter(c => c[4]);
   $('modes').innerHTML = cards.map(([k, t, d, a, b]) => `<button class="mode" data-m="${k}"><canvas></canvas><div class="mt"><b>${t}</b><span>${d}</span><div class="pbar"><i style="width:${b ? 100 * a / b : 0}%"></i></div><div class="cnt">${a} / ${b}</div></div></button>`).join('');
   $('modes').querySelectorAll('.mode').forEach((b, n) => { mosaic(b.querySelector('canvas'), 7 + n * 31, cards[n][5], 130); b.onclick = () => ({ paint: showPaintings, fresco: showFrescoes, grids: showGrids, lab: showLab })[b.dataset.m](); });
   const all = Object.values(S.done), tt = all.reduce((a, v) => a + (v.t || 0), 0);
@@ -402,7 +402,7 @@ const ago = u => { const m = Math.max(0, Math.round((Date.now() - u) / 60000)); 
 function openCont(P) {
   contP = P; const c = S.cur[P.id] || {}, dn = S.done[P.id], n = c.b ? [...c.b].filter(ch => ch !== '.').length : 0, kind = { paint: 'Painting', fresco: 'Fresco section', lab: 'Solver test' }[P.from.t] || 'Logic grid';
   $('cName').textContent = P.name; drawThumb($('cCv'), P.W, P.H, P.g, palOf(P), Math.round(Math.min(280, innerHeight * .34)), dn && !c.b ? 'done' : 'wip', c.b);
-  $('cInfo').innerHTML = `${kind} · ${P.W}×${P.H} · ${P.k} colors${P.lab ? ' · ' + P.lab.steps + ' what-if step' + (P.lab.steps > 1 ? 's' : '') + ' for the solver' : P.r ? ' · logic depth ' + P.r : ''}` + (dn ? '<br>Solved in ' + fmt(dn.t) : '') + (c.b ? `<br>${n} of ${P.W * P.H} cells painted (${pct(P.id)}%) · ${fmt(c.t || 0)} played${c.u ? '<br>Last played ' + ago(c.u) : ''}` : '');
+  $('cInfo').innerHTML = `${kind} · ${P.W}×${P.H} · ${P.k} colors${P.lab ? ' · ' + P.lab.steps + ' cross-check' + (P.lab.steps > 1 ? 's' : '') + ', chain of ' + P.lab.chain + ' at most' : P.r ? ' · logic depth ' + P.r : ''}` + (dn ? '<br>Solved in ' + fmt(dn.t) : '') + (c.b ? `<br>${n} of ${P.W * P.H} cells painted (${pct(P.id)}%) · ${fmt(c.t || 0)} played${c.u ? '<br>Last played ' + ago(c.u) : ''}` : '');
   $('cGo').textContent = c.b ? 'Continue' : 'Play again';
   const e = $('cErase'); e.textContent = 'Erase progress'; e.dataset.arm = ''; open('contOv');
 }
@@ -489,8 +489,8 @@ function showLab() {
   backStack = [];
   openList('Solver test', () => {
     const items = [], d = LAB.filter((_, j) => S.done['LAB-' + j]).length;
-    const tiles = LAB.map((it, j) => { const n = items.length, id = 'LAB-' + j; items.push({ P: () => labPuzzle(j), th: it.W <= 10 ? 150 : 170 }); return tileHTML(n, id, S.done[id] ? fmt(S.done[id].t) : stOf(id) === 'wip' ? pct(id) + '%' : it.W + '×' + it.H + ' · ' + it.steps + (it.steps > 1 ? ' steps' : ' step')); }).join('');
-    $('listBody').innerHTML = `<p class="note" style="max-width:760px;margin:6px 0 0">Every grid here has exactly one solution, but my solver cannot finish it with line logic: at some point it has to try a color in a cell and find that it breaks (the number under each grid is how many times). If you finish one without guessing and without the hypothesis button, the solver is missing a deduction: record it and I will add it.</p>` + shelfHTML('4 colors', 'fewest steps first', d + ' / ' + LAB.length, tiles, 1); wire(items);
+    const tiles = LAB.map((it, j) => { const n = items.length, id = 'LAB-' + j; items.push({ P: () => labPuzzle(j), th: it.W <= 10 ? 150 : 170 }); return tileHTML(n, id, S.done[id] ? fmt(S.done[id].t) : stOf(id) === 'wip' ? pct(id) + '%' : it.W + '×' + it.H + ' · ' + it.steps + (it.steps > 1 ? ' checks' : ' check') + (it.chain > 2 ? ' · long' : '')); }).join('');
+    $('listBody').innerHTML = `<p class="note" style="max-width:760px;margin:6px 0 0">Every grid here has exactly one solution, but no single line finishes it: at some point two lines must be played against each other (\"if this group went here, that other line would break\"). The number under each grid is how many such cross-checks the solver needs; \"long\" means one of them runs through three lines instead of two. If one of them feels like a guess to you, or you find a shortcut, tell me which.</p>` + shelfHTML('4 colors', '', d + ' / ' + LAB.length, tiles, 1); wire(items);
   });
 }
 function showGrids() {

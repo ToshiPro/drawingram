@@ -158,12 +158,13 @@ function jointLine(n, dom, clue, k, cap) {
 // ---------- Grid solver ----------
 // opts.full: every line is solved exactly (all colours together) in each round; this is the line logic a player has.
 // opts.joint: allow tier 2 only when tier 1 stalls; opts.probe: allow tier 3 (contradiction, 1 level)
+// opts.cross: N = allow cross-checks (a "what if" refuted by line logic within N rounds), see below
 function solve(cl, opts) {
   opts = opts || {};
   const { W, H, k } = cl;
   const full = (1 << k) - 1;
   const D = opts.dom ? Int32Array.from(opts.dom) : new Int32Array(W * H).fill(full);
-  const stats = { rounds: 0, t1Steps: 0, t2Steps: 0, t3Steps: 0, firstRoundCells: 0, contradiction: false };
+  const stats = { rounds: 0, t1Steps: 0, t2Steps: 0, t3Steps: 0, crossSteps: 0, maxChain: 0, firstRoundCells: 0, contradiction: false };
   const rowBuf = new Int32Array(W), colBuf = new Int32Array(H);
   const getLine = (li) => {
     if (li < H) { for (let c = 0; c < W; c++) rowBuf[c] = D[li * W + c]; return rowBuf; }
@@ -180,6 +181,7 @@ function solve(cl, opts) {
   function propagateT1(dirty) {
     // synchronous rounds: every dirty line evaluated, changes feed next round
     while (dirty.size) {
+      if (opts.maxRounds && stats.rounds >= opts.maxRounds) return true; // bounded look-ahead (cross-checks)
       stats.rounds++;
       const next = new Set();
       for (const li of dirty) {
@@ -197,7 +199,7 @@ function solve(cl, opts) {
     }
     return true;
   }
-  const allLines = new Set(); for (let i = 0; i < W + H; i++) allLines.add(i);
+  const allLines = new Set(opts.dirty || []); if (!opts.dirty) for (let i = 0; i < W + H; i++) allLines.add(i);
   if (!propagateT1(allLines)) return { solved: false, dom: D, stats };
   for (;;) {
     let solved = true; for (let i = 0; i < D.length; i++) if (D[i] & (D[i] - 1)) { solved = false; break; }
@@ -213,6 +215,24 @@ function solve(cl, opts) {
         if (r) { stats.t2Steps++; putLine(li, buf, next); progressed = true; break; } // one joint step, then back to tier1
       }
       if (progressed) { if (!propagateT1(next)) return { solved: false, dom: D, stats }; continue; }
+    }
+    if (opts.cross) {
+      // Cross-check, the step a player makes when line logic stalls: "if this cell had that colour…", followed through its row and column and the lines they touch.
+      // If line logic breaks within a few rounds, the colour is out. opts.cross = longest chain allowed (rounds; 2 = the cell's own lines, then the lines crossing them).
+      // The shortest chains are taken first; stats.crossSteps counts the steps, stats.maxChain is the longest chain that was needed.
+      for (let lim = 2; lim <= opts.cross && !progressed; lim++) for (let i = 0; i < D.length && !progressed; i++) {
+        if (!(D[i] & (D[i] - 1))) continue;
+        const r = Math.floor(i / W), c = i % W;
+        for (let x = 0; x < k; x++) {
+          if (!(D[i] >> x & 1)) continue;
+          const trial = Int32Array.from(D); trial[i] = 1 << x;
+          if (!solve(cl, { dom: trial, full: opts.full, cap: opts.cap, maxRounds: lim, dirty: [r, H + c] }).stats.contradiction) continue;
+          D[i] &= ~(1 << x); stats.crossSteps++; if (lim > stats.maxChain) stats.maxChain = lim; progressed = true;
+          if (!propagateT1(new Set([r, H + c]))) return { solved: false, dom: D, stats };
+          break;
+        }
+      }
+      if (progressed) continue;
     }
     if (opts.probe) {
       // try each undecided cell/color; if assuming it leads to contradiction under tier1, eliminate it
