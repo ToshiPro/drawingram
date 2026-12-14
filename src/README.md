@@ -79,3 +79,8 @@ Read from screen recordings (never shipped): 3 frescoes of 10×4 sections and 29
 - `paintings5.js` → `paintings_big.json` (ids p85 and up, after `paintings.json` and `paintings_more.json`; APPEND ONLY, the script refuses to overwrite the file): hand-drawn pictures as rows of characters, 15×15 and 15×20, 2 to 5 colours, big plain shapes, depth 2 to 9. Asked by the owner after 15×20 logic grids felt brutal: "make me a bunch of easier 15x20 so I can train on bigger grids", "make paintings not random things".
 - Paintings are grouped by size (smallest first), each size sorted by depth and cut into Easy / Medium / Hard when it has 30 pictures or more.
 - Three drawings were dropped because line logic could not settle them without too many changes (Sun, Anchor, Pineapple): very symmetric pictures tend to fail.
+
+## 0.17.1: guess feature polish
+- Asked by the owner: he relies on stacked guesses for 15×20 grids, so the feature "needs to be polished", and the rejected cell must be findable "at a glance".
+- Rejecting a guess: `G.hypMark` (first cell of the rejected guess) gets a short spotlight (the board dims around it), rings spreading from it and a beating tile for about two seconds; it then stays as a faded, struck-out tile ("this colour was wrong here") until the cell is painted or another guess starts. It is not saved.
+- While guesses are open, the cell each guess started from is circled (`hypFirst(step, level)`), to tell the guess from the cells that followed from it.

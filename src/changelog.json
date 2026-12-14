@@ -1,5 +1,13 @@
 [
  {
+  "v": "0.17.1",
+  "notes": [
+   "Rejecting a guess: the first cell of the rejected guess is now impossible to miss. The board dims around it for a moment, rings spread out from it and it beats for two seconds.",
+   "That cell then stays on the board, faded and struck out, as a reminder that this color was wrong there. It goes away when you paint the cell or start another guess.",
+   "While a guess is open, the cell it started from is circled, so you can tell the guess itself from what followed from it."
+  ]
+ },
+ {
   "v": "0.17",
   "notes": [
    "41 new paintings to train on bigger grids, all real pictures with big plain shapes: 22 at 15×15 (a new size, between 10×15 and 15×20) and 19 easy ones at 15×20. 2 to 5 colors, logic depth 2 to 9.",
