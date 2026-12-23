@@ -1,5 +1,11 @@
 [
  {
+  "v": "0.22.1",
+  "notes": [
+   "Sudoku: dragging to select skips the cells that already hold a digit. Tap them, or use Multi, to select them."
+  ]
+ },
+ {
   "v": "0.22",
   "notes": [
    "Sudoku: 1,117 puzzles instead of 500. Every section at least doubled, with new Medium, Hard and Expert grids only (Easy is unchanged). Each section is sorted again by difficulty, so some puzzles have a new number; everything solved or started is kept.",
