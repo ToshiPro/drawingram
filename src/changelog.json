@@ -1,5 +1,12 @@
 [
  {
+  "v": "0.20.1",
+  "notes": [
+   "Merge: a source now only gives items of its own family. Before, one tap in four gave an item from another family on purpose, to fill the board; it felt like broken buttons.",
+   "Merge: to keep room on the board tight without that, a building that adds cells now opens 2 instead of 3. The last ones open the rest. Your current game is kept, with the cells you already have."
+  ]
+ },
+ {
   "v": "0.20",
   "notes": [
    "New game: Merge. Tap a source to get items, merge two identical ones into a better one, fill orders, earn coins and rebuild a street of 24 buildings. No energy, no timers, no ads, nothing to buy.",
