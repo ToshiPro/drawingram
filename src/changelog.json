@@ -1,5 +1,12 @@
 [
  {
+  "v": "0.24.4",
+  "notes": [
+   "iPhone: the games page scrolls all the way to the last card and no longer springs back.",
+   "iPhone and iPad: the games use the full height of the screen, without the dark strip iOS 26 leaves at the bottom."
+  ]
+ },
+ {
   "v": "0.24.3",
   "notes": [
    "App icon: the dark grey controller with coloured buttons."

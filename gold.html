@@ -5,6 +5,7 @@
 <style>
 :root{--clear:max(20px,calc(env(safe-area-inset-top) + 14px),min(76px,calc(env(safe-area-inset-top) * 100)));--gold:#FFC93C;--ink:#F2F0E8;--mut:#A6ABB6;--panel:rgba(16,20,27,.86);--card:rgba(255,255,255,.075);--hair:rgba(255,255,255,.12);--sb:max(12px,env(safe-area-inset-bottom));--sl:max(12px,env(safe-area-inset-left));--sr:max(12px,env(safe-area-inset-right));color-scheme:dark}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html.app{min-height:min(100lvh,calc(100% + env(safe-area-inset-top)))}@media (display-mode:standalone){html{min-height:min(100lvh,calc(100% + env(safe-area-inset-top)))}} /* see game3.tpl.html, iOS 26 */
 html,body{height:100%;background:#05080C;color:var(--ink);font:800 16px/1.35 "Nunito",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
 button:focus{outline:none}.pad button:focus,.pad [tabindex]:focus{outline:3px solid var(--gold);outline-offset:2px}
@@ -251,7 +252,7 @@ return function (cv, pal) {
 
 // Golden Pixel: worlds page, play screen, input (touch, mouse, controller), saves, sound
 const $ = id => document.getElementById(id), fmt = n => Math.floor(n).toLocaleString('en-US'), short = n => n < 1e5 ? fmt(n) : n < 1e6 ? (n / 1e3).toFixed(0) + 'K' : (n / 1e6).toFixed(n < 1e7 ? 2 : 1) + 'M', mmss = s => { s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h ? h + ' h ' + String(m).padStart(2, '0') : m + ' min'; };
-const { WORLDS, BALLS, SEEK, STREE, PERKS } = GR, BUILD = '0.24.3', PCOL = '#D46BFF', SCOL = '#DCE4EE', MERGED = '#FFFFFF';
+const { WORLDS, BALLS, SEEK, STREE, PERKS } = GR, BUILD = '0.24.4', PCOL = '#D46BFF', SCOL = '#DCE4EE', MERGED = '#FFFFFF';
 const PROF = (() => { try { const p = JSON.parse(localStorage.getItem('drawingram.profiles')); return p.list.find(x => x.id === p.cur) || p.list[0]; } catch (e) { return { id: 'a', name: '' }; } })(), MK = 'drawingram.gold.' + PROF.id;
 const M = Object.assign({ perks: [], w: {} }, (() => { try { return JSON.parse(localStorage.getItem(MK)) || {}; } catch (e) { return {}; } })()); M.o = Object.assign({ snd: 1, mus: 1, last: 1, fps: 0 }, M.o); const saveM = () => { try { localStorage.setItem(MK, JSON.stringify(M)); } catch (e) {} };
 const PAL = [...BALLS.map(b => b.col), MERGED, '#FFFFFF', '#FFFFFF', '#E6EEFA', '#FFC93C', '#FFFFFF', '#FFFFFF', '#FFFFFF', '#FFFFFF']; PAL[10] = PCOL; PAL[11] = '#6FE3FF'; PAL[12] = '#F0F5FF'; PAL[13] = '#FFC93C'; // 10 to 13 are also the colours of broken special pixels
@@ -278,8 +279,8 @@ async function enter(w) { SND.wake(); try { W = WORLDS[w - 1]; loading(W.name, .
   catch (e) { console.error(e); loading(null); run = false; ask('This world could not open', String(e.message || e), [['OK', () => home()], ...(/incomplete/.test(e.message) ? [['Start this world again', async () => { await dbDel(w); enter(w); }, 'bad']] : [])]); } }
 const TOUCH = matchMedia('(pointer:coarse)').matches; function PALset() { PAL[7] = mergedCol(); V.pal(PAL); }
 function viewInit() { if (!V) V = GView($('cv'), PAL); qual = 1; slow = 0; resize(); }
-function resize() { if (!V) return; dpr = Math.min(window.devicePixelRatio || 1, 2); cw = innerWidth; ch = innerHeight; V.resize(cw * dpr, ch * dpr, qual); if (E) clampCam(); }
-addEventListener('resize', resize);
+function resize() { if (!V) return; dpr = Math.min(window.devicePixelRatio || 1, 2); cw = $('cv').clientWidth || innerWidth; ch = $('cv').clientHeight || innerHeight; V.resize(cw * dpr, ch * dpr, qual); if (E) clampCam(); }
+addEventListener('resize', resize); if (navigator.standalone) document.documentElement.classList.add('app'); if (window.ResizeObserver) new ResizeObserver(() => { if ($('cv').clientHeight !== ch || $('cv').clientWidth !== cw) resize(); }).observe($('cv'));
 const fitZ = () => Math.min(cw / (2 * R + 40), (ch - (ch > 700 ? 250 : 120)) / (2 * R + 40)) * dpr, maxZ = () => 16 * dpr, start0 = () => { cam = [S / 2, S / 2 + 8]; z = Math.min(cw, ch * .7) * dpr / 300; };
 function clampCam() { z = Math.max(Math.min(fitZ(), 1) * .8, Math.min(maxZ(), z)); const c = S / 2, dx = cam[0] - c, dy = cam[1] - c, d = Math.hypot(dx, dy); if (d > R) { cam = [c + dx / d * R, c + dy / d * R]; } }
 const toMap = (x, y) => [cam[0] + (x - cw / 2) * dpr / z, cam[1] + (y - ch / 2) * dpr / z], toScr = (x, y) => [(x - cam[0]) * z / dpr + cw / 2, (y - cam[1]) * z / dpr + ch / 2];

@@ -19,10 +19,14 @@
 :root{--clear:max(20px,calc(env(safe-area-inset-top) + 14px),min(76px,calc(env(safe-area-inset-top) * 100)));color-scheme:dark;--bg:#1C1D22;--card:#272830;--card2:#32333C;--txt:#F4F1EA;--mut:#9C9AA3;--acc:#F2B33D;--nf:"Oswald";--nw:600}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;background:var(--bg)}
+/* iOS 26 (WebKit 301108): an installed app gets a viewport short by the status bar, and draws nothing below it, as long as the page is shorter than the screen. Measure heights with VH(), never innerHeight. */
+html.app{min-height:min(100lvh,calc(100% + env(safe-area-inset-top)))}
+@media (display-mode:standalone){html{min-height:min(100lvh,calc(100% + env(safe-area-inset-top)))}}
+#vp{position:fixed;inset:0;visibility:hidden;pointer-events:none;z-index:-1}
 body{color:var(--txt);font:17px/1.35 "Nunito",system-ui,sans-serif;font-weight:700;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;padding:0}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.screen{position:fixed;inset:0;height:var(--vh,auto);display:flex;flex-direction:column}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -231,7 +235,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 
 <!-- ============ OVERLAYS ============ -->
 <style>
-.ov{position:fixed;inset:0;height:var(--vh,auto);background:rgba(14,14,18,.8);display:grid;place-items:center;padding:16px;z-index:10;overflow-y:auto}
+.ov{position:fixed;inset:0;background:rgba(14,14,18,.8);display:grid;place-items:center;padding:16px;z-index:10;overflow-y:auto}
 .dlg{background:#2A2B31;border-radius:16px;padding:22px;width:min(460px,100%);display:grid;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
 .dlg h2{margin:0 0 4px;font:900 30px/1.1 "Nunito"}
 .dlg .big{background:#3A3B43;border-radius:12px;padding:12px 18px;font:900 22px "Nunito";text-align:left;min-height:56px}
@@ -491,7 +495,7 @@ let contP = null;
 const ago = u => { const m = Math.max(0, Math.round((Date.now() - u) / 60000)); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
 function openCont(P) {
   contP = P; const c = S.cur[P.id] || {}, dn = S.done[P.id], n = c.b ? [...c.b].filter(ch => ch !== '.').length : 0, kind = { paint: 'Painting', fresco: 'Fresco section', lab: 'Solver test' }[P.from.t] || 'Logic grid';
-  $('cName').textContent = P.name; drawThumb($('cCv'), P.W, P.H, P.g, palOf(P), Math.round(Math.min(280, innerHeight * .34)), dn && !c.b ? 'done' : 'wip', c.b);
+  $('cName').textContent = P.name; drawThumb($('cCv'), P.W, P.H, P.g, palOf(P), Math.round(Math.min(280, VH() * .34)), dn && !c.b ? 'done' : 'wip', c.b);
   $('cInfo').innerHTML = `${kind} · ${P.W}×${P.H} · ${P.k} colors${P.lab ? ' · ' + labTag(P.lab) : P.r ? ' · logic depth ' + P.r : ''}` + (dn ? '<br>Solved in ' + fmt(dn.t) : '') + (c.b ? `<br>${n} of ${P.W * P.H} cells painted (${pct(P.id)}%) · ${fmt(c.t || 0)} played${c.u ? '<br>Last played ' + ago(c.u) : ''}` : '');
   $('cGo').textContent = c.b ? 'Continue' : 'Play again';
   const e = $('cErase'); e.textContent = 'Erase progress'; e.dataset.arm = ''; open('contOv');
@@ -583,7 +587,7 @@ function showPaintings() {
 function showPaintSet(ci, si) {
   const bk = bookKey(), C = paintSets()[ci], set = C.sets[si]; backStack = [() => { FOCUS = { id: 'pset' + ci + '-' + si }; showPaintings(); }];
   openList(C.title + (C.sets.length > 1 ? ' · ' + (si + 1) : ''), () => {
-    const u = MU(), top = $('listBody').getBoundingClientRect().top + $('list').scrollTop, availH = Math.max(260, innerHeight - top - 36);
+    const u = MU(), top = $('listBody').getBoundingClientRect().top + $('list').scrollTop, availH = Math.max(260, VH() - top - 36);
     const fb = 38 * u, fm = 31 * u, maxH = Math.floor(Math.min(390 * u, availH - 2 * (fb + fm) - 110 * u));
     $('listBody').innerHTML = `<div class="gal" style="--fb:${fb}px;--fm:${fm}px;gap:${100 * u}px;height:${availH}px">${set.map(i => { const d = S.done[bk + i]; return `<button class="tile gitem" data-i="${i}" data-id="${bk}${i}"><div class="pframe"><div class="pmat"><canvas></canvas></div></div><div class="gplate"${d ? '' : ' style="visibility:hidden"'}>${fmt(d ? d.t : 0)}</div></button>`; }).join('')}</div>`;
     const gal = $('listBody').firstElementChild;
@@ -658,7 +662,7 @@ function showFrescoes() {
 function showFrescoWall(gi, si) {
   const sets = frescoSets()[gi], set = sets[si] || sets[0]; backStack = [() => { FOCUS = { id: 'fset' + gi + '-' + si }; showFrescoes(); }]; cancelAnimationFrame(fresRAF);
   openList(FGROUPS[gi][0] + (sets.length > 1 ? ' · ' + (si + 1) : ''), () => {
-    const u = MU(), top = $('listBody').getBoundingClientRect().top + $('list').scrollTop, availH = Math.max(260, innerHeight - top - 36);
+    const u = MU(), top = $('listBody').getBoundingClientRect().top + $('list').scrollTop, availH = Math.max(260, VH() - top - 36);
     const fb = 38 * u, fm = 31 * u, maxW = 430 * u, maxH = Math.min((gi === 0 ? 330 : 430) * u, availH - 2 * (fb + fm) - 110 * u);
     $('listBody').innerHTML = `<div class="gal" style="--fb:${fb}px;--fm:${fm}px;gap:${110 * u}px;height:${availH}px">${set.map(fi => { const t = fTime(fi); return `<button class="tile gitem" data-fi="${fi}" data-id="fresco${fi}"><div class="pframe"><div class="pmat"><canvas></canvas></div></div><div class="gplate"${t < 0 ? ' style="visibility:hidden"' : ''}>${fmt(Math.max(0, t))}</div></button>`; }).join('')}</div>`;
     const gal = $('listBody').firstElementChild;
@@ -672,7 +676,7 @@ function showFresco(fi, hiTile, sweep) {
   backStack = [() => showFrescoWall(...fSetOf(fi))]; galAt = fi; const f = FRESCO[fi], T = fTiles(f), tx = f.W / 10, ty = f.H / 15; cancelAnimationFrame(fresRAF);
   openList('', () => {
     const nd = fDone(fi); $('listTitle').textContent = nd === T ? f.name + ' · ' + fmt(fTime(fi)) + ' · ' + fmt(Math.round(fTime(fi) / T)) + ' per section' : 'Fresco ' + (fOrder().indexOf(fi) + 1) + ' · ' + nd + ' / ' + T;
-    const u = innerWidth < 700 ? Math.min(.5, innerWidth / 880) : Math.min(1, innerWidth / 1032), fb = 46 * u, fm = 30 * u, top = $('listBody').getBoundingClientRect().top + $('list').scrollTop, availH = Math.max(260, innerHeight - top - 50);
+    const u = innerWidth < 700 ? Math.min(.5, innerWidth / 880) : Math.min(1, innerWidth / 1032), fb = 46 * u, fm = 30 * u, top = $('listBody').getBoundingClientRect().top + $('list').scrollTop, availH = Math.max(260, VH() - top - 50);
     const any = Array.from({ length: T }, (_, t) => 'f' + fi + '-' + t).some(id => S.done[id] || S.cur[id]);
     const p = Math.floor(Math.min((Math.min(innerWidth - 36, 900 * u) - 2 * (fb + fm)) / tx, (availH - 2 * (fb + fm) - 150 * u) / (ty * 1.5)));
     $('listBody').innerHTML = `<div class="fbig${sweep ? ' zoom' : ''}" style="--fb:${fb}px;--fm:${fm}px"><div class="pframe"><div class="pmat"><canvas id="frescoCv"></canvas></div></div></div>${any ? '<button class="ebtn" id="fErase">Erase this fresco</button>' : ''}`;
@@ -806,7 +810,8 @@ function metrics(cs) { const ss = cs * SLOT, g = cs * CLUEK; return { ss, gw: g,
 function resize() {
   const r = $('stage').getBoundingClientRect(); DPR = devicePixelRatio || 1; CW = r.width; CH = r.height; cv.width = Math.round(CW * DPR); cv.height = Math.round(CH * DPR);
 }
-function setUnit() { document.documentElement.style.setProperty('--vh', innerHeight + 'px'); const ph = innerWidth < 700; U = Math.min(1, innerWidth / (ph ? 700 : 1032), innerHeight / (ph ? 1100 : 1376)); $('play').style.setProperty('--u', U + 'px'); timerFont(); } // on a phone the bars and buttons are scaled against a narrower reference, so they stay finger-sized
+const VP = document.createElement('div'); VP.id = 'vp'; document.body.appendChild(VP); if (navigator.standalone) document.documentElement.classList.add('app'); function VH() { return VP.clientHeight || innerHeight; } // the height that is really shown
+function setUnit() { const ph = innerWidth < 700; U = Math.min(1, innerWidth / (ph ? 700 : 1032), VH() / (ph ? 1100 : 1376)); $('play').style.setProperty('--u', U + 'px'); timerFont(); } // on a phone the bars and buttons are scaled against a narrower reference, so they stay finger-sized
 const MU = () => Math.min(1, innerWidth / (innerWidth < 700 ? 500 : 1032)); // same idea for the frames of the gallery walls
 function timerFont() { const c = document.createElement('canvas').getContext('2d'); const n = $('timer').textContent.length, f = innerWidth <= 520 && n > 5 ? (n > 7 ? .7 : .8) : 1; $('timer').style.fontSize = 38.7 * U * f / digitRatio(c) + 'px'; } // on a phone the timer shrinks past the hour, to stay clear of the six buttons
 function fit() { if (!G) return; const { W, H } = G.P, mt = 46 * U, mb = 12.5 * U, mx = 8 * U; // the original leaves 27.5 u and lets the buttons (hanging 40 u) cover the top of the clues; here the board starts just under them
@@ -1141,7 +1146,7 @@ let toastT = 0; function toast(m, ms) { const el = $('toast'); if (!m) { el.clas
 // ---------- win ----------
 function win(silent) {
   G.won = true; G.wonAt = performance.now(); G.hypMark = null; G.hint = null; const id = G.P.id, prev = S.done[id], rec = !prev || G.t < prev.t ? { t: G.t, h: G.hints } : prev; S.done[id] = rec.h ? { t: rec.t, h: rec.h } : { t: rec.t }; delete S.cur[id]; save(); sync(id); draw();
-  const w = Math.min(240, innerWidth - 80), h = Math.min(w * G.P.H / G.P.W, innerHeight * .45);
+  const w = Math.min(240, innerWidth - 80), h = Math.min(w * G.P.H / G.P.W, VH() * .45);
   drawThumb($('winCv'), G.P.W, G.P.H, Array.from(G.sol).join(''), pal(), h, 'done');
   $('wTitle').textContent = G.P.from && G.P.from.t === 'paint' ? BOOKS[G.P.from.bk || 'p'][G.P.from.i].name : 'Painted!'; $('wTime').textContent = fmt(G.t); $('wDepth').textContent = G.P.r || '–'; $('wHints').textContent = G.hints; $('wHintBox').classList.toggle('hide', !G.hints);
   // the original cuts to the finished picture 56 frames after the last tap, and the picture spins in
@@ -1162,7 +1167,7 @@ $('wBack').onclick = () => { close('winOv'); leave(true); };
 // ---------- boot ----------
 self.__cg = { get MG() { return MG; }, startMerge, get D9() { return D9; }, get DV() { return DV; }, startSud, get LG() { return LG; }, ludoNew, ludoPlace: (...a) => lPlace(...a), get T() { return T; }, get TV() { return TV; }, GAMES, openGame, startSort, goHub, get GM() { return GM; }, VER, LAB, EASY, paintSets, get G() { return G; }, get V() { return V; }, get S() { return S; }, get U() { return U; }, PR, start, puzzleById, cluePos, edges };
 document.fonts && document.fonts.ready.then(() => { timerFont(); if (G) draw(); if (playing()) game().layout(); });
-let rzT = 0; addEventListener('resize', () => { setUnit(); layoutBrushes(); clearTimeout(rzT); rzT = setTimeout(() => { refresh(); if (playing()) game().layout(); }, 150); });
+let rzT = 0; const onSize = () => { setUnit(); layoutBrushes(); clearTimeout(rzT); rzT = setTimeout(() => { refresh(); if (playing()) game().layout(); }, 150); }; addEventListener('resize', onSize); let vpH = VH(); if (window.ResizeObserver) new ResizeObserver(() => { if (VH() !== vpH) { vpH = VH(); onSize(); } }).observe(VP); // iOS can correct the height about a second after the launch, without a resize event
 setUnit(); applyFont(); goHub();
 /*SW*/
 }

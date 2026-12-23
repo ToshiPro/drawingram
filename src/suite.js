@@ -38,7 +38,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-act]
 // ---- selection page
 function goHub() { GM = null; backStack = []; listView = null; show('hub'); applyTheme(); setBar('#17181D'); renderHub(); }
 function renderHub() { placeBanner($('hubUpd')); $('hub').querySelector('[data-act=prof]').innerHTML = chipHTML(); $('hub').querySelector('[data-act=gear]').innerHTML = ICON.gear;
-  $('gcards').innerHTML = hereGames().map(g => `<button class="gcard" data-g="${g.key}" aria-label="${g.name}" style="background:${g.bg}">${g.art}<div class="gt">${g.logo()}<div class="gp">${g.info()}</div></div></button>`).join('');
+  $('gcards').style.setProperty('--n', hereGames().length); $('gcards').innerHTML = hereGames().map(g => `<button class="gcard" data-g="${g.key}" aria-label="${g.name}" style="background:${g.bg}">${g.art}<div class="gt">${g.logo()}<div class="gp">${g.info()}</div></div></button>`).join('');
   $('gcards').querySelectorAll('.gcard').forEach(b => b.onclick = () => openGame(b.dataset.g)); }
 function openGame(k) { if (k === 'gold') { flush(); location.href = 'gold.html'; return; } if (!hereGames().some(g => g.key === k)) { goHub(); return; } GM = k; if (k === 'draw') { applyTheme(); goHome(); return; } applyTheme(); showGHome(); }
 function showGHome() { GVIEW = null; show('ghome'); applyTheme(); $('ghome').scrollTop = 0; game().home($('ghomeB')); }

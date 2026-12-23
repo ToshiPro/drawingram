@@ -27,8 +27,8 @@ async function enter(w) { SND.wake(); try { W = WORLDS[w - 1]; loading(W.name, .
   catch (e) { console.error(e); loading(null); run = false; ask('This world could not open', String(e.message || e), [['OK', () => home()], ...(/incomplete/.test(e.message) ? [['Start this world again', async () => { await dbDel(w); enter(w); }, 'bad']] : [])]); } }
 const TOUCH = matchMedia('(pointer:coarse)').matches; function PALset() { PAL[7] = mergedCol(); V.pal(PAL); }
 function viewInit() { if (!V) V = GView($('cv'), PAL); qual = 1; slow = 0; resize(); }
-function resize() { if (!V) return; dpr = Math.min(window.devicePixelRatio || 1, 2); cw = innerWidth; ch = innerHeight; V.resize(cw * dpr, ch * dpr, qual); if (E) clampCam(); }
-addEventListener('resize', resize);
+function resize() { if (!V) return; dpr = Math.min(window.devicePixelRatio || 1, 2); cw = $('cv').clientWidth || innerWidth; ch = $('cv').clientHeight || innerHeight; V.resize(cw * dpr, ch * dpr, qual); if (E) clampCam(); }
+addEventListener('resize', resize); if (navigator.standalone) document.documentElement.classList.add('app'); if (window.ResizeObserver) new ResizeObserver(() => { if ($('cv').clientHeight !== ch || $('cv').clientWidth !== cw) resize(); }).observe($('cv'));
 const fitZ = () => Math.min(cw / (2 * R + 40), (ch - (ch > 700 ? 250 : 120)) / (2 * R + 40)) * dpr, maxZ = () => 16 * dpr, start0 = () => { cam = [S / 2, S / 2 + 8]; z = Math.min(cw, ch * .7) * dpr / 300; };
 function clampCam() { z = Math.max(Math.min(fitZ(), 1) * .8, Math.min(maxZ(), z)); const c = S / 2, dx = cam[0] - c, dy = cam[1] - c, d = Math.hypot(dx, dy); if (d > R) { cam = [c + dx / d * R, c + dy / d * R]; } }
 const toMap = (x, y) => [cam[0] + (x - cw / 2) * dpr / z, cam[1] + (y - ch / 2) * dpr / z], toScr = (x, y) => [(x - cam[0]) * z / dpr + cw / 2, (y - cam[1]) * z / dpr + ch / 2];
