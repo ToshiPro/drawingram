@@ -1,5 +1,11 @@
 [
  {
+  "v": "0.21.2",
+  "notes": [
+   "Sudoku variants: the row and column highlight now covers every cell the selected cell sees, so also its box, and depending on the rules its knight's moves, touching corners, diagonals, cage or purple line. Classic keeps row and column only."
+  ]
+ },
+ {
   "v": "0.21.1",
   "notes": [
    "The top of every page now starts below the strip that iPadOS blurs, so titles and buttons are sharp: game selection, home pages, lists, Color Sort, Sudoku and Merge."
