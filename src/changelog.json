@@ -1,5 +1,12 @@
 [
  {
+  "v": "0.21",
+  "notes": [
+   "Sudoku: a cleaner play screen with much bigger number keys. The rule text is gone, and the three highlight switches moved to the settings, behind the new button next to the themes. The rules of the puzzle can be read there too. The keys only show their digit, large and centered; a digit placed nine times is dimmed. In Color mode the keys show only the colors.",
+   "Sudoku: Check and Hint are removed."
+  ]
+ },
+ {
   "v": "0.20.2",
   "notes": [
    "Sudoku: with several cells selected, digits go in as notes, never as big digits. It uses the note type you picked last, corner or center, and center if you have not picked one yet. Back on a single cell, Digit mode writes big digits again.",

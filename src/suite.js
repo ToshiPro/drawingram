@@ -4,7 +4,7 @@
 let GM = null; // game on screen: null = selection page
 const GAMES = [];
 const ICON = {
-  gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></svg>',
+  gear: '<svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M9.89 4.39L10.24 1.75L13.76 1.75L14.11 4.39L15.89 5.13L18.00 3.51L20.49 6.00L18.87 8.11L19.61 9.89L22.25 10.24L22.25 13.76L19.61 14.11L18.87 15.89L20.49 18.00L18.00 20.49L15.89 18.87L14.11 19.61L13.76 22.25L10.24 22.25L9.89 19.61L8.11 18.87L6.00 20.49L3.51 18.00L5.13 15.89L4.39 14.11L1.75 13.76L1.75 10.24L4.39 9.89L5.13 8.11L3.51 6.00L6.00 3.51L8.11 5.13ZM12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8Z"/></svg>',
   theme: '<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.500 0 2-1 2-2 0-1.500-1-1.600-1-2.800 0-1 .8-1.700 2-1.700h2.500A3.500 3.500 0 0 0 21 11c0-4.600-4-8-9-8z"/><circle cx="7.500" cy="11.500" r=".6"/><circle cx="10.500" cy="7.500" r=".6"/><circle cx="15.500" cy="7.800" r=".6"/></svg>' };
 // ---- themes, light to dark. ink = text, key = buttons, card = panels, ac = accent; board* = the sudoku sheet
 const LT = { dark: 0, ink: '#23262E', mut: '#5B606C', hair: 'rgba(20,24,34,.13)', pop: '#FFFFFF', onac: '#FFFFFF', board: '#FFFFFF', line: '#2A2D36', thin: '#A4A8B2', dig: '#15171C', own: '#1746B0' };
@@ -26,7 +26,7 @@ const vis = id => !$(id).classList.contains('hide');
 const chipHTML = () => { const p = curProf(); return `<span class="av" style="background:${p.c}">${esc(p.name[0] || '?').toUpperCase()}</span>${esc(p.name)}`; };
 const heroHTML = logo => `<div class="hero"><div class="lg">${logo}</div><button class="gear" data-act="theme" aria-label="Theme">${ICON.theme.replace('<svg', '<svg fill="none" stroke="currentColor" stroke-width="2"')}</button><button class="chip" data-act="prof">${chipHTML()}</button><button class="gear" data-act="gear" aria-label="Settings">${ICON.gear}</button></div>`;
 const placeBanner = (el, first) => { if ($('updBanner').parentNode !== el) first ? el.insertBefore($('updBanner'), first) : el.appendChild($('updBanner')); };
-document.querySelectorAll('[data-act=theme]').forEach(b => { if (!b.innerHTML) b.innerHTML = ICON.theme; });
+document.querySelectorAll('[data-act=theme]').forEach(b => { if (!b.innerHTML) b.innerHTML = ICON.theme; }); document.querySelectorAll('.gtop [data-act=gear]').forEach(b => { b.innerHTML = ICON.gear; });
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
   if (a === 'prof') { renderProfiles(); open('profOv'); } else if (a === 'gear') openSettings(); else if (a === 'theme') openThemes(); else if (a === 'hub') goHub(); else if (a === 'leave') leaveGame(); else if (a === 'pause') pauseGame(); });
 // ---- selection page

@@ -280,8 +280,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <div class="slide" id="wipeAll"><div class="sfill"></div><span id="wipeTxt"></span><div class="sknob" id="wipeKnob"><svg viewBox="0 0 24 24"><path d="M6 6l6 6-6 6M13 6l6 6-6 6"/></svg></div></div></div>
   <div id="setBk"><div class="sec">Saves, all games and profiles</div>
   <div class="vrow" style="margin-top:0"><button class="ver" id="bkCopy" style="background:#3A3B43">Copy a backup of all saves</button><button class="ver" id="bkPaste" style="background:#3A3B43">Restore a backup</button></div></div>
-  <div class="sec">App</div>
-  <div class="vrow" style="margin-top:0"><button class="ver" id="verBtn" style="background:#3A3B43"></button><button class="ver hide" id="updBtn" style="background:#3A3B43">↻ Check for update</button></div>
+  <div id="setApp"><div class="sec">App</div>
+  <div class="vrow" style="margin-top:0"><button class="ver" id="verBtn" style="background:#3A3B43"></button><button class="ver hide" id="updBtn" style="background:#3A3B43">↻ Check for update</button></div></div>
   <div class="btns"><button class="pri" id="setClose">Done</button></div>
 </div></div>
 <div id="bkOv" class="ov hide" style="z-index:11"><div class="dlg"><h2>Restore a backup</h2><div class="note">Paste the text made by "Copy a backup of all saves". It replaces every save on this device.</div><textarea id="bkTxt" rows="5" style="width:100%;border:0;border-radius:12px;padding:12px;font:14px monospace;background:#fff;color:#222;-webkit-user-select:text;user-select:text"></textarea><div class="note" id="bkMsg"></div><div class="btns"><button id="bkCancel">Cancel</button><button class="pri" id="bkGo">Restore</button></div></div></div>
@@ -1113,7 +1113,7 @@ $('pMenu').onclick = () => { close('pauseOv'); leave(false); };
 // settings
 function openSettings() {
   $('oRepaint').checked = !!S.opts.repaint; $('oMist').checked = !!S.opts.mist; $('oZoom').checked = !!S.opts.zoom;
-  const inPlay = (!!G && !$('play').classList.contains('hide')) || playing(), dr = GM === 'draw', gm = game(); $('wipeSec').classList.toggle('hide', inPlay || !GM); $('setDraw').classList.toggle('hide', !dr); $('setTimes').classList.toggle('hide', !GM || !(dr || gm.times)); $('setBk').classList.toggle('hide', !!GM); $('setGame').innerHTML = ''; if (gm && gm.settings) gm.settings($('setGame')); // not while a grid is open: it would be saved again on leaving
+  const inPlay = (!!G && !$('play').classList.contains('hide')) || playing(), dr = GM === 'draw', gm = game(); $('wipeSec').classList.toggle('hide', inPlay || !GM); $('setDraw').classList.toggle('hide', !dr); $('setTimes').classList.toggle('hide', !GM || !(dr || gm.times) || playing()); $('setApp').classList.toggle('hide', playing()); $('setBk').classList.toggle('hide', !!GM); $('setGame').innerHTML = ''; if (gm && gm.settings) gm.settings($('setGame')); // not while a grid is open: it would be saved again on leaving
   $('wipeAll').classList.remove('gone'); $('wipeTxt').textContent = 'Slide to erase all ' + (gm ? gm.name : '') + ' progress of ' + curProf().name; slideTo(0);
   open('setOv');
 }
