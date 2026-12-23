@@ -92,6 +92,8 @@ The app opens on a game selection page (`#hub`). `GM` is the game on screen (`nu
 - Icon: `icon.js`. iOS keeps the old icon until the app is added again, and removing an app can erase its storage: hence the backup in Settings.
 - Tests in `test/`: serve the repo root on port 8123 first (`python3 -m http.server 8123`); on `file://` Chromium loses localStorage between reloads.
 
+- Top of every page: `padding-top: var(--clear)`, never the bare safe-area inset. iPadOS blurs the top of an installed app down to about 72 pt (measured on the owner's screenshot); nothing readable or tappable may sit there.
+
 ### Color Sort (`tubes/`)
 `gen.c` makes levels and finds the exact shortest solution (A*), the losing pours along it and how often a short-sighted player gets through; `pick.js` chose the 60 levels; `check.js` replays each stored solution with the app's engine (run by `build.js`). Classic levels with equal tubes and two spares are forgiving; padlocks and mixed heights make the traps. No hidden units.
 

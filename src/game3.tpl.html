@@ -15,7 +15,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Oswald:wght@600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#1C1D22;--card:#272830;--card2:#32333C;--txt:#F4F1EA;--mut:#9C9AA3;--acc:#F2B33D;--nf:"Oswald";--nw:600}
+/* --clear: where a page may start. iPadOS / iOS 26+ blurs and dims the top of an installed web app, down to about 72 pt on the iPad (status bar 32 pt), and a page cannot switch it off. In a browser tab the inset is 0 and nothing is reserved. */
+:root{--clear:max(20px,calc(env(safe-area-inset-top) + 14px),min(76px,calc(env(safe-area-inset-top) * 100)));color-scheme:dark;--bg:#1C1D22;--card:#272830;--card2:#32333C;--txt:#F4F1EA;--mut:#9C9AA3;--acc:#F2B33D;--nf:"Oswald";--nw:600}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;background:var(--bg)}
 body{color:var(--txt);font:17px/1.35 "Nunito",system-ui,sans-serif;font-weight:700;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
@@ -30,7 +31,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 
 <!-- ============ MENUS ============ -->
 <style>
-.menu{overflow-y:auto;overflow-x:hidden;padding:calc(max(env(safe-area-inset-top),20px) + 14px) 18px calc(30px + env(safe-area-inset-bottom));background:radial-gradient(1200px 500px at 85% -10%,rgba(242,179,61,.10),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(61,99,200,.12),transparent 60%),var(--bg)}
+.menu{overflow-y:auto;overflow-x:hidden;padding:var(--clear) 18px calc(30px + env(safe-area-inset-bottom));background:radial-gradient(1200px 500px at 85% -10%,rgba(242,179,61,.10),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(61,99,200,.12),transparent 60%),var(--bg)}
 .wrapm{width:100%;max-width:1000px;margin:0 auto}
 .hero{display:flex;align-items:center;gap:12px;margin-bottom:6px}
 .logo{flex:1;font:900 clamp(38px,8vw,64px)/1 "Nunito",sans-serif;letter-spacing:-.5px;margin:0}
@@ -51,7 +52,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .mode span{color:var(--mut);font-size:14px}
 .pbar{height:6px;background:rgba(0,0,0,.35);border-radius:3px;margin-top:10px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--acc);border-radius:3px}
 .cnt{font-size:13px;color:var(--mut);margin-top:4px}
-.mhead{position:sticky;top:calc(-1 * (max(env(safe-area-inset-top),20px) + 14px));z-index:4;display:flex;align-items:center;gap:12px;margin:calc(-1 * (max(env(safe-area-inset-top),20px) + 14px)) -18px 6px;padding:calc(max(env(safe-area-inset-top),20px) + 14px) max(18px,calc((100% + 36px - 1000px) / 2)) 10px;background:rgba(28,29,34,.97);box-shadow:0 8px 12px -8px rgba(0,0,0,.6)}
+.mhead{position:sticky;top:calc(-1 * var(--clear));z-index:4;display:flex;align-items:center;gap:12px;margin:calc(-1 * var(--clear)) -18px 6px;padding:var(--clear) max(18px,calc((100% + 36px - 1000px) / 2)) 10px;background:rgba(28,29,34,.97);box-shadow:0 8px 12px -8px rgba(0,0,0,.6)}
 .mhead h1{font:900 34px/1.1 "Nunito";margin:0;flex:1}
 .back{width:52px;height:52px;border-radius:14px;background:var(--card);display:grid;place-items:center;flex:none;box-shadow:0 3px 0 rgba(0,0,0,.3)}
 .back svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}

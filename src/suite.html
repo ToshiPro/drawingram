@@ -1,7 +1,7 @@
 <!-- ============ GAME SELECTION, COLOR SORT, SUDOKU (0.18) ============ -->
 <style>
 /* game selection */
-#hub{overflow-y:auto;padding:calc(max(env(safe-area-inset-top),20px) + 14px) 18px calc(22px + env(safe-area-inset-bottom));background:radial-gradient(900px 600px at 100% 0,rgba(142,87,201,.20),transparent 60%),radial-gradient(900px 700px at 0 100%,rgba(47,122,200,.20),transparent 60%),#17181D}
+#hub{overflow-y:auto;padding:var(--clear) 18px calc(22px + env(safe-area-inset-bottom));background:radial-gradient(900px 600px at 100% 0,rgba(142,87,201,.20),transparent 60%),radial-gradient(900px 700px at 0 100%,rgba(47,122,200,.20),transparent 60%),#17181D}
 .hubw{width:100%;max-width:1000px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:18px}
 .hubw .hero{margin:0}.hubw .hero h1{flex:1;margin:0;font:900 clamp(34px,6vw,54px)/1 "Nunito",sans-serif}
 .gcards{flex:1;display:grid;grid-auto-rows:minmax(190px,1fr);gap:18px;max-height:1160px}
@@ -22,7 +22,7 @@
 /* themed screens: every colour comes from the theme (THEMES in suite.js) */
 .themed{background:var(--tbg);color:var(--ink)}
 body.lightth .themed::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:rgba(20,24,34,.38);z-index:9;pointer-events:none}
-.gm{overflow-y:auto;overflow-x:hidden;padding:calc(max(env(safe-area-inset-top),20px) + 14px) 18px calc(max(52px,83 * var(--mu)) + 70px + env(safe-area-inset-bottom))}
+.gm{overflow-y:auto;overflow-x:hidden;padding:var(--clear) 18px calc(max(52px,83 * var(--mu)) + 70px + env(safe-area-inset-bottom))}
 .themed .hero{margin-bottom:20px;flex-wrap:nowrap}.themed .hero .lg{flex:1}
 .themed .chip,.themed .gear{background:var(--card);color:var(--ink);box-shadow:0 2px 0 rgba(0,0,0,.14)}
 .themed .gear svg{width:27px;height:27px}
@@ -49,7 +49,7 @@ body.lightth .themed::before{content:"";position:fixed;left:0;right:0;top:0;heig
 .gm h1.t{margin:0 0 10px;font:600 40px/1.1 "Oswald",sans-serif}
 .gstats{display:flex;gap:26px;margin-top:26px;color:var(--mut);font-size:14px}.gstats b{display:block;color:var(--ink);font:900 24px "Nunito",sans-serif}
 /* play screens of the two games */
-.gplay .gtop{flex:none;display:flex;align-items:center;gap:10px;padding:calc(max(env(safe-area-inset-top),14px) + 6px) 14px 8px}
+.gplay .gtop{flex:none;display:flex;align-items:center;gap:10px;padding:var(--clear) 14px 8px}
 .ib{flex:none;width:52px;height:52px;border-radius:15px;background:var(--key);display:grid;place-items:center;color:var(--ink);position:relative}
 .ib svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
 .ib:active,.key:active{transform:scale(.95)}
@@ -65,7 +65,7 @@ body.lightth .themed::before{content:"";position:fixed;left:0;right:0;top:0;heig
 /* sudoku */
 #sud{overflow:hidden}
 #sudSt{flex:none;position:relative;margin:0 auto}#sudCv{display:block;touch-action:none}
-#sud .gtop{padding-bottom:4px}
+#sud .gtop{padding-bottom:2px}
 #sudMid{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:8px;width:100%;max-width:940px;margin:0 auto;padding:6px 14px calc(12px + env(safe-area-inset-bottom));position:relative}
 .pad{flex:1;min-height:0;max-height:var(--ph,420px);display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,3fr) minmax(0,.8fr);gap:12px}
 .pad>div{display:grid;gap:8px}.pmode{grid-template-columns:1fr}.pnum{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,minmax(0,1fr))}.ptool{grid-template-columns:1fr}
