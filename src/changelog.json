@@ -1,5 +1,12 @@
 [
  {
+  "v": "0.20.2",
+  "notes": [
+   "Sudoku: with several cells selected, digits go in as notes, never as big digits. It uses the note type you picked last, corner or center, and center if you have not picked one yet. Back on a single cell, Digit mode writes big digits again.",
+   "Sudoku: a misplaced digit is no longer shown in any way while you play. Red digits are off (they can be turned on in Settings), and a hint no longer points out mistakes. Only the Check button does, when you tap it."
+  ]
+ },
+ {
   "v": "0.20.1",
   "notes": [
    "Merge: a source now only gives items of its own family. Before, one tap in four gave an item from another family on purpose, to fill the board; it felt like broken buttons.",

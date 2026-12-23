@@ -98,5 +98,7 @@ The app opens on a game selection page (`#hub`). `GM` is the game on screen (`nu
 ### Sudoku (`sudoku/`)
 `gen.c`: full grid that respects the rules → clues read off it → givens removed while a human-style solver (priced techniques, no trial) still finishes. Difficulty `d` = summed price; `o` = solving order with the hardest technique before each cell (hints). `pick.js` chose 500 in 13 sections, sorted by `d`. `check.js` tests rules (build runs `--quick`); `count.js | count` (C) is an independent search: all 500 have exactly one solution.
 
+Play rules asked by the owner (0.20.2): with several cells selected a digit is always written as a note (last type picked, centre at first), never big; mistakes are never shown unless Check is tapped (red digits are a setting, off).
+
 ### Merge (`merge/`)
 `engine.js` holds rules, families, recipes, buildings and prices; `sim.js` plays whole games with a bot. No energy, timers or payments, at the owner's request: pressure comes from room on the board (cells open slowly) and the order bonus, which shrinks per tap. A source only gives its own family: 0.20 mixed in 25% of items from other families, and the owner read it as broken buttons (removed in 0.20.1, do not bring back). The bot needs about 28,000 actions for the 24 buildings. After any change of numbers, run `node sim.js`.
