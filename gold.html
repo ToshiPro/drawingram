@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><title>Golden Pixel</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#05080C">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" href="icon-192.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Oswald:wght@600&display=swap" rel="stylesheet">
 <style>
 :root{--clear:max(20px,calc(env(safe-area-inset-top) + 14px),min(76px,calc(env(safe-area-inset-top) * 100)));--gold:#FFC93C;--ink:#F2F0E8;--mut:#A6ABB6;--panel:rgba(16,20,27,.86);--card:rgba(255,255,255,.075);--hair:rgba(255,255,255,.12);--sb:max(12px,env(safe-area-inset-bottom));--sl:max(12px,env(safe-area-inset-left));--sr:max(12px,env(safe-area-inset-right));color-scheme:dark}
@@ -251,7 +251,7 @@ return function (cv, pal) {
 
 // Golden Pixel: worlds page, play screen, input (touch, mouse, controller), saves, sound
 const $ = id => document.getElementById(id), fmt = n => Math.floor(n).toLocaleString('en-US'), short = n => n < 1e5 ? fmt(n) : n < 1e6 ? (n / 1e3).toFixed(0) + 'K' : (n / 1e6).toFixed(n < 1e7 ? 2 : 1) + 'M', mmss = s => { s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h ? h + ' h ' + String(m).padStart(2, '0') : m + ' min'; };
-const { WORLDS, BALLS, SEEK, STREE, PERKS } = GR, BUILD = '0.24.1', PCOL = '#D46BFF', SCOL = '#DCE4EE', MERGED = '#FFFFFF';
+const { WORLDS, BALLS, SEEK, STREE, PERKS } = GR, BUILD = '0.24.2', PCOL = '#D46BFF', SCOL = '#DCE4EE', MERGED = '#FFFFFF';
 const PROF = (() => { try { const p = JSON.parse(localStorage.getItem('drawingram.profiles')); return p.list.find(x => x.id === p.cur) || p.list[0]; } catch (e) { return { id: 'a', name: '' }; } })(), MK = 'drawingram.gold.' + PROF.id;
 const M = Object.assign({ perks: [], w: {} }, (() => { try { return JSON.parse(localStorage.getItem(MK)) || {}; } catch (e) { return {}; } })()); M.o = Object.assign({ snd: 1, mus: 1, last: 1, fps: 0 }, M.o); const saveM = () => { try { localStorage.setItem(MK, JSON.stringify(M)); } catch (e) {} };
 const PAL = [...BALLS.map(b => b.col), MERGED, '#FFFFFF', '#FFFFFF', '#E6EEFA', '#FFC93C', '#FFFFFF', '#FFFFFF', '#FFFFFF', '#FFFFFF']; PAL[10] = PCOL; PAL[11] = '#6FE3FF'; PAL[12] = '#F0F5FF'; PAL[13] = '#FFC93C'; // 10 to 13 are also the colours of broken special pixels

@@ -1,5 +1,11 @@
 [
  {
+  "v": "0.24.2",
+  "notes": [
+   "New app icon: a controller on a dark background. To get it, copy a backup, add the app to the Home Screen again, then restore the backup in it."
+  ]
+ },
+ {
   "v": "0.24.1",
   "notes": [
    "Golden Pixel: the silver and golden ball counters are right as soon as a world opens."
