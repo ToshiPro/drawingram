@@ -20,6 +20,7 @@ function applyTheme() { const t = TH(), st = document.body.style, on = !!GM && G
   const V = { tbg: t.bg }; for (const k of ['ink', 'mut', 'hair', 'pop', 'onac', 'card', 'key', 'ac', 'dig']) V[k] = t[k]; for (const k in V) on ? st.setProperty('--' + k, V[k]) : st.removeProperty('--' + k); document.body.classList.toggle('th', on); document.body.classList.toggle('lightth', on && !t.dark); if (on) { setBar(t.a, t.b); document.documentElement.style.colorScheme = t.dark ? 'dark' : 'light'; } else document.documentElement.style.colorScheme = 'dark'; }
 function openThemes() { const paint = () => { $('ths').innerHTML = THEMES.map((t, i) => `<button data-i="${i}" class="${t === TH() ? 'on' : ''}" style="background:${t.bg};color:${t.ink}">${t.name}</button>`).join(''); $('ths').querySelectorAll('button').forEach(b => b.onclick = () => { S.opts.theme = +b.dataset.i; save(); applyTheme(); paint(); const g = game(); if (g && g.layout) g.layout(); if (!$('ghome').classList.contains('hide') || !$('glist').classList.contains('hide')) refresh(); }); }; paint(); open('themeOv'); }
 $('themeOv').onclick = e => { if (e.target === $('themeOv')) close('themeOv'); };
+const hereGames = () => GAMES.filter(g => !g.only || g.only()); // a game can be reserved to a profile (only)
 const game = () => GAMES.find(g => g.key === GM);
 const vis = id => !$(id).classList.contains('hide');
 // ---- profile chip, same on every page
@@ -32,9 +33,9 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-act]
 // ---- selection page
 function goHub() { GM = null; backStack = []; listView = null; show('hub'); applyTheme(); setBar('#17181D'); renderHub(); }
 function renderHub() { placeBanner($('hubUpd')); $('hub').querySelector('[data-act=prof]').innerHTML = chipHTML(); $('hub').querySelector('[data-act=gear]').innerHTML = ICON.gear;
-  $('gcards').innerHTML = GAMES.map(g => `<button class="gcard" data-g="${g.key}" aria-label="${g.name}" style="background:${g.bg}">${g.art}<div class="gt">${g.logo()}<div class="gp">${g.info()}</div></div></button>`).join('');
+  $('gcards').innerHTML = hereGames().map(g => `<button class="gcard" data-g="${g.key}" aria-label="${g.name}" style="background:${g.bg}">${g.art}<div class="gt">${g.logo()}<div class="gp">${g.info()}</div></div></button>`).join('');
   $('gcards').querySelectorAll('.gcard').forEach(b => b.onclick = () => openGame(b.dataset.g)); }
-function openGame(k) { GM = k; if (k === 'draw') { applyTheme(); goHome(); return; } applyTheme(); showGHome(); }
+function openGame(k) { if (!hereGames().some(g => g.key === k)) { goHub(); return; } GM = k; if (k === 'draw') { applyTheme(); goHome(); return; } applyTheme(); showGHome(); }
 function showGHome() { GVIEW = null; show('ghome'); applyTheme(); $('ghome').scrollTop = 0; game().home($('ghomeB')); }
 // level lists of the newer games: view = function that fills the page
 let GVIEW = null;

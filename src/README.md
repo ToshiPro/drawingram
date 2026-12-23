@@ -108,3 +108,9 @@ Dark sheets (0.21.3): the owner finds pure white digits and a blue-gray board ti
 
 ### Merge (`merge/`)
 `engine.js` holds rules, families, recipes, buildings and prices; `sim.js` plays whole games with a bot. No energy, timers or payments, at the owner's request: pressure comes from room on the board (cells open slowly) and the order bonus, which shrinks per tap. A source only gives its own family: 0.20 mixed in 25% of items from other families, and the owner read it as broken buttons (removed in 0.20.1, do not bring back). The bot needs about 28,000 actions for the 24 buildings. After any change of numbers, run `node sim.js`.
+
+### Ludo (`ludo/`), 0.23
+Only on Aurore's profile (`only: ludoOnly`, `hereGames()`). `engine.js`: rules, AI, die; `sim.js` checks the die (chi-square on 6 million throws), every move, the strength of the levels and the length of games: run it after any change.
+- `F` petits chevaux: 56 squares, no passing over any horse, exact stop at the foot of the staircase (surplus = moves back), steps 1 to 6 with their exact number, then a 6. Published rules differ on details (blocked horse stays or moves back, last 6); this set follows the most common ones. Colours clockwise red, green, blue, yellow. `L` international Ludo: 52 squares, two pawns = block, third 6 in a row lost. Colours clockwise red, green, yellow, blue.
+- `LD.roll()` takes no argument and rejects bytes 252 to 255. Nothing may ever weight it, not even to help a losing player (owner's rule).
+- A throw and a move are saved before they are shown, so reloading cannot replay a throw. The first player's corner is turned to the bottom left.

@@ -1,5 +1,13 @@
 [
  {
+  "v": "0.23",
+  "notes": [
+   "New game on Aurore's profile: Ludo. Two boards: petits chevaux, the French one with horses and numbered staircases, and international Ludo. 1 or 2 players on the iPad, up to 3 AI opponents in three levels, 4 or 2 horses each.",
+   "The die uses the device's cryptographic random generator, with six equal chances, and never knows who is throwing. The settings show how many times each face came up.",
+   "A game in progress is saved after every throw."
+  ]
+ },
+ {
   "v": "0.22.2",
   "notes": [
    "Sudoku: when a digit is highlighted, center notes with that digit show it in the same yellow."

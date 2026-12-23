@@ -1,0 +1,34 @@
+<!-- ============ LUDO (0.23), Aurore's profile only ============ -->
+<style>
+.l-ludo{font:900 clamp(38px,7.6vw,76px)/1 "Nunito",sans-serif;letter-spacing:0}.l-ludo i{font-style:normal;display:inline-grid;place-items:center;width:1.02em;height:1.02em;border-radius:50%;color:#fff;font-size:.72em;margin-right:.09em;box-shadow:inset 0 -.09em 0 rgba(0,0,0,.18)}.hero .l-ludo{font-size:clamp(34px,7vw,60px)}
+@media (max-width:620px){.gcard .l-ludo{font-size:35px}}
+#ludo{overflow:hidden}
+#ldB{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0 8px calc(12px + env(safe-area-inset-bottom))}
+.lrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:var(--lw,600px)}
+.lrow.flip .lp{transform:rotate(180deg)}
+.lp{position:relative;display:flex;align-items:center;gap:12px;height:var(--lph,104px);border-radius:20px;background:var(--card);padding:0 14px 0 20px;overflow:hidden;transition:box-shadow .15s,opacity .15s;opacity:.62}
+.lp::before{content:"";position:absolute;left:0;top:0;bottom:0;width:9px;background:var(--pc)}
+.lp.on{opacity:1;box-shadow:0 0 0 4px var(--pc)}.lp.no{visibility:hidden}
+.lp .li{flex:1}.lp b{display:block;font:600 calc(var(--lph,104px)*.23)/1.15 "Oswald",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lp span{display:block;font-size:calc(var(--lph,104px)*.145);line-height:1.2;color:var(--mut);white-space:nowrap}.lp.on span{color:var(--ink)}
+.lh{display:flex;gap:4px;margin-top:5px}.lh i{width:calc(var(--lph,104px)*.15);height:calc(var(--lph,104px)*.15);border-radius:50%;box-shadow:inset 0 0 0 2px var(--pc);opacity:.75}.lh i.f{background:var(--pc);opacity:1}
+/* the die: a real cube, turned until the drawn face is in front */
+.die{--d:calc(var(--lph,104px)*.62);flex:none;width:calc(var(--d)*1.32);height:calc(var(--d)*1.32);display:grid;place-items:center;border-radius:18px;perspective:600px;background:none}
+.lp.rl .die{background:var(--hair);animation:dpu 1s ease-in-out infinite}@keyframes dpu{50%{transform:scale(1.09)}}
+.cube{position:relative;width:var(--d);height:var(--d);transform-style:preserve-3d;transition:transform var(--dt,.65s) cubic-bezier(.2,.7,.25,1);pointer-events:none}
+.lp:not(.on) .die{opacity:.45} /* never on .cube: opacity there would flatten the 3D */
+.cube>u{position:absolute;inset:0;border-radius:16%;background:linear-gradient(145deg,#FFFFFF,#E9E5DA);box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:13%;text-decoration:none;backface-visibility:hidden}
+.cube>u>s{place-self:center;width:62%;height:62%;border-radius:50%;background:#1D1F26}.cube>u.one>s{width:96%;height:96%;background:#CC2027}
+#ldCv{display:block;touch-action:none;border-radius:14px}
+/* setup */
+.seg{display:flex;gap:8px;flex-wrap:wrap}.seg button{flex:1;min-width:88px;min-height:58px;border-radius:15px;background:var(--key);font-weight:800;font-size:17px;padding:6px 10px;line-height:1.2}.seg button small{display:block;font-weight:700;font-size:13px;opacity:.8}.seg button.on{background:var(--ac);color:var(--onac)}.seg button:disabled{opacity:.3}
+.seg.col button{min-width:58px;max-width:92px;background:var(--cc)!important;box-shadow:inset 0 -5px 0 rgba(0,0,0,.16)}.seg.col button.on{box-shadow:0 0 0 3px var(--pop),0 0 0 7px var(--ink)}
+.lset{background:var(--card);border-radius:22px;padding:18px 20px 20px;display:grid;gap:15px}.lset h3{margin:0 0 7px;font:600 19px/1.1 "Oswald",sans-serif;color:var(--mut)}.ltwo{display:grid;grid-template-columns:1fr 1fr;gap:15px 22px}@media (max-width:620px){.ltwo{grid-template-columns:1fr}}
+.lgo{border-radius:18px;background:var(--ac);color:var(--onac);min-height:68px;font:600 27px/1 "Oswald",sans-serif}
+.lrules{margin-top:18px;background:var(--card);border-radius:22px;padding:16px 20px;font-size:16px;line-height:1.45}.lrules b{font:600 21px/1.2 "Oswald",sans-serif}.lrules ul{margin:8px 0 0;padding-left:20px}
+.dt{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}.dt td,.dt th{padding:4px 3px;text-align:center}.dt td:first-child,.dt th:first-child{text-align:left}.dt th{color:var(--mut)}
+</style>
+<div id="ludo" class="screen themed gplay hide">
+  <div class="gtop"><button class="ib" data-act="leave" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="gtt"><b id="ldT">Ludo</b><span id="ldI"></span></div><button class="ib" data-act="theme" aria-label="Theme"></button><button class="ib" data-act="gear" aria-label="Settings"></button></div>
+  <div id="ldB"><div class="lrow" id="ldTop"></div><canvas id="ldCv"></canvas><div class="lrow" id="ldBot"></div></div>
+</div>
+<script>/*LUDOCORE*/</script>

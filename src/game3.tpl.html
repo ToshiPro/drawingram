@@ -354,7 +354,7 @@ const skey = () => 'drawingram.save.' + PR.cur;
 function load() { const d = { done: {}, cur: {}, opts: {} }; try { return Object.assign(d, JSON.parse(localStorage.getItem(skey()) || '{}')); } catch (e) { return d; } }
 // 0.10: every painting and fresco section was rebuilt, so saves of the old versions are dropped once per profile (logic grids keep theirs)
 const VOID = /^(p\d+|f\d+-\d+)$/, GONE = /^L-(10|15|20)m-\d+$/, GONE2 = /^L-15d-\d+$/, GONE3 = /^LAB-\d+$/; // 0.10.3: the mystery packs were removed, their saves go with them; 0.11: the duotone pack too
-function normOpts() { S.sort = Object.assign({ done: {}, cur: {} }, S.sort); S.sud = Object.assign({ done: {}, cur: {} }, S.sud); S.opts.bg ??= 2; // the newer games keep their saves beside the grids', never among them
+function normOpts() { S.sort = Object.assign({ done: {}, cur: {} }, S.sort); S.sud = Object.assign({ done: {}, cur: {} }, S.sud); S.ludo = Object.assign({ cur: null, set: {}, st: {}, dice: [0, 0, 0, 0, 0, 0] }, S.ludo); S.opts.bg ??= 2; // the newer games keep their saves beside the grids', never among them
   S.opts.font = DEF_FONT; if (!S.opts.c10) { for (const o of [S.done, S.cur]) for (const id of Object.keys(o)) if (VOID.test(id)) delete o[id]; S.opts.c10 = 1; try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} }
   if (!S.opts.m103) { for (const o of [S.done, S.cur]) for (const id of Object.keys(o)) if (GONE.test(id)) delete o[id]; S.opts.m103 = 1; try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} }
   if (!S.opts.d11) { for (const o of [S.done, S.cur]) for (const id of Object.keys(o)) if (GONE2.test(id)) delete o[id]; S.opts.d11 = 1; try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} }
@@ -378,7 +378,7 @@ const fmt = s => { s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.f
 const parseHidden = h => h ? h.split(',').map(s => s.split('.').map(Number)) : [];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 function setBar(c, under) { $('themeMeta').setAttribute('content', c); document.documentElement.style.background = under || c; document.body.style.background = under || c; } // under: what shows beneath the bottom bar if the page ends short
-function show(id) { for (const s of ['home', 'list', 'play', 'hub', 'ghome', 'glist', 'sort', 'sud', 'merge']) if ($(s)) $(s).classList.toggle('hide', s !== id); if (id !== 'play') setBar(MENU_BG); }
+function show(id) { for (const s of ['home', 'list', 'play', 'hub', 'ghome', 'glist', 'sort', 'sud', 'merge', 'ludo']) if ($(s)) $(s).classList.toggle('hide', s !== id); if (id !== 'play') setBar(MENU_BG); }
 const open = id => $(id).classList.remove('hide'), close = id => $(id).classList.add('hide');
 const FONT = () => FONTS[S.opts.font] || FONTS[0];
 const fontStr = px => `${FONT()[1]} ${Math.round(px)}px "${FONT()[0]}",system-ui,sans-serif`;
@@ -512,7 +512,7 @@ function renderProfiles() {
   $('profList').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const p = PR.list[+b.dataset.del]; if (!confirm('Delete ' + p.name + ' and all their saves?')) return; try { localStorage.removeItem('drawingram.save.' + p.id); } catch (e) {} PR.list.splice(+b.dataset.del, 1); if (PR.cur === p.id) switchProfile(PR.list[0].id); saveProfiles(); renderProfiles(); profChanged(); });
 }
 $('profAdd').onclick = () => { const n = prompt('New profile name'); if (!n || !n.trim()) return; const id = 'p' + Date.now().toString(36); PR.list.push({ id, name: n.trim().slice(0, 20), c: AV[PR.list.length % AV.length], kind: 'full' }); switchProfile(id); renderProfiles(); profChanged(); };
-function profChanged() { applyTheme(); refresh(); }
+function profChanged() { if (GM && !hereGames().some(g => g.key === GM)) { goHub(); return; } applyTheme(); refresh(); }
 $('profClose').onclick = () => close('profOv');
 $('verBtn').onclick = () => { $('logBody').innerHTML = CHANGELOG.map(c => `<h3>${c.v}</h3><ul>${c.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`).join(''); open('logOv'); };
 $('logClose').onclick = () => close('logOv');
@@ -1159,7 +1159,7 @@ $('wBack').onclick = () => { close('winOv'); leave(true); };
 /*SUITEJS*/
 
 // ---------- boot ----------
-self.__cg = { get MG() { return MG; }, startMerge, get D9() { return D9; }, get DV() { return DV; }, startSud, get T() { return T; }, get TV() { return TV; }, GAMES, openGame, startSort, goHub, get GM() { return GM; }, VER, LAB, EASY, paintSets, get G() { return G; }, get V() { return V; }, get S() { return S; }, get U() { return U; }, PR, start, puzzleById, cluePos, edges };
+self.__cg = { get MG() { return MG; }, startMerge, get D9() { return D9; }, get DV() { return DV; }, startSud, get LG() { return LG; }, ludoNew, ludoPlace: (...a) => lPlace(...a), get T() { return T; }, get TV() { return TV; }, GAMES, openGame, startSort, goHub, get GM() { return GM; }, VER, LAB, EASY, paintSets, get G() { return G; }, get V() { return V; }, get S() { return S; }, get U() { return U; }, PR, start, puzzleById, cluePos, edges };
 document.fonts && document.fonts.ready.then(() => { timerFont(); if (G) draw(); if (playing()) game().layout(); });
 let rzT = 0; addEventListener('resize', () => { setUnit(); layoutBrushes(); clearTimeout(rzT); rzT = setTimeout(() => { refresh(); if (playing()) game().layout(); }, 150); });
 setUnit(); applyFont(); goHub();
