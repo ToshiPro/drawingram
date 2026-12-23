@@ -1,0 +1,61 @@
+<!-- ============ MERGE (0.20) ============ -->
+<style>
+.l-mrg{font:900 clamp(38px,7.6vw,76px)/1 "Nunito",sans-serif;letter-spacing:-2px}.l-mrg i{font-style:normal;display:inline-block}.hero .l-mrg{font-size:clamp(36px,7.4vw,62px)}
+.l-mrg i:nth-child(1){transform:rotate(-5deg)}.l-mrg i:nth-child(3){transform:translateY(-.06em) rotate(4deg)}.l-mrg i:nth-child(5){transform:rotate(6deg)}
+@media (max-width:620px){.gcard .l-mrg{font-size:38px}}
+.em{font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif;font-weight:400;line-height:1}
+#merge{overflow:hidden}
+#mOrd{flex:none;display:flex;gap:10px;overflow-x:auto;padding:4px 14px 10px;scrollbar-width:none}#mOrd::-webkit-scrollbar{display:none}
+.ordc{position:relative;flex:1 0 auto;min-width:var(--ow,176px);max-width:270px;height:var(--oh,142px);border-radius:18px;background:var(--card);padding:10px 10px 9px;display:flex;flex-direction:column;gap:6px;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.ordc.proj{box-shadow:inset 0 0 0 3px #E3AE1E,0 3px 0 rgba(0,0,0,.12)}
+.ordc.rdy{background:#6CBF3B;color:#0F2503}
+.oi{flex:1;display:flex;justify-content:center;align-items:center;gap:8px}
+.oi>span{position:relative;display:grid;place-items:center;width:var(--os,56px);height:var(--os,56px);border-radius:14px;background:var(--hair);font-size:calc(var(--os,56px)*.68)}
+.oi>span.ok::after{content:"✓";position:absolute;right:-6px;bottom:-5px;width:21px;height:21px;border-radius:50%;background:#3F9A1B;color:#fff;font:900 14px/21px "Nunito",sans-serif}
+.oi>span.gone{opacity:.3}
+.oi>span b{position:absolute;left:4px;top:3px;font:800 12px/1 "Nunito",sans-serif;opacity:.75}
+.of{display:flex;align-items:center;justify-content:center;gap:7px;font:600 18px/1 "Oswald",sans-serif;min-height:22px;white-space:nowrap}
+.ofb{flex:1;max-width:84px;height:7px;border-radius:4px;background:var(--hair);overflow:hidden}.ofb i{display:block;height:100%;background:#F0A51E;border-radius:4px}
+.osw{position:absolute;right:2px;top:2px;width:34px;height:34px;display:grid;place-items:center;opacity:.55}.osw svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#mSt{flex:1;min-height:0;display:grid;place-items:center;position:relative}
+#mB{position:relative;border-radius:20px;background:var(--card);touch-action:none;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+.mc{position:absolute;border-radius:14px;background:var(--hair)}.mc.no{background:repeating-linear-gradient(135deg,var(--hair) 0 7px,transparent 7px 14px);opacity:.6}
+.mc.hot{box-shadow:0 0 0 4px var(--ac)}.mc.sel{box-shadow:0 0 0 4px var(--ac)}
+.mi{position:absolute;display:grid;place-items:center;border-radius:14px;pointer-events:none;will-change:transform}
+.mi .bk{position:absolute;inset:0;border-radius:inherit;opacity:var(--bo,.34)}
+.mi b{position:absolute;left:7%;top:6%;font:800 calc(var(--c)*.17)/1 "Nunito",sans-serif;color:var(--ink);opacity:.78}
+.mi .em{font-size:calc(var(--c)*.6);position:relative}.mi.top{box-shadow:inset 0 0 0 3px #E3AE1E}
+.mi.want::after{content:"";position:absolute;right:7%;top:7%;width:calc(var(--c)*.15);height:calc(var(--c)*.15);border-radius:50%;background:#4DAE23;border:2px solid #fff}
+.mi.drag{z-index:5;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+#mInfo{flex:none;display:flex;align-items:center;gap:10px;padding:8px 14px;min-height:78px;width:100%;max-width:1000px;margin:0 auto}
+#mBag{display:flex;gap:7px;flex:none}.bs{width:62px;height:62px;border-radius:15px;background:var(--card);display:grid;place-items:center;font-size:38px;position:relative;box-shadow:inset 0 0 0 2px var(--hair)}.bs.hot{box-shadow:0 0 0 4px var(--ac)}
+#mTxt{flex:1;font-size:15.5px;line-height:1.25}#mTxt b{font:600 19px/1.15 "Oswald",sans-serif;display:block}
+#mInfo .ab{flex:none;border-radius:14px;background:var(--key);min-height:56px;padding:6px 13px;font-weight:800;font-size:15px;line-height:1.15}
+#mSrc{flex:none;display:grid;grid-template-columns:repeat(var(--sn,10),minmax(0,1fr));gap:9px;padding:4px 14px calc(14px + env(safe-area-inset-bottom));width:100%;max-width:1000px;margin:0 auto}
+.src{position:relative;height:var(--sh,92px);border-radius:18px;background:var(--key);display:grid;place-items:center;align-content:center;gap:1px;border-bottom:5px solid var(--fc)}
+.src .em{font-size:calc(var(--sh,92px)*.44)}.src small{font:800 12.5px/1.1 "Nunito",sans-serif;white-space:nowrap;overflow:hidden;max-width:100%}.src:active{transform:scale(.94)}
+.src i{position:absolute;left:6px;top:5px;font:600 14px/1 "Oswald",sans-serif;font-style:normal;color:var(--mut)}
+.coin{display:inline-flex;align-items:center;gap:7px;font:600 25px/1 "Oswald",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}.coin::before{content:"";width:21px;height:21px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE98A,#F0B31D 60%,#C98A0A);box-shadow:inset 0 0 0 2px rgba(140,90,0,.35)}
+.coin.s{font-size:inherit;gap:4px}.coin.s::before{width:.8em;height:.8em}
+#merge #mCoin{font-size:27px}
+#mUpB{position:relative;width:auto;padding:0 16px;font-weight:800;font-size:16px}#mUpB.can::after{content:"";position:absolute;right:-3px;top:-3px;width:15px;height:15px;border-radius:50%;background:#4DAE23;border:2px solid #fff}
+.upl{display:grid;gap:8px;max-height:62vh;overflow-y:auto}.upr{display:flex;align-items:center;gap:12px;border-radius:14px;padding:9px 12px;background:var(--key)}.upr .em{font-size:36px}.upr .ut{flex:1;font-size:14px;line-height:1.3}.upr .ut b{display:block;font:600 19px/1.2 "Oswald",sans-serif}
+.upr button{border-radius:12px;background:var(--ac);color:var(--onac);font-weight:900;min-height:46px;padding:6px 14px;font-size:17px}.upr button[disabled]{opacity:.35}
+.pop{position:absolute;z-index:6;pointer-events:none;font:600 24px/1 "Oswald",sans-serif;color:#fff;background:rgba(20,22,28,.82);border-radius:12px;padding:7px 11px;transform:translate(-50%,-50%);white-space:nowrap}
+.street{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;background:linear-gradient(#9FD6F5,#CDEBFA 55%,#8CC96B 56%,#74B455);border-radius:22px;padding:18px 14px 14px;margin-bottom:18px}@media (max-width:620px){.street{grid-template-columns:repeat(6,1fr);gap:5px;padding:12px 8px}}
+.street div{display:grid;justify-items:center;gap:3px;font:800 11.5px/1.1 "Nunito",sans-serif;color:#17330A;text-align:center}.street .em{font-size:clamp(28px,5.6vw,54px)}.street .no{opacity:.5}.street .no .em{filter:grayscale(1) opacity(.35)}
+.fbk{background:var(--card);border-radius:18px;padding:12px 14px;margin-bottom:12px}.fbk h3{margin:0 0 9px;font:600 21px/1.1 "Oswald",sans-serif;display:flex;gap:10px;align-items:baseline}.fbk h3 em{margin-left:auto;font-style:normal;font-size:16px;color:var(--mut)}
+.fbr{display:grid;grid-template-columns:repeat(var(--fn,10),1fr);gap:6px}@media (max-width:620px){.fbr{grid-template-columns:repeat(5,1fr)}}
+.fbr div{border-radius:11px;background:var(--hair);display:grid;justify-items:center;align-content:center;gap:3px;padding:7px 2px;font:700 11px/1.1 "Nunito",sans-serif;text-align:center;min-height:66px}.fbr .em{font-size:32px}.fbr .q{opacity:.45;font:600 24px "Oswald",sans-serif}
+@media (max-width:620px){#mOrd{padding:2px 9px 7px;gap:7px}.bs{width:46px;height:46px;font-size:28px;border-radius:12px}#mInfo{min-height:58px;padding:5px 9px;gap:7px}#mTxt{font-size:12.5px}#mTxt b{font-size:15px}#mInfo .ab{min-height:46px;font-size:13px;padding:4px 9px}#mSrc{gap:6px;padding:3px 9px calc(9px + env(safe-area-inset-bottom))}.src small{font-size:11px}.src{border-radius:14px}.src .em{font-size:calc(var(--sh)*.5)}.coin{font-size:19px}#mUpB{padding:0 10px;font-size:13.5px}.of{font-size:15px}}
+</style>
+<div id="merge" class="screen themed gplay hide">
+  <div class="gtop"><button class="ib" data-act="leave" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="gtt"><span class="coin" id="mCoin" style="color:var(--ink)">0</span></div><button class="ib" id="mUpB">Upgrades</button><button class="ib" id="mUndo" aria-label="Undo the last merge or sale"><svg viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11H9"/></svg></button><button class="ib" data-act="theme" aria-label="Theme"></button></div>
+  <div id="mOrd"></div>
+  <div id="mSt"><div id="mB"></div></div>
+  <div id="mInfo"><div id="mBag"></div><div id="mTxt"></div><button class="ab hide" id="mAct"></button><button class="ab hide" id="mSell"></button></div>
+  <div id="mSrc"></div>
+</div>
+<div id="mUp" class="ov hide"><div class="dlg"><h2>Upgrades</h2><div class="upl" id="mUpL"></div><div class="btns"><button class="pri" id="mUpC">Done</button></div></div></div>
+<div id="mNew" class="ov hide"><div class="dlg" style="text-align:center"><div class="em" style="font-size:96px" id="mnI"></div><h2 id="mnT"></h2><div class="note" id="mnN" style="font-size:17px;line-height:1.45"></div><div class="btns" style="justify-content:center"><button class="pri" id="mnO">Continue</button></div></div></div>
+<script>/*MERGECORE*/</script>

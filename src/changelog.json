@@ -1,5 +1,14 @@
 [
  {
+  "v": "0.20",
+  "notes": [
+   "New game: Merge. Tap a source to get items, merge two identical ones into a better one, fill orders, earn coins and rebuild a street of 24 buildings. No energy, no timers, no ads, nothing to buy.",
+   "10 families of 10 items, unlocked as you build: Bakery, Garden, Orchard, Café, Harbor, Workshop, Farm, Music, Garage and Jeweler. 12 recipes combine two different families.",
+   "An order pays up to double when it is delivered in few taps. The bonus shrinks with taps, never with time, and an order never expires.",
+   "Coins raise your sources, so they give better items. Buildings unlock families, board cells, bag places and more orders at a time. After the last building, festivals go on without end."
+  ]
+ },
+ {
   "v": "0.19",
   "notes": [
    "New game: Sudoku. 500 puzzles in 13 sections: Classic, Diagonal, Knight, King, Thermometers, Arrows, Killer cages, Kropki dots, German whispers, Renban lines, Sandwich, Little killer and Mixed rules. Each section goes from Easy to Expert; every grid has one solution and can be solved without guessing.",

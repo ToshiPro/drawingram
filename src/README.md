@@ -84,3 +84,19 @@ Read from screen recordings (never shipped): 3 frescoes of 10×4 sections and 29
 - Asked by the owner: he relies on stacked guesses for 15×20 grids, so the feature "needs to be polished", and the rejected cell must be findable "at a glance".
 - Rejecting a guess: `G.hypMark` (first cell of the rejected guess) gets a short spotlight (the board dims around it), rings spreading from it and a beating tile for about two seconds; it then stays as a faded, struck-out tile ("this colour was wrong here") until the cell is painted or another guess starts. It is not saved.
 - While guesses are open, the cell each guess started from is circled (`hypFirst(step, level)`), to tell the guess from the cells that followed from it.
+
+## 0.18 to 0.20: a collection of games
+The app opens on a game selection page (`#hub`). `GM` is the game on screen (`null` = selection, `'draw'` = the nonograms of `game3.tpl.html`). The newer games register in `GAMES` (`suite.js`) and share themes (`THEMES`, light to dark, per profile), the profile chip, the started-level card, the win card, the clock and the backup. All games are open to every profile, each with its own saves. Asked by the owner: plain, familiar game names; one distinctive logo per game; a way back to the selection on each game's home; back button at the lower right.
+- Files: `suite.html` / `suite.js` (shared), `sort.js`, `sudoku.js`, `merge.html` / `merge.js`; `build.js` puts them in the page. Theme variables exist only while a themed game is open, because the nonogram pages use some of the same names.
+- Saves: `S.sort`, `S.sud`, `S.merge` beside `S.done` / `S.cur`, never mixed with the grid ids. **Level ids are positions: only append to `tubes.json` and `sudoku.json`** (the pick scripts refuse to overwrite).
+- Icon: `icon.js`. iOS keeps the old icon until the app is added again, and removing an app can erase its storage: hence the backup in Settings.
+- Tests in `test/`: serve the repo root on port 8123 first (`python3 -m http.server 8123`); on `file://` Chromium loses localStorage between reloads.
+
+### Color Sort (`tubes/`)
+`gen.c` makes levels and finds the exact shortest solution (A*), the losing pours along it and how often a short-sighted player gets through; `pick.js` chose the 60 levels; `check.js` replays each stored solution with the app's engine (run by `build.js`). Classic levels with equal tubes and two spares are forgiving; padlocks and mixed heights make the traps. No hidden units.
+
+### Sudoku (`sudoku/`)
+`gen.c`: full grid that respects the rules → clues read off it → givens removed while a human-style solver (priced techniques, no trial) still finishes. Difficulty `d` = summed price; `o` = solving order with the hardest technique before each cell (hints). `pick.js` chose 500 in 13 sections, sorted by `d`. `check.js` tests rules (build runs `--quick`); `count.js | count` (C) is an independent search: all 500 have exactly one solution.
+
+### Merge (`merge/`)
+`engine.js` holds rules, families, recipes, buildings and prices; `sim.js` plays whole games with a bot. No energy, timers or payments, at the owner's request: pressure comes from room on the board (stray items, `STRAY`) and the order bonus, which shrinks per tap. The bot needs about 28,000 actions for the 24 buildings. After any change of numbers, run `node sim.js`.
