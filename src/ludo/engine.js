@@ -2,7 +2,9 @@
 // Two rule sets on the same 15×15 cross. Seats 0 to 3 go clockwise. A pawn's place is counted from its own start square: -1 = stable, 0 = start square.
 //   F, petits chevaux: 56 squares; 55 = foot of the staircase, 56 to 61 = steps 1 to 6, 62 = arrived
 //   L, international Ludo: 52 squares; 50 = last square of the lap, 51 to 55 = home column, 56 = arrived
-// State: { rules, n (pawns each), seats: [null | {ai, name}], pos: [[…]], turn, die (0 = to roll), six, win, rolls: [[…6]] }
+// Safe squares (option): 0 none, 1 = the 4 start squares, 2 = those and 4 stars. Nobody is sent back from one. Ludo: any colours share it. Petits chevaux keeps
+//   one horse per square: a protected horse cannot be landed on, and a start square only protects its owner (or its horses could be locked in the stable).
+// State: { rules, safe, n (pawns each), seats: [null | {ai, name}], pos: [[…]], turn, die (0 = to roll), six, win, rolls: [[…6]] }
 (function (root) {
   const LD = {};
   LD.R = { F: { len: 56, off: 14, foot: 55, home: 62 }, L: { len: 52, off: 13, foot: 50, home: 56 } };
@@ -10,12 +12,14 @@
   // It takes no argument on purpose: it cannot know who is rolling or who is winning.
   const buf = new Uint8Array(1), C = (typeof crypto !== 'undefined' && crypto.getRandomValues) ? crypto : require('crypto').webcrypto;
   LD.roll = () => { do C.getRandomValues(buf); while (buf[0] >= 252); return buf[0] % 6 + 1; };
-  LD.start = (rules, seats, n, first) => ({ rules, n, seats, pos: seats.map(s => s ? Array(n).fill(-1) : []), turn: first, die: 0, six: 0, win: -1, rolls: seats.map(() => [0, 0, 0, 0, 0, 0]) });
+  LD.start = (rules, seats, n, first, safe = 0) => ({ rules, safe, n, seats, pos: seats.map(s => s ? Array(n).fill(-1) : []), turn: first, die: 0, six: 0, win: -1, rolls: seats.map(() => [0, 0, 0, 0, 0, 0]) });
   LD.abs = (S, q, p) => { const r = LD.R[S.rules]; return p < 0 || p > r.foot ? -1 : (q * r.off + p) % r.len; };
+  LD.STAR = { F: 10, L: 8 }; // place of the star in each quarter: the same spot of the board in both games
+  LD.kept = (S, a, o) => { if (!S.safe || a < 0) return false; const r = LD.R[S.rules], x = a % r.off; return x === 0 ? S.rules === 'L' || a / r.off === o : S.safe === 2 && x === LD.STAR[S.rules]; }; // is a pawn of colour o safe on square a?
   const at = (S, a) => { const o = []; for (let q = 0; q < 4; q++) S.pos[q].forEach((p, k) => { if (LD.abs(S, q, p) === a) o.push([q, k]); }); return o; };
   const own = (S, q, p, k) => S.pos[q].some((x, i) => i !== k && x === p);
   // where pawn k goes with d: null = cannot, else { k, from, to, path: [places walked], hit: [[q, k]…] }
-  LD.move = (S, q, k, d) => { const r = LD.R[S.rules], p = S.pos[q][k], path = []; if (p === r.home) return null; const foes = to => { const a = LD.abs(S, q, to); return a < 0 ? [] : at(S, a).filter(x => x[0] !== q); }, done = to => ({ k, from: p, to, path, hit: foes(to) });
+  LD.move = (S, q, k, d) => { const r = LD.R[S.rules], p = S.pos[q][k], path = []; if (p === r.home) return null; const foes = to => { const a = LD.abs(S, q, to); return a < 0 ? [] : at(S, a).filter(x => x[0] !== q); }, done = to => { const a = LD.abs(S, q, to), f = foes(to), kept = f.filter(([o]) => LD.kept(S, a, o)); return kept.length && S.rules === 'F' ? null : { k, from: p, to, path, hit: f.filter(x => !kept.includes(x)) }; };
     if (S.rules === 'F') { const free = x => !at(S, LD.abs(S, q, x)).some(([o, i]) => o !== q || i !== k);
       if (p < 0) { if (d !== 6 || own(S, q, 0, k)) return null; path.push(0); return done(0); } // a horse leaves on a 6, unless one of its own stands on the start square
       if (p >= r.foot) { const step = p - r.foot; if (step < 6 ? d !== step + 1 : d !== 6) return null; if (p + 1 < r.home && own(S, q, p + 1, k)) return null; path.push(p + 1); return done(p + 1); } // staircase: a 1 for step 1, a 2 for step 2 … then a 6 for the center
@@ -23,7 +27,7 @@
       if (to === p) return null; // there and back to its own square: not a move
       for (const x of path.slice(0, -1)) if (!free(x)) return null; // never over another horse, of any colour
       return own(S, q, to, k) ? null : done(to); }
-    if (p < 0) { if (d !== 6) return null; const f = foes(0); if (f.length > 1 && f.some(([o]) => f.filter(x => x[0] === o).length > 1)) return null; path.push(0); return done(0); }
+    if (p < 0) { if (d !== 6) return null; const f = foes(0); if (!S.safe && f.length > 1 && f.some(([o]) => f.filter(x => x[0] === o).length > 1)) return null; path.push(0); return done(0); }
     const to = p + d; if (to > r.home) return null; for (let x = p + 1; x <= to; x++) { path.push(x); if (x <= r.foot) { const f = foes(x); if (f.some(([o]) => f.filter(z => z[0] === o).length > 1)) return null; } } return done(to); }; // two pawns of one colour on a square are a block: nobody else lands on it or passes it
   LD.moves = (S, d = S.die, q = S.turn) => { const out = []; for (let k = 0; k < S.n; k++) { if (S.pos[q].indexOf(S.pos[q][k]) !== k) continue; const m = LD.move(S, q, k, d); if (m) out.push(m); } return out; }; // pawns standing together count once
   LD.play = (S, m) => { m.hit.forEach(([q, k]) => { S.pos[q][k] = -1; }); S.pos[S.turn][m.k] = m.to; if (S.pos[S.turn].every(p => p === LD.R[S.rules].home)) S.win = S.turn; };

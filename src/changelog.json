@@ -1,5 +1,20 @@
 [
  {
+  "v": "0.23.2",
+  "notes": [
+   "Sudoku, Mixed rules: the rules of each puzzle are written under it in the list, on its card and at the top while playing."
+  ]
+ },
+ {
+  "v": "0.23.1",
+  "notes": [
+   "Ludo is entirely in French, dialogs and themes included.",
+   "Ludo: each AI has its own level, chosen before the game. They can all be the same or all different.",
+   "Ludo: safe squares as an option before a game: none, the 4 start squares, or 8 with the stars.",
+   "Ludo: bigger die, and the whole panel of the player can be tapped to throw it."
+  ]
+ },
+ {
   "v": "0.23",
   "notes": [
    "New game on Aurore's profile: Ludo. Two boards: petits chevaux, the French one with horses and numbered staircases, and international Ludo. 1 or 2 players on the iPad, up to 3 AI opponents in three levels, 4 or 2 horses each.",

@@ -504,14 +504,15 @@ $('contOv').onclick = e => { if (e.target === $('contOv')) close('contOv'); };
 $('profBtn').onclick = () => { renderProfiles(); open('profOv'); };
 $('gearBtn').onclick = openSettings;
 function renderProfiles() {
+  trLudo('profOv');
   const lvOn = GM === 'draw'; $('profNote').classList.toggle('hide', !lvOn); // the level only concerns the nonograms
   $('profList').innerHTML = PR.list.map((p, n) => `<div class="prow${p.id === PR.cur ? ' on' : ''}"><span class="av" style="background:${p.c}">${esc(p.name[0] || '?').toUpperCase()}</span><button class="nm" data-pick="${n}">${esc(p.name)}</button>${lvOn ? `<button class="lv" data-lv="${n}" aria-label="Level">${p.kind === 'easy' ? 'Easy' : 'All grids'}</button>` : ''}<button class="ic" data-ren="${n}" aria-label="Rename">✎</button>${PR.list.length > 1 ? `<button class="ic" data-del="${n}" aria-label="Delete">✕</button>` : ''}</div>`).join('');
   $('profList').querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { switchProfile(PR.list[+b.dataset.pick].id); renderProfiles(); profChanged(); });
   $('profList').querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { const p = PR.list[+b.dataset.lv]; p.kind = p.kind === 'easy' ? 'full' : 'easy'; saveProfiles(); renderProfiles(); profChanged(); });
-  $('profList').querySelectorAll('[data-ren]').forEach(b => b.onclick = () => { const p = PR.list[+b.dataset.ren], n = prompt('Profile name', p.name); if (n && n.trim()) { p.name = n.trim().slice(0, 20); saveProfiles(); renderProfiles(); profChanged(); } });
-  $('profList').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const p = PR.list[+b.dataset.del]; if (!confirm('Delete ' + p.name + ' and all their saves?')) return; try { localStorage.removeItem('drawingram.save.' + p.id); } catch (e) {} PR.list.splice(+b.dataset.del, 1); if (PR.cur === p.id) switchProfile(PR.list[0].id); saveProfiles(); renderProfiles(); profChanged(); });
+  $('profList').querySelectorAll('[data-ren]').forEach(b => b.onclick = () => { const p = PR.list[+b.dataset.ren], n = prompt(tx('Profile name', 'Nom du profil'), p.name); if (n && n.trim()) { p.name = n.trim().slice(0, 20); saveProfiles(); renderProfiles(); profChanged(); } });
+  $('profList').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const p = PR.list[+b.dataset.del]; if (!confirm(tx('Delete ' + p.name + ' and all their saves?', 'Supprimer ' + p.name + ' et toutes ses sauvegardes ?'))) return; try { localStorage.removeItem('drawingram.save.' + p.id); } catch (e) {} PR.list.splice(+b.dataset.del, 1); if (PR.cur === p.id) switchProfile(PR.list[0].id); saveProfiles(); renderProfiles(); profChanged(); });
 }
-$('profAdd').onclick = () => { const n = prompt('New profile name'); if (!n || !n.trim()) return; const id = 'p' + Date.now().toString(36); PR.list.push({ id, name: n.trim().slice(0, 20), c: AV[PR.list.length % AV.length], kind: 'full' }); switchProfile(id); renderProfiles(); profChanged(); };
+$('profAdd').onclick = () => { const n = prompt(tx('New profile name', 'Nom du nouveau profil')); if (!n || !n.trim()) return; const id = 'p' + Date.now().toString(36); PR.list.push({ id, name: n.trim().slice(0, 20), c: AV[PR.list.length % AV.length], kind: 'full' }); switchProfile(id); renderProfiles(); profChanged(); };
 function profChanged() { if (GM && !hereGames().some(g => g.key === GM)) { goHub(); return; } applyTheme(); refresh(); }
 $('profClose').onclick = () => close('profOv');
 $('verBtn').onclick = () => { $('logBody').innerHTML = CHANGELOG.map(c => `<h3>${c.v}</h3><ul>${c.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`).join(''); open('logOv'); };
@@ -1114,9 +1115,9 @@ $('pMenu').onclick = () => { close('pauseOv'); leave(false); };
 // settings
 function openSettings() {
   $('oRepaint').checked = !!S.opts.repaint; $('oMist').checked = !!S.opts.mist; $('oZoom').checked = !!S.opts.zoom;
-  const inPlay = (!!G && !$('play').classList.contains('hide')) || playing(), dr = GM === 'draw', gm = game(); $('wipeSec').classList.toggle('hide', inPlay || !GM); $('setDraw').classList.toggle('hide', !dr); $('setTimes').classList.toggle('hide', !GM || !(dr || gm.times) || playing()); $('setApp').classList.toggle('hide', playing()); $('setBk').classList.toggle('hide', !!GM); $('setGame').innerHTML = ''; if (gm && gm.settings) gm.settings($('setGame')); // not while a grid is open: it would be saved again on leaving
-  $('wipeAll').classList.remove('gone'); $('wipeTxt').textContent = 'Slide to erase all ' + (gm ? gm.name : '') + ' progress of ' + curProf().name; slideTo(0);
-  open('setOv');
+  const inPlay = (!!G && !$('play').classList.contains('hide')) || playing(), dr = GM === 'draw', gm = game(); $('wipeSec').classList.toggle('hide', inPlay || !GM); $('setDraw').classList.toggle('hide', !dr); $('setTimes').classList.toggle('hide', !GM || !(dr || gm.times) || playing()); $('setApp').classList.toggle('hide', playing() || GM === 'ludo'); $('setBk').classList.toggle('hide', !!GM); $('setGame').innerHTML = ''; if (gm && gm.settings) gm.settings($('setGame')); // not while a grid is open: it would be saved again on leaving
+  $('wipeAll').classList.remove('gone'); $('wipeTxt').textContent = tx('Slide to erase all ' + (gm ? gm.name : '') + ' progress of ' + curProf().name, 'Glisse pour effacer la progression Ludo ' + deFr(curProf().name)); slideTo(0);
+  trLudo('setOv'); open('setOv');
 }
 // solving times as text (id, seconds, logic depth, size, colours), to paste to whoever tunes the difficulty: saves never leave the device otherwise
 function timesText() { if (GM !== 'draw') return game().name + ' ' + VER.v + ' · ' + curProf().name + ' · ' + game().times(); const rows = Object.entries(S.done).map(([id, d]) => { const P = puzzleById(id); return P ? [id, d.t, P.r || 0, P.W + 'x' + P.H, P.k, d.h || 0].join(',') : null; }).filter(Boolean); return 'Drawingram ' + VER.v + ' · ' + curProf().name + ' · id,seconds,depth,size,colors,hints\n' + rows.join('\n'); }
@@ -1129,7 +1130,7 @@ $('wipeKnob').onpointerdown = e => { slX = e.clientX - slAt; try { $('wipeKnob')
 $('wipeKnob').onpointermove = e => { if (slX != null) slideTo(e.clientX - slX); };
 $('wipeKnob').onpointerup = () => { if (slX == null) return; slX = null; if (slAt >= slMax() - 3) eraseAll(); else slideTo(0); };
 $('wipeKnob').onpointercancel = () => { slX = null; slideTo(0); };
-function eraseAll() { if (GM !== 'draw') { game().wipe(); flush(); slideTo(0); $('wipeAll').classList.add('gone'); $('wipeTxt').textContent = 'All ' + game().name + ' progress of ' + curProf().name + ' erased'; refresh(); return; } const ids = new Set([...Object.keys(S.done), ...Object.keys(S.cur)]); S.done = {}; S.cur = {}; flush(); ids.forEach(sync); slideTo(0); $('wipeAll').classList.add('gone'); $('wipeTxt').textContent = 'All progress of ' + curProf().name + ' erased'; refresh(); }
+function eraseAll() { if (GM !== 'draw') { game().wipe(); flush(); slideTo(0); $('wipeAll').classList.add('gone'); $('wipeTxt').textContent = tx('All ' + game().name + ' progress of ' + curProf().name + ' erased', 'Progression Ludo ' + deFr(curProf().name) + ' effacée'); refresh(); return; } const ids = new Set([...Object.keys(S.done), ...Object.keys(S.cur)]); S.done = {}; S.cur = {}; flush(); ids.forEach(sync); slideTo(0); $('wipeAll').classList.add('gone'); $('wipeTxt').textContent = 'All progress of ' + curProf().name + ' erased'; refresh(); }
 $('setClose').onclick = () => close('setOv');
 $('oRepaint').onchange = e => { S.opts.repaint = e.target.checked; save(); };
 $('oMist').onchange = e => { S.opts.mist = e.target.checked; save(); draw(); };

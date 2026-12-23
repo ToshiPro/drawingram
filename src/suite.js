@@ -18,10 +18,15 @@ const THEMES = [
 const TH = () => THEMES[S.opts.theme] || THEMES[1];
 function applyTheme() { const t = TH(), st = document.body.style, on = !!GM && GM !== 'draw'; // the names overlap those of the nonogram pages (--card, --mut), so they only exist while a themed game is open
   const V = { tbg: t.bg }; for (const k of ['ink', 'mut', 'hair', 'pop', 'onac', 'card', 'key', 'ac', 'dig']) V[k] = t[k]; for (const k in V) on ? st.setProperty('--' + k, V[k]) : st.removeProperty('--' + k); document.body.classList.toggle('th', on); document.body.classList.toggle('lightth', on && !t.dark); if (on) { setBar(t.a, t.b); document.documentElement.style.colorScheme = t.dark ? 'dark' : 'light'; } else document.documentElement.style.colorScheme = 'dark'; }
-function openThemes() { const paint = () => { $('ths').innerHTML = THEMES.map((t, i) => `<button data-i="${i}" class="${t === TH() ? 'on' : ''}" style="background:${t.bg};color:${t.ink}">${t.name}</button>`).join(''); $('ths').querySelectorAll('button').forEach(b => b.onclick = () => { S.opts.theme = +b.dataset.i; save(); applyTheme(); paint(); const g = game(); if (g && g.layout) g.layout(); if (!$('ghome').classList.contains('hide') || !$('glist').classList.contains('hide')) refresh(); }); }; paint(); open('themeOv'); }
+function openThemes() { const paint = () => { $('ths').innerHTML = THEMES.map((t, i) => `<button data-i="${i}" class="${t === TH() ? 'on' : ''}" style="background:${t.bg};color:${t.ink}">${tx(t.name, FRTH[i])}</button>`).join(''); $('ths').querySelectorAll('button').forEach(b => b.onclick = () => { S.opts.theme = +b.dataset.i; save(); applyTheme(); paint(); const g = game(); if (g && g.layout) g.layout(); if (!$('ghome').classList.contains('hide') || !$('glist').classList.contains('hide')) refresh(); }); }; paint(); open('themeOv'); }
 $('themeOv').onclick = e => { if (e.target === $('themeOv')) close('themeOv'); };
 const hereGames = () => GAMES.filter(g => !g.only || g.only()); // a game can be reserved to a profile (only)
 const game = () => GAMES.find(g => g.key === GM);
+// ---- French for Ludo: the static words of the shared dialogs, swapped when they open. tx(en, fr) does the same for text made in code
+const deFr = n => (/^[aeiouyhàâéèêëîïôöûüœæ]/i.test(n) ? 'd\'' : 'de ') + n;
+const tx = (en, fr) => GM === 'ludo' ? fr : en;
+const FRW = { 'Settings': 'Réglages', 'Progress': 'Progression', 'Done': 'OK', 'Who\'s playing?': 'Qui joue\u00a0?', 'Add profile': 'Ajouter un profil' }, FRTH = ['Papier', 'Ciel', 'Menthe', 'Fleurs', 'Lavande', 'Aube', 'Lagune', 'Crépuscule', 'Forêt', 'Ardoise', 'Nuit', 'Noir'];
+function trLudo(...ids) { for (const id of ids) { const w = document.createTreeWalker($(id), NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) { const t = (n.en ?? n.nodeValue).trim(); if (FRW[t]) { n.en = t; n.nodeValue = tx(t, FRW[t]); } } } }
 const vis = id => !$(id).classList.contains('hide');
 // ---- profile chip, same on every page
 const chipHTML = () => { const p = curProf(); return `<span class="av" style="background:${p.c}">${esc(p.name[0] || '?').toUpperCase()}</span>${esc(p.name)}`; };

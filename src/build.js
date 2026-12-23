@@ -20,6 +20,7 @@ const html = T('game3.tpl.html').replace('<!--SUITE-->', () => T('suite.html') +
   .replace('/*CHANGELOG*/', () => JSON.stringify(CL)).replace('/*VER*/', () => JSON.stringify(VER))
   .replace('<!--PWA-->', '<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">')
   .replace('/*SW*/', "initUpdate(); if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});");
+for (const m of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) if (!/json/.test(m[1])) new (require('vm').Script)(m[2], { filename: 'index.html script' }); // a syntax error stops the build: one would leave the whole app dead
 fs.writeFileSync(path.join(ROOT, 'index.html'), html);
 fs.writeFileSync(path.join(ROOT, 'sw.js'), fs.readFileSync(S('sw.tpl.js'), 'utf8').replace(/const C = 'drawingram-[^']*';/, `const C = 'drawingram-${VER.b}';`));
 fs.writeFileSync(path.join(ROOT, 'version.json'), JSON.stringify(VER));
