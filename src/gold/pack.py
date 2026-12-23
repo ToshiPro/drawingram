@@ -8,12 +8,15 @@ def pack(w, target):
         k = np.ones((3, 3), np.uint8); wide = cv2.morphologyEx(free, cv2.MORPH_OPEN, k) # cracks narrower than 3 pixels become wall: no pixel can hide where balls hardly ever go
         n, lab = cv2.connectedComponents(wide, connectivity=4, ltype=cv2.CV_32S); main = lab == lab[S // 2, S // 2]
         wall = ink | ((free == 1) & (wide == 0)); wall |= ~inside & (d2 <= (R + 5) ** 2); void = (wide == 1) & ~main # closed shapes: left empty, never counted
-        start = d2 <= 34 ** 2; cnt = int((main & ~start).sum())
+        c0 = S // 2; start = np.zeros((S, S), bool); start[c0 - 1:c0 + 2, c0 - 1:c0 + 2] = True # nine pixels open at the start, never counted
+        cnt = int((main & ~start).sum())
         if cnt >= target: break
         R += max(1, int((target - cnt) / (2.1 * math.pi * R)))
-    dig = main & ~start; extra = cnt - target; ys, xs = np.nonzero(dig & (d2 < 120 ** 2)); o = np.argsort(d2[ys, xs], kind='stable')[:extra]; dig[ys[o], xs[o]] = False # the start clearing takes the surplus
-    assert dig.sum() == target and d2[ys[o], xs[o]].max() < 76 ** 2, (extra,)
-    n, lab = cv2.connectedComponents((main).astype(np.uint8), connectivity=4); assert n == 2 and not (dig & ~main).any() # every breakable pixel is linked to the start, side to side
+    dig = main & ~start; extra = cnt - target; ys, xs = np.nonzero(dig & (d2 > (R - 40) ** 2)); o = np.argsort(-d2[ys, xs], kind='stable'); assert len(o) > extra
+    cut = o[:extra]; dig[ys[cut], xs[cut]] = False; wall[ys[cut], xs[cut]] = True # the surplus thickens the outer wall
+    assert start[c0, c0] and not wall[c0 - 1:c0 + 2, c0 - 1:c0 + 2].any()
+    n, lab = cv2.connectedComponents((dig | start).astype(np.uint8), connectivity=4, ltype=cv2.CV_32S); lost = dig & (lab != lab[c0, c0]); assert not lost.any(), int(lost.sum()) # every breakable pixel is linked to the start, side to side
+    assert dig.sum() == target
     raw = np.packbits(wall, bitorder='little').tobytes() + np.packbits(dig, bitorder='little').tobytes()
     z = zlib.compressobj(9, zlib.DEFLATED, -15); z = z.compress(raw) + z.flush(); open('../../gold/w%d.bin' % w, 'wb').write(z)
     print('world %d: R %d, S %d, breakable %d, wall %d, closed %d, file %d KB' % (w, R, S, dig.sum(), wall.sum(), void.sum(), len(z) // 1024)); return s, wall, dig

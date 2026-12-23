@@ -4,13 +4,13 @@ pi, sin, cos = math.pi, math.sin, math.cos
 class Sheet:
     def __init__(s, R, pad=8):
         s.R = R; s.S = (2 * R + 2 * pad + 7) // 8 * 8; s.surf = cairo.ImageSurface(cairo.FORMAT_A8, s.S, s.S); c = s.c = cairo.Context(s.surf)
-        c.translate(s.S / 2, s.S / 2); c.set_antialias(cairo.ANTIALIAS_GRAY); c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_line_join(cairo.LINE_JOIN_ROUND); s.w = 3.4
+        c.translate(s.S / 2, s.S / 2); c.set_antialias(cairo.ANTIALIAS_GRAY); c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_line_join(cairo.LINE_JOIN_ROUND); s.w = 2.3; s.wk = .68
     def at(s, x, y, k=1, rot=0, flip=False):
         class A:
             def __enter__(a): s.c.save(); s.c.translate(x, y); s.c.rotate(rot); s.c.scale(-k if flip else k, k); s.kk = getattr(s, 'kk', 1) * k; a.old = k; return s
             def __exit__(a, *e): s.c.restore(); s.kk /= a.old
         return A()
-    def lw(s, w): s.c.set_line_width((w or s.w) / getattr(s, 'kk', 1))
+    def lw(s, w): s.c.set_line_width(max(1.9, w * s.wk if w else s.w) / getattr(s, 'kk', 1)) # lines about 2 pixels thick, as thin as a wall can be without gaps
     def ink(s, w=None): s.lw(w); s.c.stroke()
     def line(s, pts, w=None, close=False):
         s.c.new_path(); s.c.move_to(*pts[0]); [s.c.line_to(*p) for p in pts[1:]]

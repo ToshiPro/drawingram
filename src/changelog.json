@@ -1,5 +1,14 @@
 [
  {
+  "v": "0.25",
+  "notes": [
+   "Golden Pixel, rebuilt closer to 10 Million Pixels: a world opens on nine open pixels, you see three layers of pixels around what is open, and each value of health has its own colour.",
+   "Purple and light blue pixels are single pixels that glow in the dark from far away.",
+   "New play screen: ball squares on the left, pixel font, and an upgrade tree on a grid.",
+   "Closer view, smoother slow balls, new pacing. Worlds started before this version start again."
+  ]
+ },
+ {
   "v": "0.24.4",
   "notes": [
    "iPhone: the games page scrolls all the way to the last card and no longer springs back.",
