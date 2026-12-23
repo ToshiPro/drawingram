@@ -1,5 +1,11 @@
 [
  {
+  "v": "0.24.3",
+  "notes": [
+   "App icon: the dark grey controller with coloured buttons."
+  ]
+ },
+ {
   "v": "0.24.2",
   "notes": [
    "New app icon: a controller on a dark background. To get it, copy a backup, add the app to the Home Screen again, then restore the backup in it."
