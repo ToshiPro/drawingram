@@ -1,5 +1,15 @@
 [
  {
+  "v": "0.18",
+  "notes": [
+   "The app now opens on a game selection page. Every game has its own home page with the profile switch, and the button at the lower right goes back to the selection.",
+   "New game: Color Sort. 60 levels in five packs (Classic, Padlocks, Tall and short, Both, Expert), all fully visible, all solvable, each with its fewest possible pours to match. Tap a tube then another, or drag. Unlimited undo, stacked checkpoints, and \"Solvable?\", which tells if you are at a dead end and takes you back before the losing pour.",
+   "12 themes for the newer games, from light to dark: palette button. Each profile keeps its own.",
+   "Settings on the selection page: copy a backup of all saves, and restore it.",
+   "New app icon. An installed icon only changes when the app is added to the Home Screen again: copy a backup first, because removing the old icon can erase its saves."
+  ]
+ },
+ {
   "v": "0.17.1",
   "notes": [
    "Rejecting a guess: the first cell of the rejected guess is now impossible to miss. The board dims around it for a moment, rings spread out from it and it beats for two seconds.",

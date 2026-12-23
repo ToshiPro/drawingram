@@ -1,0 +1,8 @@
+// Checks tubes.json with the app's engine: stored shortest solutions, no level solved at the start, and how fast "still solvable?" answers from random positions.
+const TB = require('./engine.js'), packs = require('../tubes.json'); let bad = 0, worst = 0, unk = 0, q = 0, dead = 0, slow = 0; const seen = new Set();
+for (const p of packs) for (const [i, d] of p.items.entries()) { const L = TB.level(d); let s = L.t; if (seen.has(d.t)) { bad++; console.log('duplicate', p.key, i); } seen.add(d.t);
+  if (d.sol.length !== 2 * d.best) { bad++; console.log('length', p.key, i); }
+  for (let g = 0; g < d.best; g++) { const a = parseInt(d.sol[2 * g], 16), b = parseInt(d.sol[2 * g + 1], 16), n = TB.can(L, s, a, b); if (!n || TB.won(L, s)) { bad++; console.log('illegal', p.key, i, g); break; } s = TB.pour(s, a, b, n); } if (!TB.won(L, s)) { bad++; console.log('not solved', p.key, i); }
+  if (process.argv[2]) for (let r = 0; r < +process.argv[2]; r++) { s = L.t; for (let g = 0; g < 4 + Math.random() * 26; g++) { const m = TB.moves(L, s); if (!m.length) break; const good = m.filter(x => s[x[1]]), x = (good.length && Math.random() < .8 ? good : m); const y = x[Math.floor(Math.random() * x.length)]; s = TB.pour(s, y[0], y[1], y[2]); }
+    const t0 = Date.now(), R = TB.solve(L, s), dt = Date.now() - t0; q++; if (R.ok === null) unk++; if (R.ok === false) dead++; if (dt > 400) slow++; if (dt > worst) { worst = dt; } } }
+console.log('levels', packs.reduce((a, p) => a + p.items.length, 0), 'problems', bad, q ? `| ${q} positions, ${dead} lost, ${unk} undecided, slowest ${worst} ms, ${slow} over 400 ms` : ''); process.exit(bad ? 1 : 0);

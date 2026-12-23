@@ -59,6 +59,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 /* back: lower right on every selection screen, where the original has it */
 #list{padding-bottom:calc(max(52px,83 * var(--mu)) + 60px + env(safe-area-inset-bottom))}
 #list.wall{padding-bottom:0}
+#home{padding-bottom:calc(max(52px,83 * var(--mu)) + 60px + env(safe-area-inset-bottom))}
 .rback{position:fixed;z-index:6;right:max(16px,calc(39 * var(--mu)));bottom:calc(max(16px,40 * var(--mu)) + env(safe-area-inset-bottom));width:max(52px,calc(83 * var(--mu)));height:max(52px,calc(83 * var(--mu)));border-radius:26%;background:#2E2E2E;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.35),0 8px 18px rgba(0,0,0,.4)}
 .rback:active{transform:translateY(2px)}
 .rback svg{width:58%;height:58%;fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
@@ -168,6 +169,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
     <div class="modes" id="modes"></div>
     <div class="stats" id="stats"></div>
   </div>
+  <button class="rback" data-act="hub" aria-label="Game selection"><svg viewBox="0 0 24 24"><path d="M8 6h7.5a4.5 4.5 0 0 1 0 9H6M10 11l-4 4 4 4"/></svg></button>
 </div>
 <div id="list" class="screen menu hide">
   <div class="mhead"><h1 id="listTitle"></h1></div>
@@ -267,21 +269,25 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </div></div>
 <div id="setOv" class="ov hide"><div class="dlg">
   <h2>Settings</h2>
-  <div class="sec">Play</div>
+  <div id="setDraw"><div class="sec">Play</div>
   <label>Repaint a tile already colored<input type="checkbox" id="oRepaint"></label>
   <label>Show mistakes<input type="checkbox" id="oMist"></label>
-  <label>Allow pinch zoom<input type="checkbox" id="oZoom"></label>
-  <div class="sec">Solving times</div>
-  <button class="big" id="copyTimes" style="font-size:17px;min-height:50px">Copy my solving times</button>
+  <label>Allow pinch zoom<input type="checkbox" id="oZoom"></label></div>
+  <div id="setGame"></div>
+  <div id="setTimes"><div class="sec">Solving times</div>
+  <button class="big" id="copyTimes" style="font-size:17px;min-height:50px">Copy my solving times</button></div>
   <div id="wipeSec"><div class="sec">Progress</div>
   <div class="slide" id="wipeAll"><div class="sfill"></div><span id="wipeTxt"></span><div class="sknob" id="wipeKnob"><svg viewBox="0 0 24 24"><path d="M6 6l6 6-6 6M13 6l6 6-6 6"/></svg></div></div></div>
+  <div id="setBk"><div class="sec">Saves, all games and profiles</div>
+  <div class="vrow" style="margin-top:0"><button class="ver" id="bkCopy" style="background:#3A3B43">Copy a backup of all saves</button><button class="ver" id="bkPaste" style="background:#3A3B43">Restore a backup</button></div></div>
   <div class="sec">App</div>
   <div class="vrow" style="margin-top:0"><button class="ver" id="verBtn" style="background:#3A3B43"></button><button class="ver hide" id="updBtn" style="background:#3A3B43">↻ Check for update</button></div>
   <div class="btns"><button class="pri" id="setClose">Done</button></div>
 </div></div>
+<div id="bkOv" class="ov hide" style="z-index:11"><div class="dlg"><h2>Restore a backup</h2><div class="note">Paste the text made by "Copy a backup of all saves". It replaces every save on this device.</div><textarea id="bkTxt" rows="5" style="width:100%;border:0;border-radius:12px;padding:12px;font:14px monospace;background:#fff;color:#222;-webkit-user-select:text;user-select:text"></textarea><div class="note" id="bkMsg"></div><div class="btns"><button id="bkCancel">Cancel</button><button class="pri" id="bkGo">Restore</button></div></div></div>
 <div id="profOv" class="ov hide"><div class="dlg">
-  <h2>Who's painting?</h2>
-  <div class="note" style="font-size:14px">Tap the level to switch a profile between Easy (small paintings only, 2 to 4 colors) and All grids.</div>
+  <h2>Who's playing?</h2>
+  <div class="note" id="profNote" style="font-size:14px">Tap the level to switch a profile between Easy (small paintings only, 2 to 4 colors) and All grids.</div>
   <div id="profList" style="display:grid;gap:8px"></div>
   <div class="btns"><button id="profAdd">Add profile</button><button class="pri" id="profClose">Done</button></div>
 </div></div>
@@ -306,6 +312,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <div class="stat"><div><b id="wTime"></b>time</div><div><b id="wDepth"></b>logic depth</div><div id="wHintBox"><b id="wHints"></b>hints</div></div>
 </div><button class="rback okr" id="wBack" aria-label="Done"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
 
+<!--SUITE-->
 <script id="core">/*CORE*/</script>
 <script id="dataPacks" type="application/json">/*PACKS*/</script>
 <script id="dataPaint" type="application/json">/*PAINTINGS*/</script>
@@ -339,13 +346,15 @@ function loadProfiles() {
   return p;
 }
 const PR = loadProfiles();
-const saveProfiles = () => { try { localStorage.setItem(PKEY, JSON.stringify(PR)); } catch (e) {} };
+let NOSAVE = false; // set while a backup is being restored: nothing may write over it
+const saveProfiles = () => { if (NOSAVE) return; try { localStorage.setItem(PKEY, JSON.stringify(PR)); } catch (e) {} };
 const curProf = () => PR.list.find(x => x.id === PR.cur), easy = () => curProf().kind === 'easy';
 const skey = () => 'drawingram.save.' + PR.cur;
 function load() { const d = { done: {}, cur: {}, opts: {} }; try { return Object.assign(d, JSON.parse(localStorage.getItem(skey()) || '{}')); } catch (e) { return d; } }
 // 0.10: every painting and fresco section was rebuilt, so saves of the old versions are dropped once per profile (logic grids keep theirs)
 const VOID = /^(p\d+|f\d+-\d+)$/, GONE = /^L-(10|15|20)m-\d+$/, GONE2 = /^L-15d-\d+$/, GONE3 = /^LAB-\d+$/; // 0.10.3: the mystery packs were removed, their saves go with them; 0.11: the duotone pack too
-function normOpts() { S.opts.bg ??= 2; S.opts.font = DEF_FONT; if (!S.opts.c10) { for (const o of [S.done, S.cur]) for (const id of Object.keys(o)) if (VOID.test(id)) delete o[id]; S.opts.c10 = 1; try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} }
+function normOpts() { S.sort = Object.assign({ done: {}, cur: {} }, S.sort); S.sud = Object.assign({ done: {}, cur: {} }, S.sud); S.opts.bg ??= 2; // the newer games keep their saves beside the grids', never among them
+  S.opts.font = DEF_FONT; if (!S.opts.c10) { for (const o of [S.done, S.cur]) for (const id of Object.keys(o)) if (VOID.test(id)) delete o[id]; S.opts.c10 = 1; try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} }
   if (!S.opts.m103) { for (const o of [S.done, S.cur]) for (const id of Object.keys(o)) if (GONE.test(id)) delete o[id]; S.opts.m103 = 1; try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} }
   if (!S.opts.d11) { for (const o of [S.done, S.cur]) for (const id of Object.keys(o)) if (GONE2.test(id)) delete o[id]; S.opts.d11 = 1; try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} }
   if (!S.opts.l111) { for (const o of [S.done, S.cur]) for (const id of Object.keys(o)) if (GONE3.test(id)) delete o[id]; S.opts.l111 = 1; try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} } // 0.11.1: Solver test removed
@@ -353,8 +362,8 @@ function normOpts() { S.opts.bg ??= 2; S.opts.font = DEF_FONT; if (!S.opts.c10) 
   if (!S.opts.g151) { for (const o of [S.done, S.cur]) for (const id of Object.keys(o)) if (/^L-20s-\d+$/.test(id)) delete o[id]; S.opts.g151 = 1; try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} } // 0.15.1: the 20×25 pack removed too; 15×20 is the largest size
   if (!S.opts.w121) { for (const o of [S.done, S.cur]) for (const id of Object.keys(o)) { const m = /^f(\d+)-\d+$/.exec(id); if (m && +m[1] >= 142 && +m[1] <= 181) delete o[id]; } S.opts.w121 = 1; try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} } } // 0.12.1: the 40 classic frescoes of 0.12 were redrawn
 let S = load(); normOpts();
-let saveT = 0; function save() { clearTimeout(saveT); const k = skey(), data = JSON.stringify(S); saveT = setTimeout(() => { try { localStorage.setItem(k, data); } catch (e) {} }, 200); }
-function flush() { clearTimeout(saveT); try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} }
+let saveT = 0; function save() { if (NOSAVE) return; clearTimeout(saveT); const k = skey(), data = JSON.stringify(S); saveT = setTimeout(() => { try { localStorage.setItem(k, data); } catch (e) {} }, 200); }
+function flush() { if (NOSAVE) return; clearTimeout(saveT); try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} }
 let DB = null, UID = null; const syncT = {};
 const dbPath = () => 'data/users/' + UID + '/progress';
 function sync(id) { if (!DB) return; const k = PR.cur + '__' + id; clearTimeout(syncT[k]); syncT[k] = setTimeout(() => { try { DB.doc(dbPath() + '/' + k).set({ done: S.done[id] || null, cur: S.cur[id] || null, u: Date.now() }).catch(() => {}); } catch (e) {} }, 2500); }
@@ -368,7 +377,7 @@ const fmt = s => { s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.f
 const parseHidden = h => h ? h.split(',').map(s => s.split('.').map(Number)) : [];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 function setBar(c, under) { $('themeMeta').setAttribute('content', c); document.documentElement.style.background = under || c; document.body.style.background = under || c; } // under: what shows beneath the bottom bar if the page ends short
-function show(id) { for (const s of ['home', 'list', 'play']) $(s).classList.toggle('hide', s !== id); if (id !== 'play') setBar(MENU_BG); }
+function show(id) { for (const s of ['home', 'list', 'play', 'hub', 'ghome', 'glist', 'sort', 'sud', 'merge']) if ($(s)) $(s).classList.toggle('hide', s !== id); if (id !== 'play') setBar(MENU_BG); }
 const open = id => $(id).classList.remove('hide'), close = id => $(id).classList.add('hide');
 const FONT = () => FONTS[S.opts.font] || FONTS[0];
 const fontStr = px => `${FONT()[1]} ${Math.round(px)}px "${FONT()[0]}",system-ui,sans-serif`;
@@ -435,7 +444,7 @@ function applyFocus() {
 }
 function openList(title, fn, wall) { $('listTitle').textContent = title; listView = fn; $('list').classList.toggle('wall', !!wall); show('list'); $('list').scrollTop = 0; fn(); bars($('listBody')); applyFocus(); }
 $('list').querySelector('[data-back]').onclick = () => { const f = backStack.pop(); if (f) f(); else goHome(); };
-function refresh() { if (!$('home').classList.contains('hide')) renderHome(); else if (!$('list').classList.contains('hide') && listView) { const y = $('list').scrollTop, xs = [...$('listBody').querySelectorAll('.track')].map(t => t.scrollLeft); listView(); bars($('listBody')); $('list').scrollTop = y; $('listBody').querySelectorAll('.track').forEach((t, i) => t.scrollLeft = xs[i] || 0); } }
+function refresh() { if (GM !== 'draw') { suiteRefresh(); return; } if (!$('home').classList.contains('hide')) renderHome(); else if (!$('list').classList.contains('hide') && listView) { const y = $('list').scrollTop, xs = [...$('listBody').querySelectorAll('.track')].map(t => t.scrollLeft); listView(); bars($('listBody')); $('list').scrollTop = y; $('listBody').querySelectorAll('.track').forEach((t, i) => t.scrollLeft = xs[i] || 0); } }
 
 // ---------- HOME ----------
 function goHome() { backStack = []; listView = null; show('home'); renderHome(); }
@@ -446,6 +455,7 @@ function mosaic(cv, seed, pal, h) {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let b = null, bd = 1e9; for (const s of seeds) { const dd = (s[0] - x) ** 2 + (s[1] - y) ** 2 * 1.4; if (dd < bd) { bd = dd; b = s; } } c.fillStyle = b[2]; c.fillRect(x * cs, y * cs, cs - 1, cs - 1); }
 }
 function renderHome() {
+  placeBanner($('home').firstElementChild, $('cont'));
   const L = 'Drawingram', lc = ['#E8433F', '#F2B33D', '#3FA65A', '#3D63C8', '#F4B9C9', '#E8433F', '#F2B33D', '#3FA65A', '#3D63C8', '#F4B9C9'];
   $('logo').innerHTML = [...L].map((ch, i) => `<span style="color:${lc[i]}">${ch}</span>`).join('');
   $('pix').innerHTML = ['#E8433F', '#3D63C8', '#7FC8E8', '#F4B9C9', '#F2B33D', '#3FA65A'].map(c => `<i style="background:${c}"></i>`).join(''); // no black: it disappears on the dark page
@@ -493,13 +503,15 @@ $('contOv').onclick = e => { if (e.target === $('contOv')) close('contOv'); };
 $('profBtn').onclick = () => { renderProfiles(); open('profOv'); };
 $('gearBtn').onclick = openSettings;
 function renderProfiles() {
-  $('profList').innerHTML = PR.list.map((p, n) => `<div class="prow${p.id === PR.cur ? ' on' : ''}"><span class="av" style="background:${p.c}">${esc(p.name[0] || '?').toUpperCase()}</span><button class="nm" data-pick="${n}">${esc(p.name)}</button><button class="lv" data-lv="${n}" aria-label="Level">${p.kind === 'easy' ? 'Easy' : 'All grids'}</button><button class="ic" data-ren="${n}" aria-label="Rename">✎</button>${PR.list.length > 1 ? `<button class="ic" data-del="${n}" aria-label="Delete">✕</button>` : ''}</div>`).join('');
-  $('profList').querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { switchProfile(PR.list[+b.dataset.pick].id); renderProfiles(); renderHome(); });
-  $('profList').querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { const p = PR.list[+b.dataset.lv]; p.kind = p.kind === 'easy' ? 'full' : 'easy'; saveProfiles(); renderProfiles(); renderHome(); });
-  $('profList').querySelectorAll('[data-ren]').forEach(b => b.onclick = () => { const p = PR.list[+b.dataset.ren], n = prompt('Profile name', p.name); if (n && n.trim()) { p.name = n.trim().slice(0, 20); saveProfiles(); renderProfiles(); renderHome(); } });
-  $('profList').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const p = PR.list[+b.dataset.del]; if (!confirm('Delete ' + p.name + ' and all their saves?')) return; try { localStorage.removeItem('drawingram.save.' + p.id); } catch (e) {} PR.list.splice(+b.dataset.del, 1); if (PR.cur === p.id) switchProfile(PR.list[0].id); saveProfiles(); renderProfiles(); renderHome(); });
+  const lvOn = GM === 'draw'; $('profNote').classList.toggle('hide', !lvOn); // the level only concerns the nonograms
+  $('profList').innerHTML = PR.list.map((p, n) => `<div class="prow${p.id === PR.cur ? ' on' : ''}"><span class="av" style="background:${p.c}">${esc(p.name[0] || '?').toUpperCase()}</span><button class="nm" data-pick="${n}">${esc(p.name)}</button>${lvOn ? `<button class="lv" data-lv="${n}" aria-label="Level">${p.kind === 'easy' ? 'Easy' : 'All grids'}</button>` : ''}<button class="ic" data-ren="${n}" aria-label="Rename">✎</button>${PR.list.length > 1 ? `<button class="ic" data-del="${n}" aria-label="Delete">✕</button>` : ''}</div>`).join('');
+  $('profList').querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { switchProfile(PR.list[+b.dataset.pick].id); renderProfiles(); profChanged(); });
+  $('profList').querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { const p = PR.list[+b.dataset.lv]; p.kind = p.kind === 'easy' ? 'full' : 'easy'; saveProfiles(); renderProfiles(); profChanged(); });
+  $('profList').querySelectorAll('[data-ren]').forEach(b => b.onclick = () => { const p = PR.list[+b.dataset.ren], n = prompt('Profile name', p.name); if (n && n.trim()) { p.name = n.trim().slice(0, 20); saveProfiles(); renderProfiles(); profChanged(); } });
+  $('profList').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const p = PR.list[+b.dataset.del]; if (!confirm('Delete ' + p.name + ' and all their saves?')) return; try { localStorage.removeItem('drawingram.save.' + p.id); } catch (e) {} PR.list.splice(+b.dataset.del, 1); if (PR.cur === p.id) switchProfile(PR.list[0].id); saveProfiles(); renderProfiles(); profChanged(); });
 }
-$('profAdd').onclick = () => { const n = prompt('New profile name'); if (!n || !n.trim()) return; const id = 'p' + Date.now().toString(36); PR.list.push({ id, name: n.trim().slice(0, 20), c: AV[PR.list.length % AV.length], kind: 'full' }); switchProfile(id); renderProfiles(); renderHome(); };
+$('profAdd').onclick = () => { const n = prompt('New profile name'); if (!n || !n.trim()) return; const id = 'p' + Date.now().toString(36); PR.list.push({ id, name: n.trim().slice(0, 20), c: AV[PR.list.length % AV.length], kind: 'full' }); switchProfile(id); renderProfiles(); profChanged(); };
+function profChanged() { applyTheme(); refresh(); }
 $('profClose').onclick = () => close('profOv');
 $('verBtn').onclick = () => { $('logBody').innerHTML = CHANGELOG.map(c => `<h3>${c.v}</h3><ul>${c.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`).join(''); open('logOv'); };
 $('logClose').onclick = () => close('logOv');
@@ -716,7 +728,7 @@ function hypLv(i, v) { const st = G.hyp.steps; for (let l = st.length - 1; l >= 
 function hypFirst(h, lv) { let f = -1; for (const [i, q] of h.seq) if (h.base[i] < 0 && G.B[i] >= 0 && (!lv || hypLv(i, G.B[i]) === lv) && (f < 0 || q < h.seq.get(f))) f = i; return f; } // earliest tested cell of a guess that is still on the board
 function hypPush() { G.hyp.steps.push({ base: Int8Array.from(G.B), undoLen: G.undo.length, seq: new Map(), n: 0 }); }
 function boardStr() { const b = G.hyp ? G.hyp.steps[0].base : G.B; let s = ''; for (const v of b) s += v < 0 ? '.' : v; return s; }
-function persist() { if (!G || G.won) return; if (boardStr().replace(/\./g, '') === '' && !S.cur[G.P.id]) return; S.cur[G.P.id] = { b: boardStr(), t: G.t, rb: G.rbUsed, h: G.hints, u: Date.now() }; save(); sync(G.P.id); }
+function persist() { if (NOSAVE) return; suitePersist(); if (!G || G.won) return; if (boardStr().replace(/\./g, '') === '' && !S.cur[G.P.id]) return; S.cur[G.P.id] = { b: boardStr(), t: G.t, rb: G.rbUsed, h: G.hints, u: Date.now() }; save(); sync(G.P.id); }
 function leave(focusNext) {
   persist(); const P = G && G.P, f = P && P.from; let nx = null;
   if (P) { nx = focusNext && !(f && f.t === 'paint') ? nextOf(f) : P; } // a finished painting: back on its own frame, to look at it before moving on (0.15.2)
@@ -1101,13 +1113,13 @@ $('pMenu').onclick = () => { close('pauseOv'); leave(false); };
 // settings
 function openSettings() {
   $('oRepaint').checked = !!S.opts.repaint; $('oMist').checked = !!S.opts.mist; $('oZoom').checked = !!S.opts.zoom;
-  const game = !!G && !$('play').classList.contains('hide'); $('wipeSec').classList.toggle('hide', game); // not while a grid is open: it would be saved again on leaving
-  $('wipeAll').classList.remove('gone'); $('wipeTxt').textContent = 'Slide to erase all progress of ' + curProf().name; slideTo(0);
+  const inPlay = (!!G && !$('play').classList.contains('hide')) || playing(), dr = GM === 'draw', gm = game(); $('wipeSec').classList.toggle('hide', inPlay || !GM); $('setDraw').classList.toggle('hide', !dr); $('setTimes').classList.toggle('hide', !GM || !(dr || gm.times)); $('setBk').classList.toggle('hide', !!GM); $('setGame').innerHTML = ''; if (gm && gm.settings) gm.settings($('setGame')); // not while a grid is open: it would be saved again on leaving
+  $('wipeAll').classList.remove('gone'); $('wipeTxt').textContent = 'Slide to erase all ' + (gm ? gm.name : '') + ' progress of ' + curProf().name; slideTo(0);
   open('setOv');
 }
 // solving times as text (id, seconds, logic depth, size, colours), to paste to whoever tunes the difficulty: saves never leave the device otherwise
-function timesText() { const rows = Object.entries(S.done).map(([id, d]) => { const P = puzzleById(id); return P ? [id, d.t, P.r || 0, P.W + 'x' + P.H, P.k, d.h || 0].join(',') : null; }).filter(Boolean); return 'Drawingram ' + VER.v + ' · ' + curProf().name + ' · id,seconds,depth,size,colors,hints\n' + rows.join('\n'); }
-$('copyTimes').onclick = async () => { const b = $('copyTimes'), t = timesText(); let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (e) { try { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (x) {} } b.textContent = ok ? 'Copied: ' + Object.keys(S.done).length + ' grids. Paste it in a message' : 'Copy failed'; setTimeout(() => { b.textContent = 'Copy my solving times'; }, 4000); };
+function timesText() { if (GM !== 'draw') return game().name + ' ' + VER.v + ' · ' + curProf().name + ' · ' + game().times(); const rows = Object.entries(S.done).map(([id, d]) => { const P = puzzleById(id); return P ? [id, d.t, P.r || 0, P.W + 'x' + P.H, P.k, d.h || 0].join(',') : null; }).filter(Boolean); return 'Drawingram ' + VER.v + ' · ' + curProf().name + ' · id,seconds,depth,size,colors,hints\n' + rows.join('\n'); }
+$('copyTimes').onclick = async () => { const b = $('copyTimes'), t = timesText(); let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (e) { try { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (x) {} } b.textContent = ok ? 'Copied. Paste it in a message' : 'Copy failed'; setTimeout(() => { b.textContent = 'Copy my solving times'; }, 4000); };
 // "erase all progress" is a slider: the knob has to be dragged to the end, a tap or a short drag does nothing
 let slX = null, slAt = 0;
 const slMax = () => $('wipeAll').clientWidth - 60;
@@ -1116,7 +1128,7 @@ $('wipeKnob').onpointerdown = e => { slX = e.clientX - slAt; try { $('wipeKnob')
 $('wipeKnob').onpointermove = e => { if (slX != null) slideTo(e.clientX - slX); };
 $('wipeKnob').onpointerup = () => { if (slX == null) return; slX = null; if (slAt >= slMax() - 3) eraseAll(); else slideTo(0); };
 $('wipeKnob').onpointercancel = () => { slX = null; slideTo(0); };
-function eraseAll() { const ids = new Set([...Object.keys(S.done), ...Object.keys(S.cur)]); S.done = {}; S.cur = {}; flush(); ids.forEach(sync); slideTo(0); $('wipeAll').classList.add('gone'); $('wipeTxt').textContent = 'All progress of ' + curProf().name + ' erased'; refresh(); }
+function eraseAll() { if (GM !== 'draw') { game().wipe(); flush(); slideTo(0); $('wipeAll').classList.add('gone'); $('wipeTxt').textContent = 'All ' + game().name + ' progress of ' + curProf().name + ' erased'; refresh(); return; } const ids = new Set([...Object.keys(S.done), ...Object.keys(S.cur)]); S.done = {}; S.cur = {}; flush(); ids.forEach(sync); slideTo(0); $('wipeAll').classList.add('gone'); $('wipeTxt').textContent = 'All progress of ' + curProf().name + ' erased'; refresh(); }
 $('setClose').onclick = () => close('setOv');
 $('oRepaint').onchange = e => { S.opts.repaint = e.target.checked; save(); };
 $('oMist').onchange = e => { S.opts.mist = e.target.checked; save(); draw(); };
@@ -1143,11 +1155,13 @@ function nextOf(f) { // next logical puzzle, never started automatically
 }
 $('wBack').onclick = () => { close('winOv'); leave(true); };
 
+/*SUITEJS*/
+
 // ---------- boot ----------
-self.__cg = { VER, LAB, EASY, paintSets, get G() { return G; }, get V() { return V; }, get S() { return S; }, get U() { return U; }, PR, start, puzzleById, cluePos, edges };
-document.fonts && document.fonts.ready.then(() => { timerFont(); if (G) draw(); });
-let rzT = 0; addEventListener('resize', () => { setUnit(); layoutBrushes(); clearTimeout(rzT); rzT = setTimeout(refresh, 150); });
-setUnit(); applyFont(); goHome();
+self.__cg = { get T() { return T; }, get TV() { return TV; }, GAMES, openGame, startSort, goHub, get GM() { return GM; }, VER, LAB, EASY, paintSets, get G() { return G; }, get V() { return V; }, get S() { return S; }, get U() { return U; }, PR, start, puzzleById, cluePos, edges };
+document.fonts && document.fonts.ready.then(() => { timerFont(); if (G) draw(); if (playing()) game().layout(); });
+let rzT = 0; addEventListener('resize', () => { setUnit(); layoutBrushes(); clearTimeout(rzT); rzT = setTimeout(() => { refresh(); if (playing()) game().layout(); }, 150); });
+setUnit(); applyFont(); goHub();
 /*SW*/
 }
 </script>

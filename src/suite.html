@@ -1,0 +1,145 @@
+<!-- ============ GAME SELECTION, COLOR SORT, SUDOKU (0.18) ============ -->
+<style>
+/* game selection */
+#hub{overflow-y:auto;padding:calc(max(env(safe-area-inset-top),20px) + 14px) 18px calc(22px + env(safe-area-inset-bottom));background:radial-gradient(900px 600px at 100% 0,rgba(142,87,201,.20),transparent 60%),radial-gradient(900px 700px at 0 100%,rgba(47,122,200,.20),transparent 60%),#17181D}
+.hubw{width:100%;max-width:1000px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:18px}
+.hubw .hero{margin:0}.hubw .hero h1{flex:1;margin:0;font:900 clamp(34px,6vw,54px)/1 "Nunito",sans-serif}
+.gcards{flex:1;display:grid;grid-auto-rows:minmax(190px,1fr);gap:18px;max-height:1160px}
+.gcard{position:relative;display:block;width:100%;border-radius:28px;overflow:hidden;text-align:left;box-shadow:0 8px 0 rgba(0,0,0,.3),0 16px 34px rgba(0,0,0,.35);transition:transform .12s;color:#fff}
+.gcard:active{transform:translateY(4px)}
+.gcard svg.art{position:absolute;right:0;top:4%;height:92%;width:60%}
+@media (max-width:620px){.gcard svg.art{width:47%;top:14%;height:72%}.gcards{grid-auto-rows:minmax(150px,210px)}.gcard .gt{width:58%}.gcard .l-draw{font-size:31px}.gcard .l-sort{font-size:33px}.gcard .l-sud{font-size:21px}}
+.gcard .gt{position:absolute;left:clamp(20px,4vw,40px);top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:12px;width:52%;pointer-events:none}
+.gcard .gp{font-weight:800;font-size:clamp(14px,1.9vw,19px);line-height:1.3;opacity:.92}
+.glogo{display:block;white-space:nowrap;line-height:1}
+.l-draw{font:900 clamp(33px,6.6vw,66px)/1 "Nunito",sans-serif;letter-spacing:-.5px}
+.l-sort{font:900 clamp(34px,7vw,70px)/1 "Nunito",sans-serif;letter-spacing:-1px}
+.l-sort i{font-style:normal;background:linear-gradient(var(--a) 0 36%,var(--b) 36% 66%,var(--c) 66%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.l-sud{display:inline-flex;font:600 clamp(24px,5vw,50px)/1 "Oswald",sans-serif;border:3px solid currentColor;border-radius:6px;overflow:hidden;width:max-content}
+.l-sud i{font-style:normal;width:1.34em;height:1.44em;display:grid;place-items:center;border-left:1px solid currentColor}.l-sud i:first-child{border-left:0}.l-sud i:nth-child(4){border-left-width:3px}
+.l-sud i:nth-child(2),.l-sud i:nth-child(5){background:rgba(255,205,70,.38)}
+.hero .l-draw{font-size:clamp(34px,7vw,60px)}.hero .l-sort{font-size:clamp(34px,7vw,60px)}.hero .l-sud{font-size:clamp(23px,4.6vw,42px)}
+/* themed screens: every colour comes from the theme (THEMES in suite.js) */
+.themed{background:var(--tbg);color:var(--ink)}
+body.lightth .themed::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:rgba(20,24,34,.38);z-index:9;pointer-events:none}
+.gm{overflow-y:auto;overflow-x:hidden;padding:calc(max(env(safe-area-inset-top),20px) + 14px) 18px calc(max(52px,83 * var(--mu)) + 70px + env(safe-area-inset-bottom))}
+.themed .hero{margin-bottom:20px;flex-wrap:nowrap}.themed .hero .lg{flex:1}
+.themed .chip,.themed .gear{background:var(--card);color:var(--ink);box-shadow:0 2px 0 rgba(0,0,0,.14)}
+.themed .gear svg{width:27px;height:27px}
+.themed .rback{background:var(--key);box-shadow:0 3px 0 rgba(0,0,0,.2),0 6px 16px rgba(0,0,0,.2)}.themed .rback svg{stroke:var(--ink)}
+.gm h2{display:flex;align-items:baseline;gap:12px;margin:26px 0 12px;font:600 28px/1.15 "Oswald",sans-serif}.gm h2 em{margin-left:auto;font-style:normal;font-size:21px;color:var(--mut)}
+.gm h2:first-child{margin-top:0}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.cards.one{grid-template-columns:1fr}
+.card{display:flex;align-items:center;gap:16px;width:100%;padding:14px 18px 14px 14px;border-radius:18px;background:var(--card);text-align:left;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.card:active{transform:translateY(2px)}
+.card canvas{flex:none;display:block;border-radius:8px}
+.card .ct{flex:1}.card b{display:block;font:600 25px/1.15 "Oswald",sans-serif}
+.card span{display:block;color:var(--mut);font-size:14.5px;line-height:1.3;margin-top:3px}
+.card .pb{height:7px;border-radius:4px;background:var(--hair);margin-top:10px;overflow:hidden}.card .pb i{display:block;height:100%;background:var(--ac);border-radius:4px}
+.card .n{margin-top:6px;font:600 17px/1 "Oswald",sans-serif;color:var(--ink)}
+.card.go{background:var(--ac);color:var(--onac)}.card.go span{color:inherit;opacity:.85}
+.lv{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--lw,132px),1fr));gap:14px}
+.lvb{position:relative;background:var(--card);border-radius:16px;padding:10px 8px 9px;display:grid;justify-items:center;align-content:end;gap:7px;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.lvb:active{transform:translateY(2px)}.lvb canvas{display:block}
+.lvb small{font:600 18px/1.1 "Oswald",sans-serif;color:var(--ink);white-space:nowrap}.lvb small u{text-decoration:none;color:var(--mut);font-size:15px;margin-left:5px}
+.lvb.next{box-shadow:0 0 0 4px var(--ac)}
+.lvb .bd{position:absolute;right:-5px;top:-5px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:900;background:#5FAF33;color:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25)}.lvb .bd.w{background:#E9A21B;color:#2A1C00}.lvb .bd.s{background:#F2C230;color:#4A3300}
+.rule{color:var(--ink);font-size:17px;line-height:1.45;max-width:820px;margin:0 0 4px}
+.gm h1.t{margin:0 0 10px;font:600 40px/1.1 "Oswald",sans-serif}
+.gstats{display:flex;gap:26px;margin-top:26px;color:var(--mut);font-size:14px}.gstats b{display:block;color:var(--ink);font:900 24px "Nunito",sans-serif}
+/* play screens of the two games */
+.gplay .gtop{flex:none;display:flex;align-items:center;gap:10px;padding:calc(max(env(safe-area-inset-top),14px) + 6px) 14px 8px}
+.ib{flex:none;width:52px;height:52px;border-radius:15px;background:var(--key);display:grid;place-items:center;color:var(--ink);position:relative}
+.ib svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.ib:active,.key:active,.tg:active{transform:scale(.95)}
+.gtt{flex:1;line-height:1.15}.gtt b{display:block;font:600 25px/1.1 "Oswald",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gtt span{color:var(--mut);font-size:14.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#sortSt{flex:1;position:relative;overflow:hidden}#sortCv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.gbar{flex:none;display:flex;justify-content:center;gap:12px;padding:8px 14px calc(16px + env(safe-area-inset-bottom))}
+.gbar .ib{width:auto;flex:1;max-width:150px;height:74px;grid-auto-flow:row;gap:1px;font-size:13.5px;font-weight:800;border-radius:18px;align-content:center}
+.ib.on,.key.on,.tg.on{background:var(--ac);color:var(--onac)}
+.ib em{position:absolute;right:8px;top:6px;min-width:22px;height:22px;border-radius:11px;background:var(--ac);color:var(--onac);font:800 13px/22px "Nunito";font-style:normal;padding:0 5px;text-align:center}
+.ib[disabled],.key[disabled]{opacity:.35}
+.say{position:absolute;z-index:3;left:50%;bottom:10px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);background:var(--pop);color:var(--ink);border-radius:18px;padding:12px 16px;box-shadow:0 8px 30px rgba(0,0,0,.3);display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:8px 14px;font-size:16.5px;line-height:1.3}
+.say button{background:var(--ac);color:var(--onac);font-weight:900;border-radius:12px;padding:9px 15px;min-height:44px}.say button.q{background:var(--key);color:var(--ink)}
+/* sudoku */
+#sud{overflow:hidden}
+#sudSt{flex:none;position:relative;margin:0 auto}#sudCv{display:block;touch-action:none}
+#sudMid{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;gap:8px;width:100%;max-width:940px;margin:0 auto;padding:6px 14px calc(12px + env(safe-area-inset-bottom));position:relative}
+#sudRule{font-size:15.5px;line-height:1.35;color:var(--ink);text-align:center}
+.tgs{display:flex;gap:8px;justify-content:center}
+.tg{flex:1;max-width:230px;min-height:42px;border-radius:12px;background:var(--key);font-weight:800;font-size:15px;line-height:1.1;padding:4px 8px}
+.pad{display:grid;grid-template-columns:1.15fr 2fr 1.15fr;gap:12px}
+.pad>div{display:grid;gap:8px}.pmode{grid-template-columns:1fr}.pnum{grid-template-columns:repeat(3,1fr)}.ptool{grid-template-columns:1fr 1fr}
+.key{border-radius:14px;background:var(--key);min-height:var(--kh,58px);display:grid;place-items:center;position:relative;font-weight:800;font-size:15.5px}
+.pnum .key{font:600 36px/1 "Oswald",sans-serif}.pnum .key small{position:absolute;right:9px;bottom:6px;font:800 13px/1 "Nunito";color:var(--mut)}
+.pnum .key i{position:absolute;inset:7px;border-radius:9px;display:none}.pnum.colors .key i{display:block}.pnum.colors .key small{display:none}.pnum.colors .key b{position:relative;z-index:1;font-weight:600;color:var(--dig)}
+.pnum.corner .key b{font-size:21px;position:absolute}.pnum.center .key b{font-size:27px}
+.pmode .key{min-height:0;grid-auto-flow:column;justify-content:start;gap:9px;padding:0 12px}.pmode .key svg{width:27px;height:27px;flex:none}
+.ptool .key{min-height:0}.ptool .key svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}.ptool .key span{font-size:12.5px;line-height:1}
+.ptool .key{align-content:center;gap:2px}
+@media (max-width:620px){.cards{grid-template-columns:1fr}.gm h1.t{font-size:31px}.gm h2{font-size:23px}.gbar{gap:6px;padding-left:8px;padding-right:8px}.gbar .ib{height:62px;font-size:11.5px}.gtt b{font-size:20px}.ib{width:46px;height:46px}.gtt span{font-size:13px}
+  .pad{grid-template-columns:repeat(4,1fr);gap:7px}.pmode{grid-column:1/-1;grid-template-columns:repeat(4,1fr)}.pmode .key{min-height:44px;padding:0 4px;gap:4px;justify-content:center;font-size:13px}.pmode .key svg{width:20px;height:20px}.pnum{grid-column:1/4;gap:6px}.pnum .key{font-size:28px}.ptool{grid-template-columns:1fr;gap:6px!important}.ptool .key svg{width:21px;height:21px}.ptool .key span{font-size:11px}.tg{font-size:12.5px;min-height:36px}#sudRule{font-size:13px}#sudMid{gap:5px;padding-left:9px;padding-right:9px}.pad .tab{display:none}}
+/* theme picker: no dark veil, the page behind is the preview */
+#themeOv{position:fixed;inset:0;z-index:12;display:grid;align-items:end;justify-items:center;padding:14px}
+.thbox{background:var(--pop);color:var(--ink);border-radius:24px;padding:16px;box-shadow:0 10px 50px rgba(0,0,0,.45);width:min(760px,100%);margin-bottom:env(safe-area-inset-bottom)}
+.ths{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}@media (max-width:620px){.ths{grid-template-columns:repeat(4,1fr)}}
+.ths button{height:76px;border-radius:15px;font-weight:800;font-size:13.5px;display:grid;align-items:end;justify-items:center;padding-bottom:7px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.4)}
+.ths button.on{box-shadow:0 0 0 4px var(--ac)}
+/* dialogs opened from a themed screen take its colours */
+body.th .dlg{background:var(--pop);color:var(--ink)}body.th .dlg .big,body.th .btns button,body.th .prow,body.th .slide,body.th .dlg .ver{background:var(--key)!important;color:var(--ink)}body.th .btns .pri{background:var(--ac)!important;color:var(--onac)}
+body.th .stat b,body.th .slide span,body.th .cl ul{color:var(--ink)}body.th .dlg .note,body.th .sec,body.th .stat{color:var(--mut)}
+body.th .prow .nm{background:none}body.th .prow .ic{background:var(--hair)}
+#gWin h2{font:600 36px/1.1 "Oswald",sans-serif}
+.star{font-weight:900;color:var(--ink)}
+</style>
+<div id="hub" class="screen"><div class="hubw">
+  <div class="hero"><h1>Games</h1><button class="chip" data-act="prof"></button><button class="gear" data-act="gear" aria-label="Settings"></button></div>
+  <div id="hubUpd"></div>
+  <div class="gcards" id="gcards"></div>
+</div></div>
+<div id="ghome" class="screen themed gm hide"><div class="wrapm" id="ghomeB"></div><button class="rback" data-act="hub" aria-label="Game selection"><svg viewBox="0 0 24 24"><path d="M8 6h7.5a4.5 4.5 0 0 1 0 9H6M10 11l-4 4 4 4"/></svg></button></div>
+<div id="glist" class="screen themed gm hide"><div class="wrapm" id="glistB"></div><button class="rback" id="glistBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M8 6h7.5a4.5 4.5 0 0 1 0 9H6M10 11l-4 4 4 4"/></svg></button></div>
+
+<div id="sort" class="screen themed gplay hide">
+  <div class="gtop"><button class="ib" data-act="leave" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="gtt"><b id="sortT"></b><span id="sortI"></span></div><button class="ib" data-act="theme" aria-label="Theme"></button><button class="ib" data-act="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button></div>
+  <div id="sortSt"><canvas id="sortCv"></canvas><div class="say hide" id="sortSay"></div></div>
+  <div class="gbar">
+    <button class="ib" id="sUndo"><svg viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11H9"/></svg>Undo</button>
+    <button class="ib" id="sFlag"><svg viewBox="0 0 24 24"><path d="M6 21V4M6 5h11l-2.5 4L17 13H6"/></svg>Checkpoint<em class="hide" id="sFlagN"></em></button>
+    <button class="ib" id="sCheck"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6.5 6.5 0 0 0-4 11.6c.7.6 1 1.3 1 2.4h6c0-1.100.3-1.800 1-2.400A6.500 6.500 0 0 0 12 3z"/></svg>Solvable?</button>
+    <button class="ib" id="sSym"><svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="3.500"/><path d="M17 3.500l4 7h-8zM4 14h6v6H4zM17 13.500l4 4-4 4-4-4z"/></svg>Symbols</button>
+  </div>
+</div>
+
+<div id="sud" class="screen themed gplay hide">
+  <div class="gtop"><button class="ib" data-act="leave" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="gtt"><b id="sudT"></b><span id="sudI"></span></div><button class="ib" data-act="theme" aria-label="Theme"></button><button class="ib" data-act="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button></div>
+  <div id="sudSt"><canvas id="sudCv"></canvas></div>
+  <div id="sudMid"><div id="sudRule"></div>
+    <div class="tgs"><button class="tg" data-tg="rc">Row and column</button><button class="tg" data-tg="same">Same digit</button><button class="tg" data-tg="pos">Possible spots</button></div>
+    <div class="pad"><div class="pmode" id="pmode">
+      <button class="key" data-md="digit"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="12" y="18" font-size="17" font-weight="800" text-anchor="middle" fill="currentColor">5</text></svg>Digit</button>
+      <button class="key" data-md="corner"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><g font-size="8" font-weight="800" text-anchor="middle" fill="currentColor"><text x="7" y="10">1</text><text x="17" y="10">3</text><text x="17" y="20">9</text></g></svg>Corner</button>
+      <button class="key" data-md="center"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="12" y="15.500" font-size="10" font-weight="800" text-anchor="middle" fill="currentColor">26</text></svg>Center</button>
+      <button class="key" data-md="color"><svg viewBox="0 0 24 24"><path d="M2 6a4 4 0 0 1 4-4h6v10H2z" fill="#F28B82"/><path d="M12 2h6a4 4 0 0 1 4 4v6H12z" fill="#F5D04C"/><path d="M2 12h10v10H6a4 4 0 0 1-4-4z" fill="#6FC1E8"/><path d="M12 12h10v6a4 4 0 0 1-4 4h-6z" fill="#7CCB86"/></svg>Color</button></div>
+    <div class="pnum" id="pnum"></div>
+    <div class="ptool">
+      <button class="key" id="kUndo"><svg viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11H9"/></svg><span>Undo</span></button>
+      <button class="key" id="kRedo"><svg viewBox="0 0 24 24"><path d="M16 5l4 4-4 4M20 9H10a5.500 5.500 0 0 0 0 11h5"/></svg><span>Redo</span></button>
+      <button class="key" id="kErase"><svg viewBox="0 0 24 24"><path d="M9 6h12v12H9l-6-6zM12.500 9.500l5 5M17.500 9.500l-5 5"/></svg><span>Erase</span></button>
+      <button class="key" id="kMulti"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.500"/><rect x="14" y="3" width="7" height="7" rx="1.500" stroke-dasharray="2.500 3"/><rect x="3" y="14" width="7" height="7" rx="1.500" stroke-dasharray="2.500 3"/><rect x="14" y="14" width="7" height="7" rx="1.500"/></svg><span>Multi</span></button>
+      <button class="key tab" id="kCheck"><svg viewBox="0 0 24 24"><path d="M4.500 12.500l5 5L20 7"/></svg><span>Check</span></button>
+      <button class="key" id="kHint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6.500 6.500 0 0 0-4 11.600c.7.6 1 1.300 1 2.400h6c0-1.100.3-1.800 1-2.400A6.500 6.500 0 0 0 12 3z"/></svg><span>Hint</span></button>
+    </div></div>
+    <div class="say hide" id="sudSay"></div>
+  </div>
+</div>
+
+<div id="themeOv" class="hide"><div class="thbox"><div class="ths" id="ths"></div></div></div>
+<div id="gPause" class="ov hide"><div class="dlg"><h2>Pause</h2>
+  <button class="big" data-pz="go">Resume</button><button class="big" data-pz="check" id="pzCheck">Check my digits</button><button class="big" data-pz="re">Restart</button><button class="big" data-pz="set">Settings</button><button class="big" data-pz="out">Back to selection</button></div></div>
+<div id="gCard" class="ov hide"><div class="dlg" style="text-align:center"><h2 id="gcT"></h2><canvas id="gcCv" style="margin:4px auto;display:block"></canvas><div class="note" id="gcI"></div><div class="btns" style="justify-content:center;margin-top:6px"><button id="gcErase">Erase progress</button><button class="pri" id="gcGo">Continue</button></div></div></div>
+<div id="gWin" class="ov hide"><div class="dlg" style="text-align:center"><h2 id="gwT"></h2><div class="note" id="gwN" style="font-size:17px"></div><div class="stat" id="gwS" style="margin:8px 0"></div></div><button class="rback okr" id="gwOk" aria-label="Done"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></button></div>
+<script id="dataTubes" type="application/json">/*TUBES*/</script>
+<script id="dataSudoku" type="application/json">/*SUDOKU*/</script>
+<script>/*TUBECORE*/</script>

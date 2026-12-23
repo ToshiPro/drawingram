@@ -2,7 +2,7 @@ const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 820, height: 1180 }, deviceScaleFactor: 1, hasTouch: false });
   const errs = []; pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  await pg.goto('file://' + require('path').join(__dirname, '../../index.html')); await pg.waitForTimeout(500);
+  await pg.goto('file://' + require('path').join(__dirname, '../../index.html')); await pg.waitForTimeout(500); await pg.click('[data-g=draw]'); await pg.waitForTimeout(200); // the app opens on the game selection
   await pg.screenshot({ path: __dirname + '/shots/v3_home.png' });
   await pg.click('[data-m=grids]'); await pg.waitForTimeout(300); await pg.screenshot({ path: __dirname + '/shots/v3_grids.png' });
   // start a logic grid (no pack has hidden clues any more, so the hidden-clue tap below is skipped)
