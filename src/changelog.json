@@ -1,5 +1,15 @@
 [
  {
+  "v": "0.24",
+  "notes": [
+   "New game: Golden Pixel. Shoot bouncing balls through millions of pixels, find the golden one, then clear the map. Worlds 1 (Abyss, 10M pixels) and 2 (Clockwork, 20M) are ready; four more are being built.",
+   "Seven balls with an upgrade tree, 15 silver pixels per world, one merge as the reward for finding them all, a permanent bonus for a full clear.",
+   "No limit on the number of balls. Hold to fire is an unlock.",
+   "Touch, mouse and trackpad, or controller.",
+   "A stress test on the worlds page measures how your device copes with a 50 million pixel map."
+  ]
+ },
+ {
   "v": "0.23.2",
   "notes": [
    "Sudoku, Mixed rules: the rules of each puzzle are written under it in the list, on its card and at the top while playing."

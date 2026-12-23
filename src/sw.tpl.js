@@ -6,8 +6,8 @@ self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || e.request.url.includes('version.json')) return;
   // pages: network first so updates arrive; everything else (fonts, icons): cache first
-  const page = e.request.mode === 'navigate';
+  const page = e.request.mode === 'navigate', key = /gold\.html/.test(e.request.url) ? 'gold.html' : 'index.html'; // two pages: the games, and Golden Pixel
   e.respondWith(page
-    ? fetch(e.request.url, { cache: 'no-store' }).then(r => { if (r.ok) { const cp = r.clone(); caches.open(C).then(c => c.put('index.html', cp)); } return r; }).catch(() => caches.match('index.html'))
+    ? fetch(e.request.url, { cache: 'no-store' }).then(r => { if (r.ok) { const cp = r.clone(); caches.open(C).then(c => c.put(key, cp)); } return r; }).catch(() => caches.match(key))
     : caches.match(e.request).then(r => r || fetch(e.request).then(res => { const cp = res.clone(); caches.open(C).then(c => c.put(e.request, cp)); return res; })));
 });

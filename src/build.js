@@ -14,7 +14,7 @@ const CL = J('changelog.json');
 const now = new Date(Date.now() - 5 * 3600e3); // Montreal time (EST)
 const VER = { v: CL[0].v, d: now.toISOString().slice(5, 16).replace('T', ' '), b: Date.now().toString(36) };
 // newer games: suite.html (markup and styles), suite.js (shared), one file per game, in this order; tubes/engine.js is the Color Sort engine
-const T = f => fs.readFileSync(S(f), 'utf8'), SUITE = ['suite.js', 'sort.js', 'sudoku.js', 'merge.js', 'ludo.js'].filter(f => fs.existsSync(S(f))).map(T).join('\n'); if (SUITE.includes('</script')) throw new Error('suite files must not contain </script');
+const T = f => fs.readFileSync(S(f), 'utf8'), SUITE = ['suite.js', 'sort.js', 'sudoku.js', 'merge.js', 'ludo.js', 'goldcard.js'].filter(f => fs.existsSync(S(f))).map(T).join('\n'); if (SUITE.includes('</script')) throw new Error('suite files must not contain </script');
 const html = T('game3.tpl.html').replace('<!--SUITE-->', () => T('suite.html') + (fs.existsSync(S('merge.html')) ? T('merge.html') : '') + T('ludo.html')).replace('/*SUITEJS*/', () => SUITE).replace('/*TUBECORE*/', () => T('tubes/engine.js')).replace('/*LUDOCORE*/', () => T('ludo/engine.js')).replace('/*MERGECORE*/', () => T('merge/engine.js')).replace('/*TUBES*/', () => JSON.stringify(J('tubes.json').map(p => ({ ...p, items: p.items.map(({ sol, ...l }) => l) })))).replace('/*SUDOKU*/', () => fs.existsSync(S('sudoku.js')) ? JSON.stringify(J('sudoku.json').map(s => ({ ...s, items: s.items.map(({ o, h, n, ...p }) => p) }))) : '[]')
   .replace('/*CORE*/', () => core).replace('/*PACKS*/', () => JSON.stringify(packs)).replace('/*PAINTINGS*/', () => JSON.stringify(paint)).replace('/*FRESCOES*/', () => JSON.stringify(fres)).replace('/*EASY*/', () => JSON.stringify(J('easy.json'))).replace('/*LAB*/', () => '[]') // the Solver test section was removed in 0.11.1 (owner's request); lab.json stays in the repo as the solver's test set, it is no longer shipped
   .replace('/*CHANGELOG*/', () => JSON.stringify(CL)).replace('/*VER*/', () => JSON.stringify(VER))
@@ -22,6 +22,10 @@ const html = T('game3.tpl.html').replace('<!--SUITE-->', () => T('suite.html') +
   .replace('/*SW*/', "initUpdate(); if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});");
 for (const m of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) if (!/json/.test(m[1])) new (require('vm').Script)(m[2], { filename: 'index.html script' }); // a syntax error stops the build: one would leave the whole app dead
 fs.writeFileSync(path.join(ROOT, 'index.html'), html);
+// Golden Pixel is a page of its own (heavy map, WebGL): gold/page.html + rules.js + sound.js + render.js + main.js -> gold.html; its engine and maps are in ../gold
+const GP = ['gold/rules.js', 'gold/sound.js', 'gold/render.js', 'gold/main.js'].map(T); if (GP.join('').includes('</script')) throw new Error('gold files must not contain </script');
+const gold = T('gold/page.html').replace('/*RULES*/', () => GP[0] + '\n' + GP[1]).replace('/*RENDER*/', () => GP[2]).replace('/*MAIN*/', () => GP[3].replace('/*BUILD*/', VER.v) + '\nhome();'); for (const m of gold.matchAll(/<script>([\s\S]*?)<\/script>/g)) new (require('vm').Script)(m[1], { filename: 'gold.html script' });
+fs.writeFileSync(path.join(ROOT, 'gold.html'), gold);
 fs.writeFileSync(path.join(ROOT, 'sw.js'), fs.readFileSync(S('sw.tpl.js'), 'utf8').replace(/const C = 'drawingram-[^']*';/, `const C = 'drawingram-${VER.b}';`));
 fs.writeFileSync(path.join(ROOT, 'version.json'), JSON.stringify(VER));
 console.log('built v' + VER.v, 'packs', packs.length, 'grids', packs.reduce((a, p) => a + p.items.length, 0), 'paintings', paint.length, 'frescoes', fres.length);
