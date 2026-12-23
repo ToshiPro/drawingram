@@ -1,5 +1,15 @@
 [
  {
+  "v": "0.22",
+  "notes": [
+   "Sudoku: 1,117 puzzles instead of 500. Every section at least doubled, with new Medium, Hard and Expert grids only (Easy is unchanged). Each section is sorted again by difficulty, so some puzzles have a new number; everything solved or started is kept.",
+   "New Sudoku section: Queen. The 9s are chess queens: no two of them share a diagonal, of any length. With the row and column highlight on, a selected 9 shows its diagonals.",
+   "Sudoku: with several cells selected, the highlight now shows the cells that all of them see, instead of disappearing.",
+   "Sudoku: tapping a selected cell takes it out of the selection, also inside a group. Dragging from it starts a new selection.",
+   "Sudoku: with no cell selected, a number key highlights that digit everywhere in the grid (and its possible spots, if that highlight is on). Tap the key again, or a cell, to stop."
+  ]
+ },
+ {
   "v": "0.21.3",
   "notes": [
    "Dark themes: digits and text are a soft off-white instead of white, your own digits a calmer blue, and the grid lines dimmer. The sudoku board has a color of its own in each dark theme, warm charcoal in Black, instead of the same blue-gray everywhere.",

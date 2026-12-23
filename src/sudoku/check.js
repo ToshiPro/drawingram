@@ -12,6 +12,8 @@ function clues(p) { const C = [], add = (cells, f) => C.push({ cells, f }), sum 
   for (const [t, ...l] of p.lk || []) add(l, v => room(v, t));
   for (const [k, a, b] of p.kr || []) add([a, b], ([x, y]) => !x || !y || (k ? x === 2 * y || y === 2 * x : Math.abs(x - y) === 1));
   for (const [t, col, i] of p.sw || []) add(Array.from({ length: 9 }, (_, j) => col ? j * 9 + i : i * 9 + j), v => { const a = v.indexOf(1), b = v.indexOf(9); if (a < 0 || b < 0) return true; const m = v.slice(Math.min(a, b) + 1, Math.max(a, b)); return m.length ? room(m, t) : t === 0; });
+  // queen: no two 9s on a diagonal of any length
+  if ((p.r || '').includes('q')) for (let i = 0; i < 81; i++) for (let k = 1; k < 9; k++) for (const s of [1, -1]) { const r = (i / 9 | 0) + k, x = i % 9 + s * k; if (r < 9 && x >= 0 && x < 9) add([i, r * 9 + x], ([a, b]) => a !== 9 || b !== 9); }
   return C; }
 function count(p) { const P = see(p.r || ''), C = clues(p), of = Array.from({ length: 81 }, () => []); C.forEach(c => c.cells.forEach(i => of[i].push(c))); const g = [...p.g].map(x => x === '.' ? 0 : +x); let n = 0, nodes = 0;
   const ok = (i, d) => { for (const j of P[i]) if (g[j] === d) return false; g[i] = d; let r = true; for (const c of of[i]) if (!c.f(c.cells.map(x => g[x]))) { r = false; break; } g[i] = 0; return r; };

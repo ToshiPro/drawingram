@@ -1,5 +1,5 @@
 // Sudoku generator and grader. Usage: gen <seed> <kind> <want> <seconds> [top]
-// kinds: classic diagonal knight king thermo arrow killer kropki whispers renban sandwich little mixed
+// kinds: classic diagonal knight king queen (only the 9s are queens: no two on a diagonal) thermo arrow killer kropki whispers renban sandwich little mixed
 // A puzzle starts from a full random grid that respects the rules, gets clues that are true for that grid, then loses givens one by one as long as
 // think() still finishes it. think() only makes sound deductions (no trial and error), so finishing also proves there is one solution.
 #include <stdio.h>
@@ -17,10 +17,10 @@ enum { LT, GT, CON, DBL, WHI }; static u16 rel[5][512];
 typedef struct { int a, b, t; } Pair; typedef struct { int n, c[12], tc, tv, der; } Sum; typedef struct { int n, c[9]; } Set; typedef struct { int c[9], s; } Sand;
 static Pair pr[400]; static int np; static Sum sm[200]; static int nsm; static Set rb[20]; static int nrb; static Sand sd[18]; static int nsd; static Set hs[29]; static int nh; static Bs ne[81];
 // drawn clues
-typedef struct { int n, c[12], v; } Clue; static Clue th[20], ar[20], kc[60], kr[160], gw[20], rl[20], sw[18], lk[40]; static int nth, nar, nkc, nkr, ngw, nrl, nsw, nlk, fx, fn, fk;
+typedef struct { int n, c[12], v; } Clue; static Clue th[20], ar[20], kc[60], kr[160], gw[20], rl[20], sw[18], lk[40]; static int nth, nar, nkc, nkr, ngw, nrl, nsw, nlk, fx, fn, fk, fq; static Bs qn[81];
 static int sol[81];
 static void peer(int a, int b) { if (a != b) { add(&ne[a], b); add(&ne[b], a); } }
-static void baseRules(void) { memset(ne, 0, sizeof ne); nh = 0; np = nsm = nrb = nsd = 0;
+static void baseRules(void) { memset(ne, 0, sizeof ne); memset(qn, 0, sizeof qn); if (fq) for (int i = 0; i < 81; i++) for (int j = 0; j < 81; j++) if (i != j && abs(i / 9 - j / 9) == abs(i % 9 - j % 9)) add(&qn[i], j); nh = 0; np = nsm = nrb = nsd = 0;
   for (int i = 0; i < 9; i++) { Set r = { 9 }, c = { 9 }, b = { 9 }; for (int j = 0; j < 9; j++) { r.c[j] = i * 9 + j; c.c[j] = j * 9 + i; b.c[j] = (i / 3 * 3 + j / 3) * 9 + i % 3 * 3 + j % 3; } hs[i] = b; hs[9 + i] = r; hs[18 + i] = c; } nh = 27;
   if (fx) { Set a = { 9 }, b = { 9 }; for (int j = 0; j < 9; j++) a.c[j] = j * 10, b.c[j] = j * 8 + 8; hs[nh++] = a; hs[nh++] = b; }
   for (int h = 0; h < nh; h++) for (int i = 0; i < 9; i++) for (int j = 0; j < i; j++) peer(hs[h].c[i], hs[h].c[j]);
@@ -46,7 +46,7 @@ static void rules(void) { baseRules();
 static u16 c[81]; static char done[81]; static unsigned sig[240];
 static inline int cut(int i, u16 keep) { if (c[i] & ~keep) { c[i] &= keep; return 1; } return 0; }
 static int broken; 
-static void put(int i) { done[i] = 1; for (int j = 0; j < 81; j++) if (has(ne[i], j) && c[j] & c[i]) { c[j] &= ~c[i]; if (!c[j]) broken = 1; } }
+static void put(int i) { done[i] = 1; for (int j = 0; j < 81; j++) if ((has(ne[i], j) || (c[i] == 256 && has(qn[i], j))) && c[j] & c[i]) { c[j] &= ~c[i]; if (!c[j]) broken = 1; } }
 static u16 okm[13]; static int need; static Sum *S; static int asg[12], smin[13], smax[13]; static u16 tmask;
 static int full(void) { for (int i = 0; i < S->n; i++) if (okm[i] != c[S->c[i]]) return 0; return S->tc < 0 || okm[12] == c[S->tc]; }
 static int enumS(int k, int tot) { if (k == S->n) { if (S->tc >= 0) { if (tot > 9 || !(c[S->tc] >> (tot - 1) & 1)) return 0; okm[12] |= 1 << (tot - 1); } else if (tot != S->tv) return 0; for (int i = 0; i < k; i++) okm[i] |= 1 << asg[i]; return full(); }
@@ -63,7 +63,7 @@ static int doSand(Sand *s) { u16 ok[9] = { 0 }; for (int i = 0; i < 9; i++) for 
       for (int k = 0; k < 9; k++) ok[k] |= k == i ? bi : k == j ? bj : c[s->c[k]] & (k > i && k < j ? in : out); } }
   int ch = 0; for (int k = 0; k < 9; k++) { ch |= cut(s->c[k], ok[k]); if (!c[s->c[k]]) broken = 1; } return ch; }
 static u16 where(int h, int d) { u16 m = 0; for (int k = 0; k < 9; k++) if (c[hs[h].c[k]] >> d & 1) m |= 1 << k; return m; }
-static int pointing(void) { for (int h = 0; h < nh; h++) for (int d = 0; d < 9; d++) { u16 m = where(h, d); int n = PC(m); if (n < 2 || n > 5) continue; Bs x = { ~0ULL, ~0ULL }; for (int k = 0; k < 9; k++) if (m >> k & 1) { x.a &= ne[hs[h].c[k]].a; x.b &= ne[hs[h].c[k]].b; } int ch = 0; for (int i = 0; i < 81; i++) if (has(x, i) && c[i] >> d & 1) { c[i] &= ~(1 << d); if (!c[i]) broken = 1; ch = 1; } if (ch) return 1; } return 0; }
+static int pointing(void) { for (int h = 0; h < nh; h++) for (int d = 0; d < 9; d++) { u16 m = where(h, d); int n = PC(m); if (n < 2 || n > 5) continue; Bs x = { ~0ULL, ~0ULL }; for (int k = 0; k < 9; k++) if (m >> k & 1) { int z = hs[h].c[k]; x.a &= ne[z].a | (d == 8 ? qn[z].a : 0); x.b &= ne[z].b | (d == 8 ? qn[z].b : 0); } int ch = 0; for (int i = 0; i < 81; i++) if (has(x, i) && c[i] >> d & 1) { c[i] &= ~(1 << d); if (!c[i]) broken = 1; ch = 1; } if (ch) return 1; } return 0; }
 static int nakedPair(void) { for (int i = 0; i < 81; i++) if (PC(c[i]) == 2) for (int j = i + 1; j < 81; j++) if (c[j] == c[i] && has(ne[i], j)) { int ch = 0; for (int k = 0; k < 81; k++) if (k != i && k != j && has(ne[i], k) && has(ne[j], k) && cut(k, ~c[i])) { ch = 1; if (!c[k]) broken = 1; } if (ch) return 1; } return 0; }
 static int subset(int n) { for (int h = 0; h < nh; h++) for (int s = 0; s < 512; s++) if (PC(s) == n) { u16 u = 0; int ok = 1; for (int k = 0; k < 9; k++) if (s >> k & 1) { u16 m = c[hs[h].c[k]]; if (PC(m) < 2) ok = 0; u |= m; } if (ok && PC(u) == n) { int ch = 0; for (int k = 0; k < 9; k++) if (!(s >> k & 1)) ch |= cut(hs[h].c[k], ~u); if (ch) return 1; }
       // the same set read as digits: n digits that only fit in n cells
@@ -94,7 +94,7 @@ static int think(const char *giv, int top) { for (int i = 0; i < 81; i++) c[i] =
   return !broken && !left; }
 // ---- full grids
 static u16 gm[81]; static long gn; static int fill(void) { if (--gn < 0) return 0; int b = -1, bn = 10; int off = rn(81); for (int q = 0; q < 81; q++) { int i = (q + off) % 81; if (!sol[i]) { int n = PC(gm[i]); if (!n) return 0; if (n < bn) { bn = n; b = i; } } } if (b < 0) return 1;
-  int ds[9], n = 0; for (int d = 0; d < 9; d++) if (gm[b] >> d & 1) ds[n++] = d; shuf(ds, n); u16 sv[81]; memcpy(sv, gm, sizeof gm); for (int k = 0; k < n; k++) { sol[b] = ds[k] + 1; for (int j = 0; j < 81; j++) if (has(ne[b], j)) gm[j] &= ~(1 << ds[k]); if (fill()) return 1; memcpy(gm, sv, sizeof gm); sol[b] = 0; if (gn < 0) return 0; } return 0; }
+  int ds[9], n = 0; for (int d = 0; d < 9; d++) if (gm[b] >> d & 1) ds[n++] = d; shuf(ds, n); u16 sv[81]; memcpy(sv, gm, sizeof gm); for (int k = 0; k < n; k++) { sol[b] = ds[k] + 1; for (int j = 0; j < 81; j++) if (has(ne[b], j) || (ds[k] == 8 && has(qn[b], j))) gm[j] &= ~(1 << ds[k]); if (fill()) return 1; memcpy(gm, sv, sizeof gm); sol[b] = 0; if (gn < 0) return 0; } return 0; }
 static void grid(void) { do { memset(sol, 0, sizeof sol); for (int i = 0; i < 81; i++) gm[i] = ALL; gn = 6000; } while (!fill()); }
 // ---- clues read off the grid: lines through neighbouring cells, never sharing a cell or crossing
 static char used[81]; static char dgx[81]; static Clue pth; static int L0, mode;
@@ -111,8 +111,8 @@ static int emitted; static void jl(const char *nm, Clue *a, int n, int val) { if
 int main(int ac, char **av) { rs = strtoull(av[1], 0, 10) * 0x9E3779B97F4A7C15ULL | 1; for (int i = 0; i < 9; i++) rnd(); const char *K = av[2]; int want = atoi(av[3]); double secs = atof(av[4]); int fixTop = ac > 5 ? atoi(av[5]) : 0; time_t t0 = time(0); long tried = 0;
   for (int m = 0; m < 512; m++) for (int a = 0; a < 9; a++) if (m >> a & 1) for (int b = 0; b < 9; b++) { if (a < b) rel[LT][m] |= 1 << b; if (a > b) rel[GT][m] |= 1 << b; if (abs(a - b) == 1) rel[CON][m] |= 1 << b; if (a + 1 == 2 * (b + 1) || b + 1 == 2 * (a + 1)) rel[DBL][m] |= 1 << b; if (abs(a - b) >= 5) rel[WHI][m] |= 1 << b; }
 #define IS(s) !strcmp(K, s)
-  while (emitted < want && time(0) - t0 < secs) { tried++; nth = nar = nkc = nkr = ngw = nrl = nsw = nlk = fx = fn = fk = 0; memset(used, 0, 81); memset(dgx, 0, 81); int mix[3] = { -1, -1, -1 };
-    if (IS("diagonal")) fx = 1; if (IS("knight")) fn = 1; if (IS("king")) fk = 1;
+  while (emitted < want && time(0) - t0 < secs) { tried++; nth = nar = nkc = nkr = ngw = nrl = nsw = nlk = fx = fn = fk = fq = 0; memset(used, 0, 81); memset(dgx, 0, 81); int mix[3] = { -1, -1, -1 };
+    if (IS("diagonal")) fx = 1; if (IS("knight")) fn = 1; if (IS("king")) fk = 1; if (IS("queen")) fq = 1;
     if (IS("mixed")) { int o[9] = { 0, 1, 2, 3, 4, 5, 6, 7, 8 }; shuf(o, 9); int n = 2 + rn(2); for (int i = 0; i < n; i++) mix[i] = o[i]; for (int i = 0; i < n; i++) { if (mix[i] == 0) fx = 1; if (mix[i] == 1) fn = 1; if (mix[i] == 2) fk = 1; } if (fx + fn + fk > 1 && n == 2) continue; if (fx + fn + fk == 3) continue; }
     baseRules(); grid();
     if (IS("thermo")) lines(0, 4 + rn(4), 3, 7, th, &nth); if (IS("whispers")) lines(1, 3 + rn(4), 3, 8, gw, &ngw); if (IS("renban")) lines(2, 4 + rn(4), 3, 6, rl, &nrl); if (IS("arrow")) lines(3, 5 + rn(5), 3, 5, ar, &nar);
@@ -126,7 +126,7 @@ int main(int ac, char **av) { rs = strtoull(av[1], 0, 10) * 0x9E3779B97F4A7C15UL
     for (int q = 0; q < 81 && cntg > stop; q++) { int a = o[q], b = sym ? 80 - a : a; if (!giv[a]) continue; giv[a] = giv[b] = 0; if (!think(giv, top)) giv[a] = giv[b] = 1; else cntg -= a == b ? 1 : 2; }
     if (!think(giv, top)) continue; double sc = score, hd = hard; int ng = 0; for (int i = 0; i < 81; i++) ng += giv[i]; int no = nord; unsigned char od[81], ot[81]; memcpy(od, ord, 81); memcpy(ot, ortc, 81);
     // the variant rule must matter: without it the same givens must not be enough
-    if (!IS("classic")) { int f1 = fx, f2 = fn, f3 = fk; fx = fn = fk = 0; baseRules(); int plain = think(giv, 8); fx = f1; fn = f2; fk = f3; if (plain) continue; }
+    if (!IS("classic")) { int f1 = fx, f2 = fn, f3 = fk, f4 = fq; fx = fn = fk = fq = 0; baseRules(); int plain = think(giv, 8); fx = f1; fn = f2; fk = f3; fq = f4; if (plain) continue; }
     printf("{\"d\":%.1f,\"h\":%.1f,\"n\":%d,\"g\":\"", sc, hd, ng); for (int i = 0; i < 81; i++) putchar(giv[i] ? '0' + sol[i] : '.'); printf("\",\"s\":\""); for (int i = 0; i < 81; i++) putchar('0' + sol[i]); printf("\",\"o\":\""); for (int i = 0; i < no; i++) { putchar(od[i] + (od[i] + 35 >= 92 ? 36 : 35)); putchar('0' + ot[i]); } printf("\"");
-    if (fx || fn || fk) printf(",\"r\":\"%s%s%s\"", fx ? "x" : "", fn ? "n" : "", fk ? "k" : ""); jl("th", th, nth, 0); jl("ar", ar, nar, 0); jl("gw", gw, ngw, 0); jl("rb", rl, nrl, 0); jl("kc", kc, nkc, 1); jl("kr", kr, nkr, 1); jl("sw", sw, nsw, 1); jl("lk", lk, nlk, 1); printf("}\n"); fflush(stdout); emitted++; }
+    if (fx || fn || fk || fq) printf(",\"r\":\"%s%s%s%s\"", fx ? "x" : "", fn ? "n" : "", fk ? "k" : "", fq ? "q" : ""); jl("th", th, nth, 0); jl("ar", ar, nar, 0); jl("gw", gw, ngw, 0); jl("rb", rl, nrl, 0); jl("kc", kc, nkc, 1); jl("kr", kr, nkr, 1); jl("sw", sw, nsw, 1); jl("lk", lk, nlk, 1); printf("}\n"); fflush(stdout); emitted++; }
   fprintf(stderr, "%s: %d kept of %ld in %lds\n", K, emitted, tried, (long)(time(0) - t0)); return 0; }

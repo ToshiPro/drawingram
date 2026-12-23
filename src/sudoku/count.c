@@ -1,10 +1,10 @@
 // Counts solutions (up to 2) by plain search, sharing no code with gen.c. Input (from count.js), one puzzle per line:
-// <id> <81 givens> <n peer pairs> a b … <n clues> then per clue: type value ncells cells…   types: 0 thermo 1 whispers 2 renban 3 arrow 4 cage 5 diagonal sum 6 white dot 7 black dot 8 sandwich
+// <id> <81 givens> <n peer pairs> a b … <n clues> then per clue: type value ncells cells…   types: 0 thermo 1 whispers 2 renban 3 arrow 4 cage 5 diagonal sum 6 white dot 7 black dot 8 sandwich 9 queen (not both 9)
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdint.h>
-static int g[81], np[81], pe[81][80], nc, ty[300], va[300], n[300], ce[300][12], no[81], on[81][40]; static long nodes; static int found;
+static int g[81], np[81], pe[81][80], nc, ty[600], va[600], n[600], ce[600][12], no[81], on[81][60]; static long nodes; static int found;
 static int fits(int q) { int f = 0, s = 0, e = 0, k = n[q], *c = ce[q], lo = 10, hi = 0, m = 0; (void)f; switch (ty[q]) {
   case 0: { int p = 0, gap = 0; for (int i = 0; i < k; i++) { gap++; if (g[c[i]]) { if (g[c[i]] < p + gap) return 0; p = g[c[i]]; gap = 0; } } return p + gap <= 9; }
   case 1: for (int i = 1; i < k; i++) if (g[c[i]] && g[c[i - 1]] && abs(g[c[i]] - g[c[i - 1]]) < 5) return 0; return 1;
@@ -14,6 +14,7 @@ static int fits(int q) { int f = 0, s = 0, e = 0, k = n[q], *c = ce[q], lo = 10,
   case 5: for (int i = 0; i < k; i++) g[c[i]] ? (s += g[c[i]]) : e++; return s + e <= va[q] && s + 9 * e >= va[q];
   case 6: return !g[c[0]] || !g[c[1]] || abs(g[c[0]] - g[c[1]]) == 1;
   case 7: return !g[c[0]] || !g[c[1]] || g[c[0]] == 2 * g[c[1]] || g[c[1]] == 2 * g[c[0]];
+  case 9: return g[c[0]] != 9 || g[c[1]] != 9;
   default: { int a = -1, b = -1; for (int i = 0; i < 9; i++) { if (g[c[i]] == 1) a = i; if (g[c[i]] == 9) b = i; }
     // some placement of the 1 and the 9 must still allow the sum
     for (int x = 0; x < 9; x++) for (int y = 0; y < 9; y++) { if (x == y || (a >= 0 && x != a) || (b >= 0 && y != b) || (a < 0 && g[c[x]]) || (b < 0 && g[c[y]])) continue; int l = x < y ? x : y, h = x < y ? y : x, S = 0, E = 0, M = 0, all = 0; for (int i = 0; i < 9; i++) { int v = g[c[i]]; if (v) all |= 1 << v; if (i > l && i < h) { if (v) S += v; else E++; } } (void)M; int A = 0, B = 0, z = E; for (int d = 2; d <= 8 && z; d++) if (!(all >> d & 1)) A += d, z--; if (z) continue; z = E; for (int d = 8; d >= 2 && z; d--) if (!(all >> d & 1)) B += d, z--; if (S + A <= va[q] && S + B >= va[q]) return 1; } return 0; } } }
