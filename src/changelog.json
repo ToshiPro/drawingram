@@ -1,5 +1,12 @@
 [
  {
+  "v": "0.21.3",
+  "notes": [
+   "Dark themes: digits and text are a soft off-white instead of white, your own digits a calmer blue, and the grid lines dimmer. The sudoku board has a color of its own in each dark theme, warm charcoal in Black, instead of the same blue-gray everywhere.",
+   "Dark themes: thermometers and colored lines are darker, so notes written on them are easier to read."
+  ]
+ },
+ {
   "v": "0.21.2",
   "notes": [
    "Sudoku variants: the row and column highlight now covers every cell the selected cell sees, so also its box, and depending on the rules its knight's moves, touching corners, diagonals, cage or purple line. Classic keeps row and column only."

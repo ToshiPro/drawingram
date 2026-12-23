@@ -102,5 +102,7 @@ The app opens on a game selection page (`#hub`). `GM` is the game on screen (`nu
 
 Play rules asked by the owner (0.20.2): with several cells selected a digit is always written as a note (last type picked, centre at first), never big; mistakes are never shown (red digits are a setting, off). 0.21, also at the owner's request: no Check, no Hint, no rule text or switches on the play screen (they are in the settings behind the gear), number keys as large as the room allows with only the digit on them, and only the colours in Color mode. The solving order `o` stays in `sudoku.json` but is no longer shipped.
 
+Dark sheets (0.21.3): the owner finds pure white digits and a blue-gray board tiring. Digits stay off-white (`dig`), lines dim, and each dark theme has its own `board` colour.
+
 ### Merge (`merge/`)
 `engine.js` holds rules, families, recipes, buildings and prices; `sim.js` plays whole games with a bot. No energy, timers or payments, at the owner's request: pressure comes from room on the board (cells open slowly) and the order bonus, which shrinks per tap. A source only gives its own family: 0.20 mixed in 25% of items from other families, and the owner read it as broken buttons (removed in 0.20.1, do not bring back). The bot needs about 28,000 actions for the 24 buildings. After any change of numbers, run `node sim.js`.
