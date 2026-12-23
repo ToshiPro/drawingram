@@ -1158,7 +1158,7 @@ $('wBack').onclick = () => { close('winOv'); leave(true); };
 /*SUITEJS*/
 
 // ---------- boot ----------
-self.__cg = { get T() { return T; }, get TV() { return TV; }, GAMES, openGame, startSort, goHub, get GM() { return GM; }, VER, LAB, EASY, paintSets, get G() { return G; }, get V() { return V; }, get S() { return S; }, get U() { return U; }, PR, start, puzzleById, cluePos, edges };
+self.__cg = { get D9() { return D9; }, get DV() { return DV; }, startSud, get T() { return T; }, get TV() { return TV; }, GAMES, openGame, startSort, goHub, get GM() { return GM; }, VER, LAB, EASY, paintSets, get G() { return G; }, get V() { return V; }, get S() { return S; }, get U() { return U; }, PR, start, puzzleById, cluePos, edges };
 document.fonts && document.fonts.ready.then(() => { timerFont(); if (G) draw(); if (playing()) game().layout(); });
 let rzT = 0; addEventListener('resize', () => { setUnit(); layoutBrushes(); clearTimeout(rzT); rzT = setTimeout(() => { refresh(); if (playing()) game().layout(); }, 150); });
 setUnit(); applyFont(); goHub();

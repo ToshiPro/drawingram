@@ -1,5 +1,14 @@
 [
  {
+  "v": "0.19",
+  "notes": [
+   "New game: Sudoku. 500 puzzles in 13 sections: Classic, Diagonal, Knight, King, Thermometers, Arrows, Killer cages, Kropki dots, German whispers, Renban lines, Sandwich, Little killer and Mixed rules. Each section goes from Easy to Expert; every grid has one solution and can be solved without guessing.",
+   "Corner notes sit where the digit sits on a 3×3 pad (1 top left, 9 bottom right), center notes are larger, and 9 colors can mark cells, several per cell if you want.",
+   "Three highlights to switch on or off: row and column, same digit, and possible spots of the selected digit in the boxes lined up with it.",
+   "Drag to select several cells, double tap to select every equal digit or color, Multi to add cells one by one. Undo, redo, check, and a hint that first shows the cell and what to look for, then the digit."
+  ]
+ },
+ {
   "v": "0.18",
   "notes": [
    "The app now opens on a game selection page. Every game has its own home page with the profile switch, and the button at the lower right goes back to the selection.",

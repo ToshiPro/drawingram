@@ -4,6 +4,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), S = f => path.join(__dirname, f);
 const J = f => fs.existsSync(S(f)) ? JSON.parse(fs.readFileSync(S(f), 'utf8')) : [];
 const fails = require('./verify.js')(true); if (fails.length) { console.error('Content check failed:\n' + fails.join('\n')); process.exit(1); } // never ship a grid that breaks the content rules
+for (const [f, a] of [['tubes/check.js', []], ['sudoku/check.js', ['--quick']]]) require('child_process').execFileSync('node', [S(f), ...a]); // the newer games' content: throws on a broken level
 const core = fs.readFileSync(S('core.js'), 'utf8'); if (core.includes('</script')) throw new Error('core.js must not contain </script');
 const strip = a => a.map(({ orig, pal0, ...x }) => x);
 const packs = J('packs4.json');
