@@ -1,5 +1,11 @@
 [
  {
+  "v": "0.22.2",
+  "notes": [
+   "Sudoku: when a digit is highlighted, center notes with that digit show it in the same yellow."
+  ]
+ },
+ {
   "v": "0.22.1",
   "notes": [
    "Sudoku: dragging to select skips the cells that already hold a digit. Tap them, or use Multi, to select them."
