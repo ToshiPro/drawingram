@@ -5,7 +5,7 @@ const P = { SPD: 0, DMG: 1, FLAGS: 2, PTICKS: 3, PSPREAD: 4, LRATE: 5, LRANGE: 6
 // red: most health that the regions add, slope: how fast it comes with distance, noise: contrast of the bands. RAMP: one colour per value of health, 1 first
 const RAMP = '#AAAAAA #00B800 #98B200 #BF8700 #C85C00 #CE3800 #D40007 #D4004E #D4008E #D000CE #9608D4 #5C1ADA #401EDA #202EDA #0056E0 #0082DE #10AEC8 #14BEAC #28CC94 #3CD87E #7CFF84 #F2FF70 #FFD66E #FFAE66 #FF8A5C #FF6A6E #FF7AAE #FF84F4'.split(' '); // 1 to 16 measured on the owner's recordings of the original, decoded as BT.709 as their files say (0.38; BT.601 gave a yellower green and darker reds), 17 and up are ours
 const WORLDS = [
-  { id: 1, name: 'Abyss', px: 1e7, R: 1905, S: 3832, red: 10, slope: 0, noise: 1, rule: 'No special rule', bg: ['#14211A', '#000A06'], line: '#FFFFFF' },
+  { id: 1, name: 'Abyss', px: 1e7, R: 1905, S: 3832, red: 10, slope: 0, noise: 1, rule: 'No special rule', bg: ['#141F19', '#000E09'], line: '#FFFFFF' },
   { id: 2, name: 'Clockwork', px: 2e7, R: 2644, S: 5304, red: 12, slope: 0, noise: 1, rule: 'No special rule', bg: ['#1C1A24', '#060409'], line: '#FFFFFF' },
   { id: 3, name: 'Vaults', px: 3e7, red: 14, slope: 0, noise: 1, lock: [60, 2400], rule: 'Closed chambers with locks to break', hint: 'Some chambers are closed. Hit the brass lock in their wall, anywhere, until it gives way.', bg: ['#231A12', '#080503'], line: '#FFFFFF' },
   { id: 4, name: 'Wind', px: 3e7, red: 16, slope: 0, noise: 1, rule: 'Currents bend your shots', hint: 'Currents flow through this sky. They bend every shot, follow the streaks to see where they lead.', bg: ['#101C2A', '#03070D'], line: '#FFFFFF' },
