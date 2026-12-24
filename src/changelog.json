@@ -1,5 +1,13 @@
 [
  {
+  "v": "0.33",
+  "notes": [
+   "Ludo: the setup screen is now the board itself. Tap a corner to choose who plays there: a person, one of three robots, or nobody.",
+   "Ludo: your colour turns the board, horses hop into their stables, and the safe squares light up when you change them.",
+   "Ludo: a game in progress shows its board on the resume button."
+  ]
+ },
+ {
   "v": "0.32",
   "notes": [
    "Golden Pixel: silver balls fly slower and turn more softly, as if through sand.",

@@ -116,6 +116,9 @@ Only on Aurore's profile (`only: ludoOnly`, `hereGames()`). `engine.js`: rules, 
 - A throw and a move are saved before they are shown, so reloading cannot replay a throw. The first player's corner is turned to the bottom left.
 - 0.23.1: the whole game is in French (`tx`, `trLudo` and `FRW` in `suite.js` for the shared dialogs; every new text of this game must be French). One level per AI (`set.lvs`, order of `lAIs`). Safe squares: `S.safe` 0 / 1 / 2, `LD.kept`.
 
+- 0.33, Ludo setup (owner: less management app, more game): the board is the menu. `set.cor` = who sits in each corner of the screen ('me' always bottom left, 'p2', AI level 0 to 2, null), `set.c1` = my colour, which turns the board (`lRot`, `lSeatAt`). Older setups are converted in `lSet`. `lWith` lends the game's drawing code a state for previews.
+- The die (owner's rule, never change it): `LD.roll` takes no argument, reads the cryptographic generator, and is the same call for people and robots. Levels only change `LD.choose`, which runs after the throw. Measured over 8 million throws in whole games, split by level, by seat and by first or last place: every face 16.5 to 16.8 %. No balancing of any kind.
+
 ### Golden Pixel (`gold/`), 0.24 to 0.26
 A page of its own (`gold.html` at the root, assets in `../gold/`), because of its size; the games page only holds its card (`goldcard.js`). Inspired by 10 Million Pixels; name, maps and drawings are ours. Never copy that game's drawings.
 - `engine.c`: all physics, one byte per pixel (codes at the top of the file). `make.sh` compiles it to `../gold/engine.wasm` with clang; run it after any change. `rules.js`: worlds, balls, trees, prices, bonuses, shared with `sim.js`, a bot that plays whole games (`node sim.js world seed`; `MAX` seconds, `W` = JSON that overrides a world). Always re-run it after touching a number: target about 1.5 to 2 h for world 1, 2.5 h for world 2.
