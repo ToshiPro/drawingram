@@ -107,14 +107,14 @@ def bubbles(s, x, y, h, n, seed):
     for i in range(n): s.circ(x + r.uniform(-34, 34), y - h * i / n, r.choice((5, 8, 12, 16)), 3)
 def build(R):
     s = Sheet(R)
-    # around the start: a whirlpool, three arms of white pixels met from the first seconds (about 9 % of the pixels there, as in the original)
+    # around the start: a whirlpool, three arms of white pixels met from the first seconds (about 10 % of the pixels up to 25 px, few further out, as in the original)
     for arm in range(3):
         r, a, k = 5.2 + arm * .5, arm * 2 * pi / 3 + .5, 0
-        while r < 62:
-            x, y = r * cos(a), r * sin(a); n = (1, 1, 2, 1, 3, 1, 2)[k % 7] if r < 40 else (2, 1, 4)[k % 3]
+        while r < (25 if arm else 58):
+            x, y = r * cos(a), r * sin(a); n = (1, 1, 2, 1, 1, 1, 2)[k % 7]
             if abs(sin(a)) > .7: s.px(x - n / 2, y, n, 1)
             else: s.px(x, y - n / 2, 1, n)
-            d = 1.7 + n * .8 + r * .022; a += d / r; r += d / r * 11.5 / (2 * pi); k += 1
+            d = 1.7 + n * .8 + r * .022 if r < 25 else 4.5 + n; a += d / r; r += d / r * 11.5 / (2 * pi); k += 1
     # surface
     with s.at(0, -1330, 1): pass
     ship(s, -60, -1410, .92)

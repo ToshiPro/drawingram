@@ -1,5 +1,20 @@
 [
  {
+  "v": "0.28",
+  "notes": [
+   "Golden Pixel, corrected on recordings of the original:",
+   "Tiers of health follow its real mix and patterns, with its exact colours. White pixels are dense around the start only.",
+   "Poison ticks once a second per pixel with a yellow flash, and jumps from pixel to pixel. Lightning strikes once a second and never misses a pixel in reach. The smash ball also damages covered pixels.",
+   "Every ball flies and bounces exactly at the angle you give it.",
+   "The gravity ball really falls towards where you shot it: it slows down, turns back and comes again.",
+   "Silver pixels: hidden like the others, then shining with rays. Only a silver ball breaks them, and the find has its own scene. The golden pixel gets the same in gold. The map goes dark while a silver ball flies.",
+   "Silver balls are pulled by the nearest silver pixel, bounce off white pixels and stop at the first other one.",
+   "New merge screen: drag two balls together.",
+   "A new ball opens next to any upgrade you own. Blue and grey balls gain less speed per upgrade.",
+   "Worlds started before this version start again."
+  ]
+ },
+ {
   "v": "0.27",
   "notes": [
    "Golden Pixel: new upgrade tree, laid out like the original: one block around the directional ball, where each upgrade opens the ones next to it.",

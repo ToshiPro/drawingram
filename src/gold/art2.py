@@ -94,8 +94,8 @@ def build(R):
         for q in range(12, 15 if i % 3 else 17): s.px(q * cos(a), q * sin(a))
     for i in range(48): a = i * pi / 24; s.px(20.5 * cos(a), 20.5 * sin(a))
     for q in range(5): s.px(8.5 * cos(.8) + q * cos(.8) * 2.2, -8.5 * sin(.8) - q * sin(.8) * 2.2); s.px(-8.5 * cos(.3) - q * cos(.3) * 2.2, -8.5 * sin(.3) - q * sin(.3) * 2.2)
-    for i in range(10):
-        a = i * pi / 5 + .2; x, y = 33 * cos(a), 33 * sin(a)
+    for i in range(5):
+        a = i * pi / 2.5 + .2; x, y = 33 * cos(a), 33 * sin(a)
         for t in range(12):
             b = t * pi / 6
             for q in ((5, 6) if t % 2 else (5,)): s.px(x + q * cos(b), y + q * sin(b))
