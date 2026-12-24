@@ -40,6 +40,14 @@ All puzzle-screen sizes are in `--u` (1 u = 1 pt on a 1032-pt-wide iPad; `setUni
 - `TILE`: full-cell outline, 4 waves per side, same wave on opposite sides. Shading: black 0 → 7.5 % → 10 % top to bottom.
 - Animations (per 60 fps frame): tile grow `GROW_MS` (0.5 → 1, quad ease-out, 10 frames) with `PAW_SZ` and 3 bubbles (`BUB_R`, `BUB_ENV`); erase fade `FADE_MS`; finished clue `VAN_SPIN` + `VAN_SHR`; clue pop-in `POPIN`; colour-select pulse `pulseScale` (1.31 peak at 4 frames, 12 total); bottom-bar wipe radius `WIPE_R`.
 
+## Shell (suite review, after 0.37)
+- Fonts: Nunito (variable, 200 to 1000) and Oswald 600, latin, OFL, in `fonts/`; `build.js` puts them in the page as `@font-face` (`/*FONTS*/`). No request to a font server: the first launch and a launch offline look the same.
+- `sw.tpl.js` caches `index.html` and `gold.html` at install (the install fails without them), then Golden Pixel's engine and maps one by one. Before, a new version emptied the cache and the page only came back at the next launch online: in between the app did not open offline. `V` in the worker is the app version (`build.js`), the `?v=` under which `gold.html` asks for its files.
+- Games page: two columns when the screen is wide and low (`min-width:1000px` and `max-height:1100px`), so every game is on the page without scrolling.
+- A wing of Drawingram's home opens its list on the first set with something left (`nextStrip`).
+- Frescoes are drawn from a bitmap of one pixel per cell (`fBmp`, `CHK`), never cell by cell.
+- `paintings6.js` + `paintings6.txt` → `paintings_big2.json` (ids p126 and up, APPEND ONLY): the drawings are text, one line per row. What line logic needs from a drawing: single dots of a colour must form a full lattice (the same columns in every row that has them), twin details in mirrored places are ambiguous, and a rule of thumb is that eyes and nostrils share columns. Pictures that needed more than a handful of changed cells were dropped.
+
 ## Saves
 localStorage per profile: `drawingram.profiles`, `drawingram.save.<profileId>` (`done`, `cur` = in-progress board strings, `opts`).
 
@@ -95,7 +103,7 @@ The app opens on a game selection page (`#hub`). `GM` is the game on screen (`nu
 - Top of every page: `padding-top: var(--clear)`, never the bare safe-area inset. iPadOS blurs the top of an installed app down to about 72 pt (measured on the owner's screenshot); nothing readable or tappable may sit there.
 
 ### Color Sort (`tubes/`)
-`gen.c` makes levels and finds the exact shortest solution (A*), the losing pours along it and how often a short-sighted player gets through; `pick.js` chose the 60 levels; `check.js` replays each stored solution with the app's engine (run by `build.js`). Classic levels with equal tubes and two spares are forgiving; padlocks and mixed heights make the traps. No hidden units.
+`gen.c` makes levels and finds the exact shortest solution (A*), the losing pours along it and how often a short-sighted player gets through; `pick.js` chose the 60 levels; `check.js` replays each stored solution with the app's engine (run by `build.js`). Classic levels with equal tubes and two spares are forgiving; padlocks and mixed heights make the traps. No hidden units. Later levels are added with `tubes/grow.js <folder of candidates> 12 --write`, which only appends; the app shows a pack by difficulty (`TVIEW`, `TRANK` in `sort.js`), so a level's number on screen is its rank, not its id.
 
 ### Sudoku (`sudoku/`)
 `gen.c`: full grid that respects the rules → clues read off it → givens removed while a human-style solver (priced techniques, no trial) still finishes. Difficulty `d` = summed price; `o` = solving order with the hardest technique before each cell (hints). `pick.js` chose 500 in 13 sections, sorted by `d`. `check.js` tests rules (build runs `--quick`); `count.js | count` (C) is an independent search: every puzzle must come out with exactly one solution.
