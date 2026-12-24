@@ -26,6 +26,6 @@ fs.writeFileSync(path.join(ROOT, 'index.html'), html);
 const GP = ['gold/rules.js', 'gold/sound.js', 'gold/render.js', 'gold/main.js'].map(T); if (GP.join('').includes('</script')) throw new Error('gold files must not contain </script');
 const gold = T('gold/page.html').replace('/*FONT*/', () => fs.readFileSync(S('gold/font/jersey-10-latin-400-normal.woff2')).toString('base64')).replace('/*DIGITS*/', () => fs.readFileSync(S('gold/font/digits.woff2')).toString('base64')).replace('/*RULES*/', () => T('gold/maps.js') + '\n' + GP[0] + '\n' + GP[1]).replace('/*RENDER*/', () => GP[2]).replace('/*MAIN*/', () => GP[3].replace('/*BUILD*/', VER.v) + '\nhome();'); for (const m of gold.matchAll(/<script>([\s\S]*?)<\/script>/g)) new (require('vm').Script)(m[1], { filename: 'gold.html script' });
 fs.writeFileSync(path.join(ROOT, 'gold.html'), gold);
-fs.writeFileSync(path.join(ROOT, 'sw.js'), fs.readFileSync(S('sw.tpl.js'), 'utf8').replace(/const C = 'drawingram-[^']*';/, `const C = 'drawingram-${VER.b}';`));
+fs.writeFileSync(path.join(ROOT, 'sw.js'), fs.readFileSync(S('sw.tpl.js'), 'utf8').replace(/const C = 'drawingram-[^']*', V = '';/, `const C = 'drawingram-${VER.b}', V = '${VER.v}';`));
 fs.writeFileSync(path.join(ROOT, 'version.json'), JSON.stringify(VER));
 console.log('built v' + VER.v, 'packs', packs.length, 'grids', packs.reduce((a, p) => a + p.items.length, 0), 'paintings', paint.length, 'frescoes', fres.length);
