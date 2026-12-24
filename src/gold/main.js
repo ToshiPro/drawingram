@@ -104,7 +104,7 @@ const originAt = (x, y, r) => { const [a, b] = toMap(x, y), c = E.openNear(a, b,
 // ---- touch and mouse
 const P = new Map(); let gest = null; const cv = $('cv');
 cv.addEventListener('contextmenu', e => e.preventDefault()); addEventListener('contextmenu', e => { if (!/^(INPUT|TEXTAREA|PRE)$/.test(e.target.tagName)) e.preventDefault(); });
-cv.addEventListener('pointerdown', e => { if (!run || stress) return; SND.wake(); PADON = false; document.body.classList.remove('pad'); try { cv.setPointerCapture(e.pointerId); } catch (x) {} P.set(e.pointerId, [e.clientX, e.clientY]); goal = null; if (upOpen()) closeUp();
+cv.addEventListener('pointerdown', e => { if (!run || stress) return; SND.wake(); PADON = false; document.body.classList.remove('pad'); try { cv.setPointerCapture(e.pointerId); } catch (x) {} if (e.isPrimary) P.clear(); /* the only finger on the screen: one whose end never came must not turn it into a pinch */ P.set(e.pointerId, [e.clientX, e.clientY]); goal = null; if (upOpen()) closeUp();
   if (P.size >= 2) { aim = null; const [a, b] = [...P.values()]; gest = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; return; }
   if (e.pointerType === 'mouse' && e.button !== 0) { gest = { pan: [e.clientX, e.clientY] }; return; }
   const o = originAt(e.clientX, e.clientY, e.pointerType === 'mouse' ? 12 : 26); if (!o) { gest = { pan: [e.clientX, e.clientY] }; return; } gest = null; aim = { o, id: e.pointerId, s: [e.clientX, e.clientY], d: null, t: clock, held: false }; });
