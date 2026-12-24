@@ -107,13 +107,11 @@ def bubbles(s, x, y, h, n, seed):
     for i in range(n): s.circ(x + r.uniform(-34, 34), y - h * i / n, r.choice((5, 8, 12, 16)), 3)
 def build(R):
     s = Sheet(R)
-    # around the start: a loose whirlpool, two arms of short strokes met from the first seconds. The owner found three tight arms of single dots too full (0.30: about 5 % of the pixels up to 28 px, was 9 %)
-    for arm in range(2):
-        r, a, k = 4.6 + arm * .6, arm * pi + .5, 0
-        while r < (29 if arm else 56):
-            n = (3, 5, 2, 6, 4, 1)[(k + 2 * arm) % 6]
-            t = 14 / (2 * pi); [s.px((r + t * u / r) * cos(a + u / r) - .5, (r + t * u / r) * sin(a + u / r) - .5) for u in np.arange(0, n * 1.1 - .01, 1.1)]
-            d = n * 1.1 + 4.6 + r * .16; a += d / r; r += d / r * 14 / (2 * pi); k += 1
+    # around the start: few white pixels, like the original (0.40: measured on the owner's game, 8 % up to 10 px, 1 to 2.5 % up to 40, 3 % around 45, 1 % up to 70, next to nothing up to 150). Before, walls took a third of the hits here
+    for q in range(-5, 6): s.px(-7 + q * .3, 2 + q) # a small seahorse swims beside the opening
+    [s.px(a, b) for a, b in ((-9, -4), (-10, -4), (-11, -3), (-8, -5), (-7, -5), (-6, -4), (-10, 0), (-11, 1), (-10, 2), (-5, 8), (-4, 8), (-3, 7), (-4, 6))]
+    for i in range(30): a = i * pi / 15 + .1; s.px((13 + i * .72) * cos(a * 1.12) - .5, (13 + i * .72) * sin(a * 1.12) - .5) # one turn of bubbles, widening
+    for i in range(3): a = i * 2 * pi / 3 + .5; s.circ(0, 0, 47, 2.6, a, a + .82) # three arcs with wide gaps
     # surface
     with s.at(0, -1330, 1): pass
     ship(s, -60, -1410, .92)
@@ -137,8 +135,8 @@ def build(R):
     for q in ([(-1130, 1258), (-1000, 1300), (-900, 1370), (-760, 1424), (-560, 1486), (-380, 1500)], [(380, 1510), (560, 1490), (760, 1430), (900, 1366), (1010, 1296), (1140, 1262)], [(-260, 1640), (-110, 1668), (20, 1654), (180, 1670), (280, 1640)]): s.spl(q)
     chest(s, 40, 1604, .62, -.06)
     for a in ((-820, 1100, 420, 9, 1), (560, 1660, 120, 4, 2), (150, -260, 260, 6, 3), (-1420, 260, 300, 8, 4), (1180, 760, 200, 5, 5)): bubbles(s, *a)
-    # start: a compass rose with gaps wide enough for a stream of balls
-    for i in range(8): a = i * pi / 4; s.circ(0, 0, 74, 4, a + .2, a + pi / 4 - .2); L = 190 if i % 2 == 0 else 132; u = a + pi / 8; s.line([(92 * cos(u - .1), 92 * sin(u - .1)), (L * cos(u), L * sin(u)), (92 * cos(u + .1), 92 * sin(u + .1))], 3.4, True)
+    # further out, a compass rose with room between its points
+    for i in range(8): u = i * pi / 4 + pi / 8; r0 = 172; L = 262 if i % 2 == 0 else 218; s.line([(r0 * cos(u - .05), r0 * sin(u - .05)), (L * cos(u), L * sin(u)), (r0 * cos(u + .05), r0 * sin(u + .05))], 3.4, True)
     s.circ(0, 0, R + 1.5, 5); return s
 if __name__ == '__main__':
     import cv2, sys; s = build(1793); b = s.bits(); im = np.where(b, 235, 22).astype(np.uint8); cv2.imwrite('/tmp/g/a1.png', cv2.resize(im, (1500, 1500), interpolation=cv2.INTER_AREA))

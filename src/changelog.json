@@ -1,5 +1,12 @@
 [
  {
+  "v": "0.40",
+  "notes": [
+   "Golden Pixel, measured on 25 minutes of your own game of the original: the bands of tiers have its smooth shapes, light blue pixels are as frequent near the start as there (four times more than before), and gravity balls pull 3 % harder.",
+   "Golden Pixel, worlds 1 and 2: far fewer white pixels around the start. They took a third of the hits. A world already begun keeps its map: start it again to get the new one."
+  ]
+ },
+ {
   "v": "0.39",
   "notes": [
    "The same saves on every device: Settings, Sync between devices, enter your code once on each. All games and both profiles, and the map in progress of Golden Pixel.",

@@ -101,7 +101,7 @@ def build(R):
             for q in ((5, 6) if t % 2 else (5,)): s.px(x + q * cos(b), y + q * sin(b))
     for i in range(60): a = i * pi / 30; s.px(47 * cos(a), 47 * sin(a), 1 + (i % 5 == 0), 1 + (i % 5 == 0))
     # start: a sun with orbits
-    for i in range(12): a = i * pi / 6; s.circ(0, 0, 76, 4, a + .13, a + pi / 6 - .13); s.star(118 * cos(a), 118 * sin(a), 20 if i % 3 == 0 else 11, 4, .3, 3, True, a)
+    for i in range(12): a = i * pi / 6; (s.circ(0, 0, 76, 3, a + .13, a + pi / 6 - .13) if i % 2 else None); s.star(118 * cos(a), 118 * sin(a), 20 if i % 3 == 0 else 11, 4, .3, 3, True, a)
     arcs(s, 300, [.5] * 5, 5, .3); arcs(s, 470, [.42] * 7, 5, .9); arcs(s, 690, [.4] * 8, 5, .2)
     planet(s, 300 * cos(1.0), 300 * sin(1.0), 34, 2); planet(s, 470 * cos(-2.1), 470 * sin(-2.1), 52, 3, -.35); planet(s, 470 * cos(.55), 470 * sin(.55), 30, 4); planet(s, 690 * cos(2.75), 690 * sin(2.75), 66, 1); planet(s, 690 * cos(-.75), 690 * sin(-.75), 44, 2); planet(s, 690 * cos(1.45), 690 * sin(1.45), 40, 4)
     # sky
