@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.38",
+  "notes": [
+   "Golden Pixel, look: colours, trails, ball size, the glow of white pixels and the flash of purple pixels measured again on the original, frame by frame.",
+   "Golden Pixel: a ball you cannot pay for is dimmed. Pixels left are shown once the golden pixel is found.",
+   "Golden Pixel: a game reopens where you left it. Coming back to the app never leaves a black map or a save that fails, and saving no longer slows the game.",
+   "Golden Pixel: aiming a silver or golden ball with hold to fire shoots one, not the whole stock. The bonus of a cleared world can no longer be lost.",
+   "Drawingram: 27 new paintings, 18 of 15x20 and 9 of 15x15. Each wing opens on the next set to paint.",
+   "Color Sort: 60 new levels, 24 per pack, sorted by difficulty: a level can have a new number.",
+   "Everything works offline right after an update. Frescoes open faster. The games page fits an iPad on its side without scrolling."
+  ]
+ },
+ {
   "v": "0.37",
   "notes": [
    "Golden Pixel: merging works like the original. The first silver pixel opens the silver tree, and its first node, for one point, gives the merge.",
