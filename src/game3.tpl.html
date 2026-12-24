@@ -483,9 +483,16 @@ function renderHome() {
     if (b.dataset.m === 'paint') for (const id of next(pIds, innerWidth < 700 ? 4 : 6)) { const P = puzzleById(id); paintMini(add(), P, P.H >= P.W * 1.4 ? 120 : 96); }
     if (b.dataset.m === 'fresco') for (const fi of fNext) { const f = FRESCO[fi], h = f.W > f.H ? 84 : 120; drawFresco(add(), fi, Math.round(h * f.W / f.H)); }
     if (b.dataset.m === 'grids') for (const id of next(gIds, innerWidth < 700 ? 4 : 6)) { const P = puzzleById(id); paintMini(add(), P, 112); }
-    b.onclick = () => ({ paint: showPaintings, fresco: showFrescoes, grids: showGrids, lab: showLab })[b.dataset.m](); });
+    b.onclick = () => { const id = nextStrip(b.dataset.m); if (id) FOCUS = { id, hi: true }; ({ paint: showPaintings, fresco: showFrescoes, grids: showGrids, lab: showLab })[b.dataset.m](); }; });
   const all = Object.values(S.done), tt = all.reduce((a, v) => a + (v.t || 0), 0);
   $('stats').innerHTML = `<div><b>${all.length}</b>grids painted</div><div><b>${fmt(tt)}</b>painting time</div>`;
+}
+// where to go on in a wing: its first set with something left (for frescoes, a set with a fresco under way first). Coming from the home page, the list opens on that strip and outlines it
+function nextStrip(k) {
+  if (k === 'paint') { const C = paintSets(), bk = bookKey(); for (let c = 0; c < C.length; c++) for (let x = 0; x < C[c].sets.length; x++) if (C[c].sets[x].some(i => !S.done[bk + i])) return 'pset' + c + '-' + x; }
+  if (k === 'grids') { const pi = PACKS.findIndex(pk => pk.items.some((_, j) => !S.done[pk.key + '-' + j])); if (pi >= 0) return 'pack' + pi; }
+  if (k === 'fresco') { const F = frescoSets(); for (const want of [fi => fDone(fi) && !fFull(fi), fi => !fFull(fi)]) for (let g = 0; g < F.length; g++) for (let x = 0; x < F[g].length; x++) if (F[g][x].some(want)) return 'fset' + g + '-' + x; }
+  return null;
 }
 // a started grid on the home page opens a card first: details, continue, or erase its progress
 let contP = null;
