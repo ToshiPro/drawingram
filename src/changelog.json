@@ -1,5 +1,13 @@
 [
  {
+  "v": "0.37",
+  "notes": [
+   "Golden Pixel: merging works like the original. The first silver pixel opens the silver tree, and its first node, for one point, gives the merge.",
+   "Golden Pixel: a merged ball replaces the first of the two: same place, same price, one more ability. Its button shows both colours. Only balls you can launch are offered.",
+   "Golden Pixel: the deep parts of the maps follow the original's end game. New game needed."
+  ]
+ },
+ {
   "v": "0.36",
   "notes": [
    "Golden Pixel: harder and closer to the original. Whole regions of tougher pixels, up to health 16, begin about 60 pixels from the start. Needs a new game: a map in progress keeps its pixels.",
