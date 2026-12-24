@@ -24,7 +24,7 @@ function spread(pal, pairs) {
 }
 const allPairs = k => { const o = []; for (let i = 0; i < k; i++) for (let j = i + 1; j < k; j++) o.push([i, j]); return o; };
 function frescoPairs(fr) { const set = new Set(); for (let ti = 0; ti < fr.W / 10 * fr.H / 15; ti++) { const i0 = ti % (fr.W / 10), j0 = Math.floor(ti / (fr.W / 10)), u = new Set(); for (let y = 0; y < 15; y++) for (let x = 0; x < 10; x++) u.add(+fr.g[(j0 * 15 + y) * fr.W + i0 * 10 + x]); const a = [...u].sort((p, q) => p - q); for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) set.add(a[i] + ',' + a[j]); } return [...set].map(s => s.split(',').map(Number)); }
-const FILES = { paint: ['paintings.json', 'paintings_more.json', 'paintings_big.json', 'easy.json'], fresco: ['frescoes.json', 'frescoes_more.json', 'frescoes_wide.json', 'frescoes_portrait.json', 'frescoes_wide2.json', 'frescoes_portrait2.json'] };
+const FILES = { paint: ['paintings.json', 'paintings_more.json', 'paintings_big.json', 'paintings_big2.json', 'easy.json'], fresco: ['frescoes.json', 'frescoes_more.json', 'frescoes_wide.json', 'frescoes_portrait.json', 'frescoes_wide2.json', 'frescoes_portrait2.json'] };
 function run(fix) { const rep = { grids: 0, close: 0, left: 0, min: 999 };
   for (const kind of ['paint', 'fresco']) for (const fn of FILES[kind]) { if (!fs.existsSync(fn)) continue; const A = JSON.parse(fs.readFileSync(fn, 'utf8')); let ch = false;
     for (const p of A) { const pairs = kind === 'paint' ? allPairs(p.pal.length) : frescoPairs(p); rep.grids++; const r = spread(p.pal, pairs); if (r.before < MIN) { rep.close++; if (fix) { p.pal = r.pal; ch = true; if (r.after < MIN - .5) rep.left++; rep.min = Math.min(rep.min, r.after); } else rep.min = Math.min(rep.min, r.before); } }
