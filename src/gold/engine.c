@@ -21,7 +21,7 @@ static float P[NT][NP], poiEvery = .5f, poiT; static u32 poi[NPOI]; static u8 po
 typedef struct { unsigned short x, y; u8 v, k, w, z; } Chg; /* w: health before */ static Chg chg[CHG]; static u16 opened[CHG]; /* pairs */
 static float bolt[NBOLT * 4], seg[NSEG * 5], head[MAXB * 3], ev[256 * 4], tr[64 * 2]; static int nev;
 static short sx[NSPEC], sy[NSPEC]; static u8 st[NSPEC], ss[NSPEC]; /* ss: 0 hidden, 1 seen, 2 taken */
-static float hitsWall, hitsPix; static u32 rs = 2463534242u; static u8 *dirty; static int ST; /* 256-pixel squares changed since the last save */
+static float hitsWall, hitsPix, goldHits; static u32 rs = 2463534242u; static u8 *dirty; static int ST; /* 256-pixel squares changed since the last save */
 static inline u32 rnd(void) { rs ^= rs << 13; rs ^= rs >> 17; rs ^= rs << 5; return rs; }
 static inline float rf(void) { return (rnd() >> 8) * (1.f / 16777216.f); }
 #define SQ __builtin_sqrtf
@@ -38,7 +38,7 @@ static void brk(int p, int k) { was = g[p]; g[p] = 0; remain--; mined++; int b =
 static void collect(int p, int k) { int x = p % S, y = p / S; for (int i = 0; i < nspec; i++) if (ss[i] != 2 && sx[i] == x && sy[i] == y) { ss[i] = 2; brk(p, 10 + st[i]); event(st[i], x, y, i); return; } brk(p, k); }
 API void take(int i) { if (i >= 0 && i < nspec && ss[i] != 2) collect(sy[i] * S + sx[i], 0); }
 /* 1 if the pixel broke */
-static int damage(int p, int d, int k, int silver) { int v = g[p]; if (!v || v >= 234) return 0; if (v >= 230) { if (v == 232 && !silver) return 0; collect(p, k); return 1; } int h = v > 100 ? v - 100 : v; hitsPix++; if (d >= h) { brk(p, k); return 1; } was = v; g[p] = v - d; push(p, 128 + k); return 0; }
+static int damage(int p, int d, int k, int silver) { int v = g[p]; if (!v || v >= 234) return 0; if (v >= 230) { if (v >= 232 && !silver) return 0; collect(p, k); return 1; } int h = v > 100 ? v - 100 : v; hitsPix++; if (d >= h) { brk(p, k); return 1; } was = v; g[p] = v - d; push(p, 128 + k); return 0; }
 static u8 pj[NPOI]; static float pw[NPOI]; /* jumps left, given away at the first tick; time to the next tick. Measured on the owner's recording: ticks 1 / rate apart, the first one 1 to 1.4 times that after the contact, a clock per pixel */
 static void poison(int p, int ticks, int jumps) { int v = g[p]; if (v < 1 || v > 100 || npoi >= NPOI) return; g[p] = v + 100; was = v; push(p, 255); poi[npoi] = p; pw[npoi] = poiEvery * (1 + .4f * rf()); pj[npoi] = jumps > 250 ? 250 : jumps; pot[npoi++] = ticks; }
 static const signed char OFF[8][2] = { {1,0},{-1,0},{0,1},{0,-1},{1,1},{-1,1},{1,-1},{-1,-1} };
@@ -59,9 +59,9 @@ static void norm(int i) { float l = SQ(vx[i] * vx[i] + vy[i] * vy[i]); if (l < 1
 static void skew(int i) { if (AB(vx[i]) < SKEW) vx[i] = (vx[i] > 0 || (vx[i] == 0 && rnd() & 1) ? SKEW : -SKEW) * (1 + .3f * rf()); else if (AB(vy[i]) < SKEW) vy[i] = (vy[i] > 0 || (vy[i] == 0 && rnd() & 1) ? SKEW : -SKEW) * (1 + .3f * rf()); norm(i); }
 #define HITS 3 /* a silver ball bounces off white pixels and disappears at the 3rd in a row; the first ordinary pixel stops it, unless it can go through some */
 /* a ball meets a full cell; returns 1 if it goes through */
-static int meet(int i, int t, int f, const float *p, int q) { int v = g[q]; if (v >= 254) { hitsWall++; if (f & GOLD) fu[i] = 0; if ((f & SILV) && ++hy[i] >= HITS) fu[i] = 0; return 0; }
-  if (f & SILV) { if (v == 232) { damage(q, 200, t, 1); return 1; } if (v == 233) return 0; if (fu[i] <= 1) { fu[i] = 0; return 0; } damage(q, 200, t, 0); fu[i] -= 1; hy[i] = 0; if (fu[i] <= 15) { hx[i] = 2 + (hx[i] - 2) * .6f; sl[i] = .5f; } return 1; } /* hx: speed, hy: hits in a row */
-  if (f & GOLD) { if (v == 233) { damage(q, 200, t, 0); return 1; } if (v == 232) { fu[i] = 0; return 0; } if (fu[i] <= 1) { damage(q, 1, t, 0); fu[i] = 0; return 0; } damage(q, 200, t, 0); fu[i] -= 1; return 1; }
+static int meet(int i, int t, int f, const float *p, int q) { int v = g[q]; if (v >= 254) { hitsWall++; if ((f & (SILV | GOLD)) && ++hy[i] >= HITS) fu[i] = 0; return 0; }
+  if (f & (SILV | GOLD)) { if (v == (f & SILV ? 232 : 233)) { damage(q, 200, t, 1); return 1; } if (v >= 232) return 0; if (fu[i] <= 1) { fu[i] = 0; return 0; } damage(q, 200, t, 1); fu[i] -= 1; hy[i] = 0; if ((f & SILV) && fu[i] <= 15) { hx[i] = 2 + (hx[i] - 2) * .6f; sl[i] = .5f; } return 1; } /* hx: speed, hy: hits in a row. The golden ball does with the golden pixel what the silver one does with silver pixels */
+  if (v == 233) { goldHits++; return 0; } /* an ordinary ball bounces off the golden pixel and earns a golden ball */
   int h = v >= 230 ? 1 : v > 100 ? v - 100 : v, b = damage(q, p[DMG], t, 0);
   if (f & SMASH) { int n = p[SCOUNT], a = rnd() & 7, d = p[SDMG], hit[8], m = 0; for (int k = 0; k < 8 && m < n; k++) { const signed char *o = OFF[(a + k * 3) & 7]; int w = q + o[0] + o[1] * S; if (g[w] && g[w] < 232) hit[m++] = w; /* covered ones too, seen in the owner's recording */ } for (int k = 0; k < m; k++) damage(hit[k], d, t, 0); }
   if ((f & POISON) && !b) poison(q, p[PTICKS], p[PSPREAD]);
@@ -137,5 +137,5 @@ API void testBits(u8 *o, int r) { u32 N = (u32)S * S; u8 *D = o + N / 8; float c
 API void setPoison(float s) { poiEvery = s; }
 API void setBall(int i, float x, float y, float a, float b, float c, float d, int t) { if (i >= MAXB) return; bx[i] = x; by[i] = y; vx[i] = a; vy[i] = b; hx[i] = c; hy[i] = d; bt[i] = t; tm[i] = rf(); fu[i] = P[t][(int)P[t][FLAGS] & GRAV ? SPD : FUEL]; if (i >= nb) nb = i + 1; }
 API int count(int t) { int n = 0; for (int i = 0; i < nb; i++) n += bt[i] == t; return n; }
-API double num(int k) { switch (k) { case 0: return remain; case 1: return mined; case 2: return nb; case 3: return nchg; case 4: return nopen; case 5: return nbolt; case 6: return nseg; case 7: return nev; case 8: return over; case 9: return npoi; case 10: return nspec; case 11: return hitsWall; case 12: return hitsPix; case 13: return S; case 14: return S8; case 15: return ST; } return 0; }
+API double num(int k) { switch (k) { case 0: return remain; case 1: return mined; case 2: return nb; case 3: return nchg; case 4: return nopen; case 5: return nbolt; case 6: return nseg; case 7: return nev; case 8: return over; case 9: return npoi; case 10: return nspec; case 11: return hitsWall; case 12: return hitsPix; case 13: return S; case 14: return S8; case 15: return ST; case 16: return goldHits; } return 0; }
 API void *ptr(int k) { switch (k) { case 0: return g; case 1: return P; case 2: return chg; case 3: return opened; case 4: return bolt; case 5: return seg; case 6: return head; case 7: return ev; case 8: return sx; case 9: return sy; case 10: return st; case 11: return ss; case 12: return bx; case 13: return by; case 14: return vx; case 15: return vy; case 16: return hx; case 17: return hy; case 18: return bt; case 19: return lit; case 20: return tr; case 21: return dirty; } return 0; }

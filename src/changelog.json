@@ -1,5 +1,14 @@
 [
  {
+  "v": "0.29",
+  "notes": [
+   "Golden Pixel: you merge two balls at the first silver pixel, as in the original.",
+   "Only a golden ball breaks the golden pixel. Any other ball that hits it earns you a golden ball. The golden ball flies and bounces like the silver one.",
+   "The find of the golden pixel takes three seconds, then shows your time, the pixels mined and the pixels left.",
+   "Your world goes on: nothing restarts this time."
+  ]
+ },
+ {
   "v": "0.28",
   "notes": [
    "Golden Pixel, corrected on recordings of the original:",
