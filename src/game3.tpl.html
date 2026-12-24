@@ -282,11 +282,13 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <div id="wipeSec"><div class="sec">Progress</div>
   <div class="slide" id="wipeAll"><div class="sfill"></div><span id="wipeTxt"></span><div class="sknob" id="wipeKnob"><svg viewBox="0 0 24 24"><path d="M6 6l6 6-6 6M13 6l6 6-6 6"/></svg></div></div></div>
   <div id="setBk"><div class="sec">Saves, all games and profiles</div>
-  <div class="vrow" style="margin-top:0"><button class="ver" id="bkCopy" style="background:#3A3B43">Copy a backup of all saves</button><button class="ver" id="bkPaste" style="background:#3A3B43">Restore a backup</button></div></div>
+  <div class="vrow" style="margin-top:0"><button class="ver" id="bkCopy" style="background:#3A3B43">Copy a backup of all saves</button><button class="ver" id="bkPaste" style="background:#3A3B43">Restore a backup</button></div>
+  <div class="vrow" style="margin-top:8px"><button class="ver" id="syBtn" style="background:#3A3B43">Sync between devices</button></div></div>
   <div id="setApp"><div class="sec">App</div>
   <div class="vrow" style="margin-top:0"><button class="ver" id="verBtn" style="background:#3A3B43"></button><button class="ver hide" id="updBtn" style="background:#3A3B43">↻ Check for update</button></div></div>
   <div class="btns"><button class="pri" id="setClose">Done</button></div>
 </div></div>
+<div id="syOv" class="ov hide" style="z-index:11"><div class="dlg"><h2>Sync between devices</h2><div class="note" id="syMsg"></div><input id="syCode" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="24" placeholder="Code" aria-label="Code" style="width:100%;box-sizing:border-box;border:0;border-radius:12px;padding:14px;margin:4px 0 8px;font:600 22px monospace;letter-spacing:.08em;text-align:center;text-transform:uppercase;background:#fff;color:#222;-webkit-user-select:text;user-select:text"><div class="btns"><button id="syOff">Turn off here</button><button id="syClose">Close</button><button class="pri" id="syGo">Connect</button></div></div></div>
 <div id="bkOv" class="ov hide" style="z-index:11"><div class="dlg"><h2>Restore a backup</h2><div class="note">Paste the text made by "Copy a backup of all saves". It replaces every save on this device.</div><textarea id="bkTxt" rows="5" style="width:100%;border:0;border-radius:12px;padding:12px;font:14px monospace;background:#fff;color:#222;-webkit-user-select:text;user-select:text"></textarea><div class="note" id="bkMsg"></div><div class="btns"><button id="bkCancel">Cancel</button><button class="pri" id="bkGo">Restore</button></div></div></div>
 <div id="profOv" class="ov hide"><div class="dlg">
   <h2>Who's playing?</h2>
@@ -1174,7 +1176,7 @@ $('wBack').onclick = () => { close('winOv'); leave(true); };
 /*SUITEJS*/
 
 // ---------- boot ----------
-self.__cg = { get MG() { return MG; }, startMerge, get D9() { return D9; }, get DV() { return DV; }, startSud, get LG() { return LG; }, ludoNew, ludoPlace: (...a) => lPlace(...a), get T() { return T; }, get TV() { return TV; }, GAMES, openGame, startSort, goHub, get GM() { return GM; }, VER, LAB, EASY, paintSets, get G() { return G; }, get V() { return V; }, get S() { return S; }, get U() { return U; }, PR, start, puzzleById, cluePos, edges };
+self.__cg = { get MG() { return MG; }, startMerge, get D9() { return D9; }, get DV() { return DV; }, startSud, get LG() { return LG; }, ludoNew, ludoPlace: (...a) => lPlace(...a), get T() { return T; }, get TV() { return TV; }, GAMES, openGame, startSort, goHub, get GM() { return GM; }, VER, LAB, EASY, paintSets, get G() { return G; }, get V() { return V; }, get S() { return S; }, get U() { return U; }, PR, SY, synced, flush, openSettings, switchProfile, start, puzzleById, cluePos, edges };
 document.fonts && document.fonts.ready.then(() => { timerFont(); if (G) draw(); if (playing()) game().layout(); });
 let rzT = 0; const onSize = () => { setUnit(); layoutBrushes(); clearTimeout(rzT); rzT = setTimeout(() => { refresh(); if (playing()) game().layout(); }, 150); }; addEventListener('resize', onSize); let vpH = VH(); if (window.ResizeObserver) new ResizeObserver(() => { if (VH() !== vpH) { vpH = VH(); onSize(); } }).observe(VP); // iOS can correct the height about a second after the launch, without a resize event
 setUnit(); applyFont(); goHub();

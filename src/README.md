@@ -51,6 +51,15 @@ All puzzle-screen sizes are in `--u` (1 u = 1 pt on a 1032-pt-wide iPad; `setUni
 ## Saves
 localStorage per profile: `drawingram.profiles`, `drawingram.save.<profileId>` (`done`, `cur` = in-progress board strings, `opts`).
 
+## Sync between devices (0.39)
+- Off until a code is entered in Settings. THE CODE IS NEVER IN THIS REPOSITORY (it is public) nor in a test, a commit or a changelog; the service knows only `sha256("games-sync:" + code)`, in the table `spaces`.
+- Service: Cloudflare Worker `games-sync` (`sync/worker.js`), https://games-sync.toshipro-games.workers.dev, on the owner's free plan. D1 `games-sync` (binding DB): `spaces(id)`, `docs(sp, k, rev, t, dev, app, v)`. KV `games-sync-packs` (binding PACKS): blocks of map squares, never changed once written. Deploy by API: PUT `/workers/scripts/games-sync/content` with the file, which keeps the bindings. Free limits: 1,000 KV writes a day (a map in play is sent at most once a minute), 1 GB, 25 MB a block (we stop at 18).
+- `sync/sync.js` (`SY`, both pages): small documents `profiles`, `save.<profile>`, `gold.<profile>`. A write names the revision it replaces, 409 when another device was faster, then merge and again. Three-way merge against the last version exchanged (`gamesync` database): additions and removals of both sides stay, an item changed on both sides goes to the later change (`t` is when it was changed, not when it was sent). A level in progress is one item, never mixed. Which profile is open, and nothing else, belongs to the device.
+- First connection of a device that already has saves: everything of both sides stays, the richer one wins an item that differs.
+- `gold/cloud.js`: a map is `map.<profile>.<world>`: the meta record, and for each 256 px square its block, place and length. A send holds the squares changed since the last (`G.sq[i] > sn`; `G.st` is the silver tree); everything again in one go after 10 blocks. Played on both sides without connection: the map touched last stays whole, the other is kept as `map...~old` (one per world).
+- A world asks for a later save before it opens, 6 s at most. An error never stops a game.
+- Test: `node test/sync-serve.mjs` (needs `miniflare@4`; the real worker on 8787, what it holds on 8788), then `test/sync.js`. World 6 entirely: 18.5 MB the first time, about 1 KB to 100 KB after.
+
 ## Reference: the original's fresco sections
 Read from screen recordings (never shipped): 3 frescoes of 10×4 sections and 29 of 3×3, 378 sections solved. Every section uses exactly 4 colours (one has 3) and is uniquely solvable by whole-line logic. Depth: median 6, mean 6.4, 3% at 3 or less, 7% at 10 or more, max 17. Since 0.10 ours measure median 8, mean 7.9, 5% at 3 or less, 32% at 10 or more.
 

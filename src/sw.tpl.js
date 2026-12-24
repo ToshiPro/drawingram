@@ -6,7 +6,7 @@ const put = (c, u) => fetch(u, { cache: 'no-store' }).then(r => { if (!r.ok) thr
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => Promise.all([c.addAll(CORE), ...PAGES.map(u => put(c, u))]).then(() => Promise.allSettled(MORE.map(u => put(c, u)))))); self.skipWaiting(); }); // no page, no install (half published release): tried again at the next launch
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET' || e.request.url.includes('version.json')) return;
+  if (e.request.method !== 'GET' || e.request.url.includes('version.json') || new URL(e.request.url).origin !== location.origin) return;
   // pages: network first so updates arrive, the copy if the network says nothing for 4 s; everything else (fonts, icons, maps): cache first
   const page = e.request.mode === 'navigate', key = /gold\.html/.test(e.request.url) ? 'gold.html' : 'index.html'; // two pages: the games, and Golden Pixel
   if (page) { const net = fetch(e.request.url, { cache: 'no-store' }).then(r => { if (r.ok) { const cp = r.clone(); return caches.open(C).then(c => c.put(key, cp)).then(() => r, () => r); } return r; }); e.waitUntil(net.catch(() => {}));

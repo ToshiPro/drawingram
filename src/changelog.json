@@ -1,5 +1,12 @@
 [
  {
+  "v": "0.39",
+  "notes": [
+   "The same saves on every device: Settings, Sync between devices, enter your code once on each. All games and both profiles, and the map in progress of Golden Pixel.",
+   "Works offline as before; the saves meet again when there is a connection."
+  ]
+ },
+ {
   "v": "0.38",
   "notes": [
    "Golden Pixel, look: colours, trails, ball size, the glow of white pixels and the flash of purple pixels measured again on the original, frame by frame.",
