@@ -1,5 +1,12 @@
 [
  {
+  "v": "0.35",
+  "notes": [
+   "Golden Pixel: the tech tree can be moved with one finger and zoomed with two (mouse: drag and wheel; controller: right stick and triggers). It remembers where you left it.",
+   "Golden Pixel: directional balls always fly down the middle of a row, so they clear one row, never two."
+  ]
+ },
+ {
   "v": "0.34",
   "notes": [
    "Ludo setup, calmer: nothing moves any more, no hints, rules or durations.",
