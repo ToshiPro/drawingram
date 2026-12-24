@@ -284,7 +284,7 @@ return function (cv, pal) {
 
 // Golden Pixel: worlds page, play screen, input (touch, mouse, controller), saves, sound
 const $ = id => document.getElementById(id), fmt = n => Math.floor(n).toLocaleString('en-US'), short = n => n < 1e5 ? fmt(n) : n < 1e6 ? (n / 1e3).toFixed(0) + 'K' : (n / 1e6).toFixed(n < 1e7 ? 2 : 1) + 'M', mmss = s => { s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h ? h + ' h ' + String(m).padStart(2, '0') : m + ' min'; };
-const { WORLDS, BALLS, SEEK, STREE, PERKS } = GR, BUILD = '0.33', PCOL = '#FF00FF', SCOL = '#FFFFFF', MERGED = '#FFFFFF';
+const { WORLDS, BALLS, SEEK, STREE, PERKS } = GR, BUILD = '0.34', PCOL = '#FF00FF', SCOL = '#FFFFFF', MERGED = '#FFFFFF';
 const PROF = (() => { try { const p = JSON.parse(localStorage.getItem('drawingram.profiles')); return p.list.find(x => x.id === p.cur) || p.list[0]; } catch (e) { return { id: 'a', name: '' }; } })(), MK = 'drawingram.gold.' + PROF.id;
 const M = Object.assign({ perks: [], w: {}, v: 2 }, (() => { try { return JSON.parse(localStorage.getItem(MK)) || {}; } catch (e) { return {}; } })()); M.o = Object.assign({ snd: 1, mus: 1, last: 1, fps: 0, pull: 1 }, M.o); const saveM = () => { try { localStorage.setItem(MK, JSON.stringify(M)); } catch (e) {} };
 const PAL = [...BALLS.map(b => b.col), MERGED, '#FFFFFF', '#FFFFFF', '#E6EEFA', '#FFC928', '#FFFFFF', '#FFFFFF', '#FFFFFF', '#FFFFFF']; PAL[10] = '#DCE6F2'; PAL[11] = '#FFC928'; PAL[14] = PCOL; PAL[15] = '#4FF0FF'; PAL[12] = '#F0F5FF'; PAL[13] = '#FFC928'; // 10, 11: silver and golden balls; 12 to 15: broken silver, golden, purple and blue pixels

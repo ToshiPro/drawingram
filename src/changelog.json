@@ -1,5 +1,14 @@
 [
  {
+  "v": "0.34",
+  "notes": [
+   "Ludo setup, calmer: nothing moves any more, no hints, rules or durations.",
+   "Ludo: one zone per colour to choose who plays: the other profile, Easy, Medium, Hard or empty.",
+   "Ludo: the board is a dimmed preview, and everything fits on one iPad screen.",
+   "Ludo: wins against each robot level, shown properly."
+  ]
+ },
+ {
   "v": "0.33",
   "notes": [
    "Ludo: the setup screen is now the board itself. Tap a corner to choose who plays there: a person, one of three robots, or nobody.",
