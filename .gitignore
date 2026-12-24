@@ -1,2 +1,3 @@
 src/test/shots/
 src/.verify-cache.json
+__pycache__/
