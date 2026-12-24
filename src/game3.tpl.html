@@ -623,15 +623,19 @@ function showPack(pi) {
 }
 // ---------- FRESCOES: gallery wall and framed view, after the original ----------
 // fine white/grey checker, one square per picture pixel
-function fineChecker(c, x0, y0, cs, W, H) { c.fillStyle = '#FFFFFF'; c.fillRect(x0, y0, W * cs, H * cs); c.fillStyle = '#E4E4E4'; for (let y = 0; y < H; y++) for (let x = y & 1; x < W; x += 2) c.fillRect(x0 + x * cs, y0 + y * cs, cs, cs); }
-function frescoCells(c, f, i, j, x0, y0, cs) { for (let y = 0; y < 15; y++) for (let x = 0; x < 10; x++) { c.fillStyle = f.pal[+f.g[(j * 15 + y) * f.W + i * 10 + x]]; c.fillRect(x0 + x * cs, y0 + y * cs, cs + .5, cs + .5); } }
+const CHK = (() => { const cv = document.createElement('canvas'); cv.width = 10; cv.height = 15; const c = cv.getContext('2d'); c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, 10, 15); c.fillStyle = '#E4E4E4'; for (let y = 0; y < 15; y++) for (let x = y & 1; x < 10; x += 2) c.fillRect(x, y, 1, 1); return cv; })(); // an empty section, one pixel per cell
+function fineChecker(c, x0, y0, cs, W, H) { if (cs * c.getTransform().a < 2.5) { c.fillStyle = '#F1F1F1'; c.fillRect(x0, y0, W * cs, H * cs); return; } c.imageSmoothingEnabled = false; c.drawImage(CHK, 0, 0, W, H, x0, y0, W * cs, H * cs); } // squares under 2.5 screen pixels: the plain mix of the two greys, a checker that small only shimmers
+// a fresco as a bitmap of one pixel per cell (the last one asked for is kept): a section is then one drawImage instead of 150 rectangles. Opening the list of frescoes took 196 pictures x up to 6,000 rectangles each
+let fBmpAt = -1; const fBmpCv = document.createElement('canvas');
+function fBmp(fi) { if (fBmpAt === fi) return fBmpCv; const f = FRESCO[fi], c = fBmpCv.getContext('2d'); fBmpCv.width = f.W; fBmpCv.height = f.H; const im = c.createImageData(f.W, f.H), d = im.data, P = f.pal.map(h => parseInt(h.slice(1), 16)), g = f.g; for (let i = 0, o = 0; i < g.length; i++, o += 4) { const n = P[+g[i]]; d[o] = n >> 16; d[o + 1] = n >> 8 & 255; d[o + 2] = n & 255; d[o + 3] = 255; } c.putImageData(im, 0, 0); fBmpAt = fi; return fBmpCv; }
+function frescoCells(c, fi, i, j, x0, y0, cs) { c.imageSmoothingEnabled = cs * c.getTransform().a < 1; c.drawImage(fBmp(fi), i * 10, j * 15, 10, 15, x0, y0, 10 * cs, 15 * cs); }
 // small view on the wall: one continuous picture, solved sections painted, the rest checkered
 function drawFresco(cv, fi, w) {
   const f = FRESCO[fi], d = Math.min(2, devicePixelRatio || 1), cs = w / f.W, h = cs * f.H; cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv.style.width = w + 'px'; cv.style.height = h + 'px'; const c = cv.getContext('2d'); c.scale(d, d);
   const tx = f.W / 10, ty = f.H / 15;
   for (let j = 0; j < ty; j++) for (let i = 0; i < tx; i++) {
     const ti = j * tx + i, x0 = i * 10 * cs, y0 = j * 15 * cs, id = 'f' + fi + '-' + ti;
-    if (S.done[id]) frescoCells(c, f, i, j, x0, y0, cs);
+    if (S.done[id]) frescoCells(c, fi, i, j, x0, y0, cs);
     else { fineChecker(c, x0, y0, cs, 10, 15); if (S.cur[id] && S.cur[id].b) paintCells(c, x0, y0, cs, 10, 15, S.cur[id].b, frescoTile(fi, ti).pal); }
   }
 }
@@ -661,7 +665,7 @@ function showFrescoWall(gi, si) {
   const sets = frescoSets()[gi], set = sets[si] || sets[0]; backStack = [() => { FOCUS = { id: 'fset' + gi + '-' + si }; showFrescoes(); }]; cancelAnimationFrame(fresRAF);
   openList(FGROUPS[gi][0] + (sets.length > 1 ? ' · ' + (si + 1) : ''), () => {
     const u = MU(), top = $('listBody').getBoundingClientRect().top + $('list').scrollTop, availH = Math.max(260, VH() - top - 36);
-    const fb = 38 * u, fm = 31 * u, maxW = 430 * u, maxH = Math.min((gi === 0 ? 330 : 430) * u, availH - 2 * (fb + fm) - 110 * u);
+    const fb = 38 * u, fm = 31 * u, maxW = Math.min(430 * u, innerWidth - 36 - 2 * (fb + fm)), maxH = Math.min((gi === 0 ? 330 : 430) * u, availH - 2 * (fb + fm) - 110 * u);
     $('listBody').innerHTML = `<div class="gal" style="--fb:${fb}px;--fm:${fm}px;gap:${110 * u}px;height:${availH}px">${set.map(fi => { const t = fTime(fi); return `<button class="tile gitem" data-fi="${fi}" data-id="fresco${fi}"><div class="pframe"><div class="pmat"><canvas></canvas></div></div><div class="gplate"${t < 0 ? ' style="visibility:hidden"' : ''}>${fmt(Math.max(0, t))}</div></button>`; }).join('')}</div>`;
     const gal = $('listBody').firstElementChild;
     gal.querySelectorAll('.gitem').forEach(b => { const fi = +b.dataset.fi, f = FRESCO[fi]; drawFresco(b.querySelector('canvas'), fi, Math.floor(Math.min(maxW, maxH * f.W / f.H))); b.onclick = () => showFresco(fi, -1, true); });
@@ -685,7 +689,7 @@ function showFresco(fi, hiTile, sweep) {
       c.setTransform(d, 0, 0, d, 0, 0); c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, w, h);
       const n = sweep ? (now - t0) / STEP : T + 1, cur = Math.floor(n), fr = n - cur;
       for (let ti = 0; ti < T; ti++) { const i = ti % tx, j = Math.floor(ti / tx), id = 'f' + fi + '-' + ti;
-        if (S.done[id]) { if (ti === cur) c.globalAlpha = Math.abs(1 - 2 * fr); frescoCells(c, f, i, j, i * p, j * p * 1.5, p / 10); c.globalAlpha = 1; }
+        if (S.done[id]) { if (ti === cur) c.globalAlpha = Math.abs(1 - 2 * fr); frescoCells(c, fi, i, j, i * p, j * p * 1.5, p / 10); c.globalAlpha = 1; }
         else { const [x, y, cw] = card(c, ti); fineChecker(c, x, y, cw / 10, 10, 15); if (S.cur[id] && S.cur[id].b) paintCells(c, x, y, cw / 10, 10, 15, S.cur[id].b, frescoTile(fi, ti).pal); } }
       const box = (ti, col, lw, grow) => { if (ti < 0 || ti >= T || S.done['f' + fi + '-' + ti]) return; const [x, y, cw, ch] = card(c, ti, grow); c.strokeStyle = col; c.lineWidth = lw; c.strokeRect(x, y, cw, ch); };
       if (cur < T) { box(cur - 1, '#B9B9B9', 3 * u, .1); box(cur, fr < .3 ? '#8E8E8E' : '#333333', 4.5 * u, .06); }
