@@ -1,5 +1,14 @@
 [
  {
+  "v": "0.41",
+  "notes": [
+   "Golden Pixel, measured on your whole game of the original (1:22:14): every ball flies 25 % faster. Your game replayed here, ball for ball, now takes the same time.",
+   "Golden Pixel: one ball per world can gain three abilities. Merge I, II and III are in the silver tree and always improve the same ball; the third opens with the golden pixel.",
+   "Golden Pixel: one pixel broken is always one pixel earned, as in the original. Silver points spent on income are given back, and an income bonus becomes a speed bonus.",
+   "Golden Pixel: easier ground between 200 and 560 pixels from the start, as in the original (new maps only)."
+  ]
+ },
+ {
   "v": "0.40",
   "notes": [
    "Golden Pixel, measured on 25 minutes of your own game of the original: the bands of tiers have its smooth shapes, light blue pixels are as frequent near the start as there (four times more than before), and gravity balls pull 3 % harder.",
