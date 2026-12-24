@@ -1,5 +1,15 @@
 [
  {
+  "v": "0.30",
+  "notes": [
+   "Golden Pixel: tiers rebuilt. No more big areas of tier 1, least of all around the start: every tier now sits in narrow bands, measured on clusters in the original instead of averages.",
+   "World 1: half as many white pixels around the start, in a looser spiral made of short strokes instead of dots.",
+   "Interface redrawn on the pixel grid of the original: the pixel count has no background and sits to the left of the purple star, the star has its real shape, buttons have their frame and lip, new digits.",
+   "Upgrade tree: the node that opens a ball always has the color of that ball.",
+   "New tiers need a new map, so a world in progress starts again."
+  ]
+ },
+ {
   "v": "0.29",
   "notes": [
    "Golden Pixel: you merge two balls at the first silver pixel, as in the original.",
