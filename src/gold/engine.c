@@ -16,7 +16,7 @@ void *memset(void *d, int c, unsigned long n) { u8 *p = d; while (n--) *p++ = c;
 enum { SPD, DMG, FLAGS, PTICKS, PSPREAD, LRATE, LRANGE, LCHAIN, LDMG, SCOUNT, SDMG, PULL, FUEL, STEER, PRC };
 enum { PIERCE = 1, DIR = 2, POISON = 4, LIGHT = 8, SMASH = 16, GRAV = 32, SILV = 64, GOLD = 128 };
 static int S, S8, nb, nchg, nbolt, nseg, npoi, nspec, nopen, over; static u8 *g, *occ, *dig, *lit; static u8 *near_; /* blocks close to a special pixel */ static int R, was; static double remain, mined;
-static float bx[MAXB], by[MAXB], vx[MAXB], vy[MAXB], hx[MAXB], hy[MAXB], tm[MAXB], fu[MAXB]; static u8 bt[MAXB];
+static float bx[MAXB], by[MAXB], vx[MAXB], vy[MAXB], hx[MAXB], hy[MAXB], tm[MAXB], fu[MAXB], ag[MAXB], cl[MAXB], sl[MAXB]; static u8 bt[MAXB]; /* ag: age, cl: time since a collision, sl: silver ball, time left without speeding up */
 static float P[NT][NP], poiEvery = .5f, poiT; static u32 poi[NPOI]; static u8 pot[NPOI];
 typedef struct { unsigned short x, y; u8 v, k, w, z; } Chg; /* w: health before */ static Chg chg[CHG]; static u16 opened[CHG]; /* pairs */
 static float bolt[NBOLT * 4], seg[NSEG * 5], head[MAXB * 3], ev[256 * 4], tr[64 * 2]; static int nev;
@@ -54,37 +54,42 @@ static void boltAdd(float a, float b, float c, float d) { if (nbolt < NBOLT) { f
 static void strike(int i, const float *p) { const signed char *o = OFF[rnd() & 7]; int x = bx[i], y = by[i]; for (int s = 0; s < p[LRANGE]; s++) { x += o[0]; y += o[1]; int q = y * S + x, v = g[q]; if (!v) continue; if (v >= 254 || v == 232 || v == 233) return; boltAdd(bx[i], by[i], x + .5f, y + .5f); damage(q, p[LDMG], 3, 0); return; } }
 static void norm(int i) { float l = SQ(vx[i] * vx[i] + vy[i] * vy[i]); if (l < 1e-6f) { vx[i] = 1; vy[i] = 0; } else { vx[i] /= l; vy[i] /= l; } }
 /* only the directional ball flies straight along a row or a column */
-#define SKEW .11f
-static void skew(int i) { if (AB(vx[i]) < SKEW) vx[i] = (vx[i] > 0 || (vx[i] == 0 && rnd() & 1) ? SKEW : -SKEW) * (1 + rf()); else if (AB(vy[i]) < SKEW) vy[i] = (vy[i] > 0 || (vy[i] == 0 && rnd() & 1) ? SKEW : -SKEW) * (1 + rf()); norm(i); }
+#define SKEW .025f /* about 1.5 degrees: enough to leave a row, too little to notice (6 to 12 felt jarring to the owner) */
+static void skew(int i) { if (AB(vx[i]) < SKEW) vx[i] = (vx[i] > 0 || (vx[i] == 0 && rnd() & 1) ? SKEW : -SKEW) * (1 + .3f * rf()); else if (AB(vy[i]) < SKEW) vy[i] = (vy[i] > 0 || (vy[i] == 0 && rnd() & 1) ? SKEW : -SKEW) * (1 + .3f * rf()); norm(i); }
 static void nudge(int i, float w) { float d = (rf() * 2 - 1) * w, a = vx[i], b = vy[i]; vx[i] = a - b * d; vy[i] = b + a * d; skew(i); }
+#define HITS 4 /* a silver ball bounces, still pulled, and disappears at the 4th hit in a row */
 /* a ball meets a full cell; returns 1 if it goes through */
-static int meet(int i, int t, int f, const float *p, int q) { int v = g[q]; if (v >= 254) { hitsWall++; if (!(f & DIR)) nudge(i, .06f); return 0; }
-  if (f & (SILV | GOLD)) { if (v == 232 && (f & GOLD)) return 0; damage(q, 200, t, 1); fu[i] -= 1; return 1; }
+static int meet(int i, int t, int f, const float *p, int q) { int v = g[q]; if (v >= 254) { hitsWall++; if (f & GOLD) fu[i] = 0; if ((f & SILV) && ++hy[i] >= HITS) fu[i] = 0; if (!(f & DIR)) nudge(i, .03f); return 0; }
+  if (f & SILV) { if (v == 232) { damage(q, 200, t, 1); return 1; } if (v == 233) return 0; if (fu[i] <= 1) { if (++hy[i] >= HITS) fu[i] = 0; return 0; } damage(q, 200, t, 0); fu[i] -= 1; hy[i] = 0; if (fu[i] <= 15) { hx[i] = 2 + (hx[i] - 2) * .6f; sl[i] = .5f; } return 1; } /* hx: speed, hy: hits in a row */
+  if (f & GOLD) { if (v == 233) { damage(q, 200, t, 0); return 1; } if (v == 232) { fu[i] = 0; return 0; } if (fu[i] <= 1) { damage(q, 1, t, 0); fu[i] = 0; return 0; } damage(q, 200, t, 0); fu[i] -= 1; return 1; }
   int h = v >= 230 ? 1 : v > 100 ? v - 100 : v, b = damage(q, p[DMG], t, 0);
   if (f & SMASH) { int n = p[SCOUNT], a = rnd() & 7, d = p[SDMG], hit[8], m = 0; for (int k = 0; k < 8 && m < n; k++) { const signed char *o = OFF[(a + k * 3) & 7]; int w = q + o[0] + o[1] * S; if (g[w] && g[w] < 232 && bare(w)) hit[m++] = w; } for (int k = 0; k < m; k++) damage(hit[k], d, t, 0); }
   if ((f & POISON) && !b) poison(q, p[PTICKS], p[PSPREAD]);
-  if (b && (f & PIERCE) && h <= p[PRC]) return 1; if (!(f & (DIR | GRAV))) nudge(i, .03f); return 0; }
+  if (b && (f & PIERCE) && h <= p[PRC]) return 1; if (!(f & (DIR | GRAV))) nudge(i, .015f); return 0; }
 static void segAdd(float a, float b, float c, float d, int t) { if (nseg < NSEG) { float *q = seg + 5 * nseg++; q[0] = a; q[1] = b; q[2] = c; q[3] = d; q[4] = t; } }
 API int launch(int t, float x, float y, float dx, float dy) { if (nb >= MAXB || x < 1 || y < 1 || x >= S - 1 || y >= S - 1 || g[(int)y * S + (int)x]) return -1; int i = nb++, f = P[t][FLAGS]; float l = SQ(dx * dx + dy * dy); if (l < 1e-6f) { dx = 0; dy = -1; l = 1; } dx /= l; dy /= l; if (f & DIR) { if (AB(dx) > AB(dy)) { dx = dx > 0 ? 1 : -1; dy = 0; } else { dy = dy > 0 ? 1 : -1; dx = 0; } }
-  bx[i] = x; by[i] = y; vx[i] = hx[i] = dx; vy[i] = hy[i] = dy; bt[i] = t; tm[i] = rf(); fu[i] = P[t][FUEL]; if (!(f & (DIR | GRAV | SILV | GOLD))) nudge(i, .02f); return i; }
-static void drop(int i) { nb--; bx[i] = bx[nb]; by[i] = by[nb]; vx[i] = vx[nb]; vy[i] = vy[nb]; hx[i] = hx[nb]; hy[i] = hy[nb]; tm[i] = tm[nb]; fu[i] = fu[nb]; bt[i] = bt[nb]; }
-API int recall(int t) { int n = 0; for (int i = nb - 1; i >= 0; i--) if (bt[i] == t) { event(6, bx[i], by[i], t); drop(i); n++; } return n; }
+  bx[i] = x; by[i] = y; vx[i] = hx[i] = dx; vy[i] = hy[i] = dy; bt[i] = t; tm[i] = rf(); fu[i] = P[t][FUEL]; ag[i] = cl[i] = sl[i] = 0; if (f & (SILV | GOLD)) { hx[i] = P[t][SPD]; hy[i] = 0; } if (!(f & (DIR | GRAV | SILV | GOLD))) nudge(i, .01f); return i; }
+static void drop(int i) { nb--; bx[i] = bx[nb]; by[i] = by[nb]; vx[i] = vx[nb]; vy[i] = vy[nb]; hx[i] = hx[nb]; hy[i] = hy[nb]; tm[i] = tm[nb]; fu[i] = fu[nb]; ag[i] = ag[nb]; cl[i] = cl[nb]; sl[i] = sl[nb]; bt[i] = bt[nb]; }
+/* one ball back, as in the original: in flight for 2 s at least, the one that has gone longest without a collision */
+API int recall(int t) { int b = -1; for (int i = 0; i < nb; i++) if (bt[i] == t && ag[i] >= 2 && (b < 0 || cl[i] > cl[b])) b = i; if (b < 0) return 0; event(6, bx[b], by[b], t); drop(b); return 1; }
 static int nearest(float x, float y, int type) { int b = -1; float bd = 1e18f; for (int i = 0; i < nspec; i++) if (st[i] == type && ss[i] != 2) { float a = sx[i] - x, c = sy[i] - y, d = a * a + c * c; if (d < bd) { bd = d; b = i; } } return b; }
 API void clearFrame(void) { nchg = nbolt = nseg = nopen = nev = over = 0; hitsWall = hitsPix = 0; }
 #define RB .15f
 static inline int cx_(float v, float d) { return (int)(v + (d > 0 ? RB : -RB)); }
+/* pull of the golden pixel on golden balls by distance, and of the nearest silver pixel on silver balls (its strength, 20, and its speeds are guesses until the owner records one: the wiki only gives the curve) */
+static float pullOf(int f, float d) { if (f & SILV) { float k = 1 - d / 1000; return k > 0 ? 20 * k * k : 0; } static const float D[6] = { 0, 20, 100, 500, 1000, 3000 }, F[6] = { 20000, 10000, 5000, 2500, 1000, 100 }; for (int k = 0; k < 5; k++) if (d < D[k + 1]) return F[k] + (F[k + 1] - F[k]) * (d - D[k]) / (D[k + 1] - D[k]); return 0; }
 API void update(float dt, int segs) { poiT += dt; if (poiT >= poiEvery) { poiT = 0; poisonTick(); }
-  for (int i = nb - 1; i >= 0; i--) { int t = bt[i], f = P[t][FLAGS]; const float *p = P[t]; float n = p[SPD] * dt; float x = bx[i], y = by[i], lx = x, ly = y; int turn = f & (GRAV | SILV | GOLD), seek = -1, left = segs, tail = p[SPD] > 6.5f; /* slow balls leave no trail */
-    if (f & (SILV | GOLD)) { seek = nearest(x, y, f & SILV ? 2 : 3); tm[i] += dt; if (fu[i] <= 0 || tm[i] > 60) { event(5, x, y, t); drop(i); continue; } }
+  for (int i = nb - 1; i >= 0; i--) { int t = bt[i], f = P[t][FLAGS]; const float *p = P[t]; float n = p[SPD] * dt; float x = bx[i], y = by[i], lx = x, ly = y; int turn = f & GRAV, left = segs, tail = p[SPD] > 6.5f; /* slow balls leave no trail */ ag[i] += dt; cl[i] += dt;
+    if (f & (SILV | GOLD)) { tm[i] += dt; if (fu[i] <= 0 || tm[i] > 120) { event(5, x, y, t); drop(i); continue; } int k = nearest(x, y, f & SILV ? 2 : 3); if (k >= 0) { float a = sx[k] + .5f - x, c = sy[k] + .5f - y, l = SQ(a * a + c * c) + 1e-3f, w = pullOf(f, l) * dt, v0 = hx[i], top_ = f & SILV ? 12 : 50; vx[i] = vx[i] * v0 + a / l * w; vy[i] = vy[i] * v0 + c / l * w; float v1 = SQ(vx[i] * vx[i] + vy[i] * vy[i]); norm(i); if (sl[i] > 0) { sl[i] -= dt; if (v1 > v0) v1 = v0; } hx[i] = v1 > top_ ? top_ : v1; } n = hx[i] * dt; }
     else if (f & LIGHT) { tm[i] += p[LRATE] * dt; bx[i] = x; by[i] = y; while (tm[i] >= 1) { tm[i] -= 1; strike(i, p); } }
     while (n > 1e-4f) { float ax = vx[i], ay = vy[i], m = 0; int b = ((int)y >> 3) * S8 + ((int)x >> 3);
       if (!occ[b]) { float X0 = ((int)x >> 3) * 8, Y0 = ((int)y >> 3) * 8, mx = ax > 1e-4f ? (X0 + 7.8f - x) / ax : ax < -1e-4f ? (X0 + .2f - x) / ax : 99, my = ay > 1e-4f ? (Y0 + 7.8f - y) / ay : ay < -1e-4f ? (Y0 + .2f - y) / ay : 99; m = mx < my ? mx : my; if (m > n) m = n; if (turn && m > 3) m = 3; }
       int skip = m > .8f; float s = skip ? m : n < .8f ? n : .8f; n -= s;
-      if (turn) { if (f & GRAV) { vx[i] += hx[i] * p[PULL] * s; vy[i] += hy[i] * p[PULL] * s; } else if (seek >= 0) { float a = sx[seek] + .5f - x, c = sy[seek] + .5f - y, l = SQ(a * a + c * c) + 1e-3f, w = (l < 30 ? .5f : p[STEER]) * s; vx[i] += a / l * w; vy[i] += c / l * w; } norm(i); }
+      if (turn) { if (f & GRAV) { vx[i] += hx[i] * p[PULL] * s; vy[i] += hy[i] * p[PULL] * s; } norm(i); }
       if (skip) { x += ax * s; y += ay * s; continue; }
       int bn = 0; float nx = x + ax * s; int q = (int)y * S + cx_(nx, ax); if (g[q] && !meet(i, t, f, p, q)) { if (vx[i] * ax > 0) vx[i] = -vx[i]; bn = 1; } else x = nx;
       float ny = y + ay * s; q = cx_(ny, ay) * S + (int)x; if (g[q] && !meet(i, t, f, p, q)) { if (vy[i] * ay > 0) vy[i] = -vy[i]; bn = 1; } else y = ny;
-      if (bn && left > 0) { left--; if (tail) segAdd(lx, ly, x, y, t); lx = x; ly = y; } if ((f & (SILV | GOLD)) && fu[i] <= 0) break; }
+      if (bn) cl[i] = 0; if (bn && left > 0) { left--; if (tail) segAdd(lx, ly, x, y, t); lx = x; ly = y; } if ((f & (SILV | GOLD)) && fu[i] <= 0) break; }
     bx[i] = x; by[i] = y; if (tail) segAdd(lx, ly, x, y, t); }
   for (int i = 0; i < nb; i++) { head[3 * i] = bx[i]; head[3 * i + 1] = by[i]; head[3 * i + 2] = bt[i]; } }
 /* path preview: x, y pairs of the first bounces of a ball of type t */
@@ -96,14 +101,15 @@ API int openNear(float X, float Y, int r) { int x = X, y = Y, best = -1, bd = 1 
 static u32 hh(int x, int y, u32 s) { u32 h = x * 374761393u + y * 668265263u + s * 2246822519u; h = (h ^ (h >> 13)) * 1274126177u; return h ^ (h >> 16); }
 static float vn(float x, float y, u32 s) { int a = (int)x, b = (int)y; float u = x - a, v = y - b; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); float q = (hh(a, b, s) & 65535) * (1 - u) + (hh(a + 1, b, s) & 65535) * u, w = (hh(a, b + 1, s) & 65535) * (1 - u) + (hh(a + 1, b + 1, s) & 65535) * u; return (q * (1 - v) + w * v) / 65535.f; }
 /* health as in the original: a noise value gives 1, or 2 to 7 in narrow bands; past about 100 px, regions of about 150 px add up to `red` more, further away more often; hot spots add 5 to 10 */
+static float tune[4] = { .38f, 80, 0, .6f }; API void setTune(int i, float v) { tune[i] = v; }
 static int base(float n) { if (n < .12f || n >= .35f) return 1; if (n < .18f) return 2 + (int)((n - .12f) * (5 / .06f)); if (n < .28f) return 7; return 6 - (int)((n - .28f) * (5 / .07f)); }
 /* bits: wall plane then breakable plane. rows y0..y1, so that the page can show progress */
 API void gen(const u8 *bits, int y0, int y1, u32 seed, int r, float red, float slope, float stretch) { u32 N = (u32)S * S; const u8 *D = bits + N / 8; R = r; float c = S / 2.f;
-#define NOISE(X, Y) (.5f + stretch * (vn((X) / 8.f + 50, (Y) / 8.f + 50, seed) * .8f + vn((X) / 4.f + 9, (Y) / 4.f + 5, seed + 7) * .2f - .5f))
-  for (int y = y0; y < y1; y++) { float n0 = 0, n1 = NOISE(0, y); for (int x = 0; x < S; x += 4) { n0 = n1; n1 = NOISE(x + 4, y); float dx = x + 2 - c, dy = y - c, px = SQ(dx * dx + dy * dy), d = px / r; int add = 0, hot = 0;
-    if (d <= 1.02f && px > 40) { float e = 88 + 44 * vn(x / 40.f, y / 40.f, seed + 21); if (px > e) { float k = red * (slope * d + (vn(x / 150.f + 3, y / 150.f + 3, seed + 11) - .5f) * 1.1f); add = k < 0 ? 0 : k > red ? red : k; }
-      int hx = x / 140, hy = y / 140; u32 h = hh(hx, hy, seed + 31); if ((h & 255) < 179) { float q = 20 + ((h >> 8) & 63) * .78f, ax = hx * 140 + q + ((h >> 14) & 255) / 255.f * (140 - 2 * q) - x, ay = hy * 140 + q + ((h >> 22) & 255) / 255.f * (140 - 2 * q) - y, l = SQ(ax * ax + ay * ay) / q; if (l < 1) hot = red * (.5f + .5f * (1 - l)); } if (hot > add) add = hot; }
-    for (int k = 0; k < 4; k++) { u32 p = y * S + x + k; int v = 254; if (bits[p >> 3] >> (p & 7) & 1) v = 255; else if (D[p >> 3] >> (p & 7) & 1) { v = base(n0 + (n1 - n0) * k * .25f + ((hh(x + k, y, seed + 5) & 1023) / 1023.f - .5f) * .02f); v += v == 1 && add > 4 ? 4 : add; if (v > 100) v = 100; } else if (AB(x + k + .5f - c) < 2 && AB(y + .5f - c) < 2) v = 0; g[p] = v; } } } }
+#define NOISE(X, Y) (tune[0] + stretch * (vn((X) / 4.6f + 50, (Y) / 4.6f + 50, seed) * .75f + vn((X) / 2.3f + 9, (Y) / 2.3f + 5, seed + 7) * .25f - .5f)) /* measured on the owner's recording: about half of the pixels are above 1 near the start, bands 2 to 4 px wide */
+  for (int y = y0; y < y1; y++) { float n0 = 0, n1 = NOISE(0, y); for (int x = 0; x < S; x += 4) { n0 = n1; float nm = NOISE(x + 2, y); n1 = NOISE(x + 4, y); float dx = x + 2 - c, dy = y - c, px = SQ(dx * dx + dy * dy), d = px / r; int add = 0, hot = 0, blue = 0;
+    if (d <= 1.02f && px > 40) { float e = 88 + 44 * vn(x / 40.f, y / 40.f, seed + 21); if (px > e) { float k = red * (slope * d + (vn(x / 150.f + 3, y / 150.f + 3, seed + 11) - .5f) * tune[3]); add = k < 0 ? 0 : k > red ? red : k; blue = 7 * vn(x / 70.f + 7, y / 70.f + 7, seed + 41); }
+      int hx = x / 140, hy = y / 140; u32 h = hh(hx, hy, seed + 31); if ((h & 255) < tune[1]) { float q = 20 + ((h >> 8) & 63) * .78f, ax = hx * 140 + q + ((h >> 14) & 255) / 255.f * (140 - 2 * q) - x, ay = hy * 140 + q + ((h >> 22) & 255) / 255.f * (140 - 2 * q) - y, l = SQ(ax * ax + ay * ay) / q; if (l < 1) hot = red * (tune[2] + (1 - tune[2]) * (1 - l)); } if (hot > add) add = hot; }
+    for (int k = 0; k < 4; k++) { u32 p = y * S + x + k; int v = 254; if (bits[p >> 3] >> (p & 7) & 1) v = 255; else if (D[p >> 3] >> (p & 7) & 1) { v = base((k < 2 ? n0 + (nm - n0) * k * .5f : nm + (n1 - nm) * (k - 2) * .5f) + ((hh(x + k, y, seed + 5) & 1023) / 1023.f - .5f) * .02f); if (blue > 4 && v > 3 && v < 7) v = 14 - v; int most = blue > 4 ? 4 : blue; v += v == 1 && add > most ? most : add; /* blue regions: how much a pixel of 1 can gain, and 4, 5, 6 become 10, 9, 8 */ if (v > 100) v = 100; } else if (AB(x + k + .5f - c) < 2 && AB(y + .5f - c) < 2) v = 0; g[p] = v; } } } }
 static int okAt(int x, int y, int r) { for (int v = -r; v <= r; v++) for (int u = -r; u <= r; u++) { int c = g[(y + v) * S + x + u]; if (c < 1 || c > 100) return 0; } return 1; }
 static int spot(float a, float b, int t) { for (int k = 0; k < 4000; k++) { float dx, dy, l; do { dx = rf() * 2 - 1; dy = rf() * 2 - 1; l = dx * dx + dy * dy; } while (l > 1 || l < .01f); l = SQ(l); float d = SQ(a * a + (b * b - a * a) * rf()) * R / l; int x = S / 2 + dx * d, y = S / 2 + dy * d; if (x < 8 || y < 8 || x >= S - 8 || y >= S - 8 || !okAt(x, y, 1)) continue; int near = 0; for (int i = 0; i < nspec && !near; i++) { int p = sx[i] - x, q = sy[i] - y; near = p * p + q * q < (st[i] == t && t == 2 ? 170 * 170 : 30); } if (near) continue;
     sx[nspec] = x; sy[nspec] = y; st[nspec] = t; ss[nspec] = 0; mark(nspec); nspec++; g[y * S + x] = 230 + t; return 1; } return 0; }

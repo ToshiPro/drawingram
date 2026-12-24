@@ -5,7 +5,7 @@ def pack(w, target):
     while True:
         s = A.build(R); S = s.S; ink = s.bits(); y, x = np.ogrid[:S, :S]; c = (S - 1) / 2; d2 = (x - c) ** 2 + (y - c) ** 2; inside = d2 <= R * R
         free = (~ink & inside).astype(np.uint8)
-        k = np.ones((3, 3), np.uint8); wide = cv2.morphologyEx(free, cv2.MORPH_OPEN, k) # cracks narrower than 3 pixels become wall: no pixel can hide where balls hardly ever go
+        k = np.ones((3, 3), np.uint8); wide = cv2.morphologyEx(free, cv2.MORPH_OPEN, k); wide[d2 < 66 ** 2] = free[d2 < 66 ** 2] # (not around the start, where single white pixels stand close together) cracks narrower than 3 pixels become wall: no pixel can hide where balls hardly ever go
         n, lab = cv2.connectedComponents(wide, connectivity=4, ltype=cv2.CV_32S); main = lab == lab[S // 2, S // 2]
         wall = ink | ((free == 1) & (wide == 0)); wall |= ~inside & (d2 <= (R + 5) ** 2); void = (wide == 1) & ~main # closed shapes: left empty, never counted
         c0 = S // 2; start = np.zeros((S, S), bool); start[c0 - 1:c0 + 2, c0 - 1:c0 + 2] = True # nine pixels open at the start, never counted

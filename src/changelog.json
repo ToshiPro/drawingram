@@ -1,5 +1,20 @@
 [
  {
+  "v": "0.27",
+  "notes": [
+   "Golden Pixel: new upgrade tree, laid out like the original: one block around the directional ball, where each upgrade opens the ones next to it.",
+   "A card above the upgrade shows the value before and after. Tap once to see it, tap again to buy.",
+   "The first upgrade is always the directional ball, and it opens all the other balls.",
+   "Balls keep the direction you give them: only an angle within about 1.5 degrees of a straight line is corrected.",
+   "Shorter trails behind the balls, as in the original.",
+   "You merge two balls at 8 silver pixels instead of 15, and the merged ball costs less.",
+   "The upgrade that made every ball faster is gone. Worlds started before this version start again.",
+   "Map: white unbreakable pixels all around the start, and tiers of health mixed far more tightly. Long streaks of 1-health pixels are gone.",
+   "Recall brings back one ball at a time, every 15 seconds, as in the original: tap the selected ball's button, or right-click it.",
+   "Silver balls are silver, slower, and bounce a few times while the nearest silver pixel pulls them; they dig only once upgraded. Golden balls get one hit, but the golden pixel pulls them from 3,000 pixels away."
+  ]
+ },
+ {
   "v": "0.26",
   "notes": [
    "Golden Pixel now uses the original's real numbers: ball speeds, damage, upgrade costs, prices and health of the pixels. The first ball is about three times slower.",

@@ -87,10 +87,19 @@ def arcs(s, r, gaps, w=5, off=0): # an orbit in pieces: the openings are the way
     for g in gaps: s.circ(0, 0, r, w, a + g / 2, a + 2 * pi / n - g / 2) if 2 * pi / n > g else None; a += 2 * pi / n
 def build(R):
     s = Sheet(R); K = R / 2560
-    # around the start: the ticks of a clock and two dotted hands
+    # around the start: a clock face and small gears, met from the first seconds
     for i in range(12):
-        for q in ((13, 14, 15) if i % 3 == 0 else (15,)): s.px(q * cos(i * pi / 6), q * sin(i * pi / 6))
-    for i in range(5): s.px(20 + 4 * i, -20 - 4 * i); s.px(-20 - 4 * i, -14 - 2 * i)
+        a = i * pi / 6
+        s.px(6.6 * cos(a), 6.6 * sin(a))
+        for q in range(12, 15 if i % 3 else 17): s.px(q * cos(a), q * sin(a))
+    for i in range(48): a = i * pi / 24; s.px(20.5 * cos(a), 20.5 * sin(a))
+    for q in range(5): s.px(8.5 * cos(.8) + q * cos(.8) * 2.2, -8.5 * sin(.8) - q * sin(.8) * 2.2); s.px(-8.5 * cos(.3) - q * cos(.3) * 2.2, -8.5 * sin(.3) - q * sin(.3) * 2.2)
+    for i in range(10):
+        a = i * pi / 5 + .2; x, y = 33 * cos(a), 33 * sin(a)
+        for t in range(12):
+            b = t * pi / 6
+            for q in ((5, 6) if t % 2 else (5,)): s.px(x + q * cos(b), y + q * sin(b))
+    for i in range(60): a = i * pi / 30; s.px(47 * cos(a), 47 * sin(a), 1 + (i % 5 == 0), 1 + (i % 5 == 0))
     # start: a sun with orbits
     for i in range(12): a = i * pi / 6; s.circ(0, 0, 76, 4, a + .13, a + pi / 6 - .13); s.star(118 * cos(a), 118 * sin(a), 20 if i % 3 == 0 else 11, 4, .3, 3, True, a)
     arcs(s, 300, [.5] * 5, 5, .3); arcs(s, 470, [.42] * 7, 5, .9); arcs(s, 690, [.4] * 8, 5, .2)
