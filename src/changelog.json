@@ -1,5 +1,13 @@
 [
  {
+  "v": "0.32",
+  "notes": [
+   "Golden Pixel: silver balls fly slower and turn more softly, as if through sand.",
+   "Golden Pixel: golden balls jumped to full speed and turned on the spot. They now drift like the silver ones.",
+   "Ludo: finished pieces sit inside their own triangle in the centre."
+  ]
+ },
+ {
   "v": "0.31",
   "notes": [
    "Golden Pixel: worlds 3 to 6 are here.",
