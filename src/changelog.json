@@ -1,5 +1,16 @@
 [
  {
+  "v": "0.31",
+  "notes": [
+   "Golden Pixel: worlds 3 to 6 are here.",
+   "World 3, Vaults, 30 million pixels: 82 closed chambers. Hit the brass lock in the wall until it gives way.",
+   "World 4, Wind, 30 million pixels: currents bend every shot. Follow the streaks.",
+   "World 5, Portals, 40 million pixels: a hall of doors and six closed lands, reached through portals only. Orange and blue work both ways, green one way.",
+   "World 6, Black hole, 50 million pixels: it swallows balls until you break its three anchors, then gives them all back at once.",
+   "At the bottom of the worlds page, a testing switch opens every world. Your worlds in progress go on."
+  ]
+ },
+ {
   "v": "0.30",
   "notes": [
    "Golden Pixel: tiers rebuilt. No more big areas of tier 1, least of all around the start: every tier now sits in narrow bands, measured on clusters in the original instead of averages.",

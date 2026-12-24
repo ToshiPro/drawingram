@@ -1,5 +1,5 @@
 /* Golden Pixel engine: one byte per pixel, thousands of balls. Compiled to WebAssembly for the game and for the simulations (build: make.sh).
-   Cell codes: 0 empty, 1..100 health, 101..200 health of a poisoned pixel, 230 purple, 231 light blue, 232 silver, 233 gold, 254 inside of a closed drawing, 255 wall. */
+   Cell codes: 0 empty, 1..100 health, 101..200 health of a poisoned pixel, 230 purple, 231 light blue, 229 a sleeping portal of world 5, 232 silver, 233 gold, 234..253 a lock of world 3 (253 whole, 234 nearly broken), 254 inside of a closed drawing, 255 wall. */
 typedef unsigned char u8; typedef unsigned short u16; typedef unsigned int u32;
 #define API __attribute__((visibility("default"), used))
 extern u8 __heap_base; static u32 top;
@@ -16,7 +16,7 @@ void *memset(void *d, int c, unsigned long n) { u8 *p = d; while (n--) *p++ = c;
 enum { SPD, DMG, FLAGS, PTICKS, PSPREAD, LRATE, LRANGE, LCHAIN, LDMG, SCOUNT, SDMG, PULL, FUEL, STEER, PRC };
 enum { PIERCE = 1, DIR = 2, POISON = 4, LIGHT = 8, SMASH = 16, GRAV = 32, SILV = 64, GOLD = 128 };
 static int S, S8, nb, nchg, nbolt, nseg, npoi, nspec, nopen, over; static u8 *g, *occ, *dig, *lit; static u8 *near_; /* blocks close to a special pixel */ static int R, was; static double remain, mined;
-static float bx[MAXB], by[MAXB], vx[MAXB], vy[MAXB], hx[MAXB], hy[MAXB], tm[MAXB], fu[MAXB], ag[MAXB], cl[MAXB], sl[MAXB]; static u8 bt[MAXB]; /* ag: age, cl: time since a collision, sl: silver ball, time left without speeding up */
+static float bx[MAXB], by[MAXB], vx[MAXB], vy[MAXB], hx[MAXB], hy[MAXB], tm[MAXB], fu[MAXB], ag[MAXB], cl[MAXB], sl[MAXB], ac[MAXB]; static u8 bt[MAXB], pin[MAXB]; /* ac: turn of a directional ball in a current, it needs a quarter; pin: portal it stands in */ /* ag: age, cl: time since a collision, sl: silver ball, time left without speeding up */
 static float P[NT][NP], poiEvery = .5f, poiT; static u32 poi[NPOI]; static u8 pot[NPOI];
 typedef struct { unsigned short x, y; u8 v, k, w, z; } Chg; /* w: health before */ static Chg chg[CHG]; static u16 opened[CHG]; /* pairs */
 static float bolt[NBOLT * 4], seg[NSEG * 5], head[MAXB * 3], ev[256 * 4], tr[64 * 2]; static int nev;
@@ -37,8 +37,40 @@ static void light(int b) { if (!lit[b]) { lit[b] = 1; if (nopen < CHG / 2) { ope
 static void brk(int p, int k) { was = g[p]; g[p] = 0; remain--; mined++; int b = ((p / S) >> 3) * S8 + ((p % S) >> 3); occ[b]--; dig[b]--; push(p, k); light(b); if (near_[b]) seeAt(p); }
 static void collect(int p, int k) { int x = p % S, y = p / S; for (int i = 0; i < nspec; i++) if (ss[i] != 2 && sx[i] == x && sy[i] == y) { ss[i] = 2; brk(p, 10 + st[i]); event(st[i], x, y, i); return; } brk(p, k); }
 API void take(int i) { if (i >= 0 && i < nspec && ss[i] != 2) collect(sy[i] * S + sx[i], 0); }
+static float ox, oy, orad, oreach, opull; static int hole, eaten[12]; static int pendAll;
+static void burstOut(void);
+/* sine */
+static float cs(float a) { a -= 6.2831853f * (float)(int)(a / 6.2831853f); if (a > 3.14159265f) a -= 6.2831853f; if (a < -3.14159265f) a += 6.2831853f; float s = a < 0 ? -1 : 1; a *= s; if (a > 1.5707963f) a = 3.14159265f - a; float q = a * a; return s * a * (1 - q / 6 * (1 - q / 20 * (1 - q / 42 * (1 - q / 72)))); }
+/* locks: a plate of pixels closes a chamber; a hit anywhere on it wears the whole plate down, at zero all of it breaks */
+#define NLOCK 256
+static short kx[NLOCK], ky[NLOCK], kw[NLOCK], kh[NLOCK]; static float khp[NLOCK], kmax[NLOCK]; static int nlock;
+static int lockAt(int p) { int x = p % S, y = p / S; for (int i = 0; i < nlock; i++) if (khp[i] > 0 && x >= kx[i] && y >= ky[i] && x < kx[i] + kw[i] && y < ky[i] + kh[i]) return i; return -1; }
+static void lockShow(int i, int k) { int v = 234 + (int)(19.99f * khp[i] / kmax[i]); if (v > 253) v = 253; for (int y = ky[i]; y < ky[i] + kh[i]; y++) for (int x = kx[i]; x < kx[i] + kw[i]; x++) { int p = y * S + x; if (g[p] != v) { was = v; g[p] = v; if (k >= 0) push(p, k); } } }
+API void addLock(int x, int y, int w, int h, float hp, float max) { if (nlock < NLOCK) { kx[nlock] = x; ky[nlock] = y; kw[nlock] = w; kh[nlock] = h; khp[nlock] = hp; kmax[nlock] = max; if (hp > 0) lockShow(nlock, -1); nlock++; } }
+static int lockHit(int p, int d, int k) { int i = lockAt(p); if (i < 0) return 0; hitsPix++; khp[i] -= d; if (khp[i] > 0) { lockShow(i, 255); was = g[p]; push(p, 128 + k); return 0; } khp[i] = 0; for (int y = ky[i]; y < ky[i] + kh[i]; y++) for (int x = kx[i]; x < kx[i] + kw[i]; x++) if (g[y * S + x]) brk(y * S + x, k); event(14, kx[i] + kw[i] * .5f, ky[i] + kh[i] * .5f, i); if (hole && i < 3 && khp[0] <= 0 && khp[1] <= 0 && khp[2] <= 0) burstOut(); return 1; }
+/* currents of world 4: a direction per square of 8 px, they turn the balls and leave their speed alone */
+static signed char *wind; static int windy; API signed char *windOn(void) { if (!wind) wind = get(2 * S8 * S8); windy = 1; return wind; } /* before any scratch() in use */
+#define TURN 1.5f
+/* portals of world 5: square openings, i leads to out[i] (-1: exit only). They sleep as pixels nobody can break until a ball touches them; then both ends open for good */
+#define NPORT 128
+static short qx[NPORT], qy[NPORT], qs[NPORT], qo[NPORT], qt[NPORT]; static int nport, jumps; static u8 *pg; API void portOn(void) { if (!pg) pg = get(S8 * S8); } /* before any scratch() in use */
+static int portAt(float x, float y) { int k = pg[((int)y >> 3) * S8 + ((int)x >> 3)]; if (!k) return 0; for (int i = 0; i < nport; i++) if (x >= qx[i] && y >= qy[i] && x < qx[i] + qs[i] && y < qy[i] + qs[i]) return i + 1; return 0; }
+static void portOpen(int i) { for (int y = qy[i]; y < qy[i] + qs[i]; y++) for (int x = qx[i]; x < qx[i] + qs[i]; x++) { int p = y * S + x; if (g[p] == 229) { was = 229; g[p] = 0; int b = (y >> 3) * S8 + (x >> 3); occ[b]--; push(p, 255); light(b); if (near_[b]) seeAt(p); } } }
+API void addPort(int x, int y, int s, int out, int from, int fresh) { if (nport >= NPORT) return; qx[nport] = x; qy[nport] = y; qs[nport] = s; qo[nport] = out; qt[nport] = from; nport++; for (int v = y >> 3; v <= (y + s - 1) >> 3; v++) for (int u = x >> 3; u <= (x + s - 1) >> 3; u++) pg[v * S8 + u] = 1; if (fresh) for (int v = y; v < y + s; v++) for (int u = x; u < x + s; u++) g[v * S + u] = 229; }
+static int wake(int p) { int x = p % S, y = p / S; for (int i = 0; i < nport; i++) if (x >= qx[i] && y >= qy[i] && x < qx[i] + qs[i] && y < qy[i] + qs[i]) { int o = qo[i] >= 0 ? qo[i] : -1; if (o < 0) return 0; portOpen(i); portOpen(o); event(15, qx[i] + qs[i] * .5f, qy[i] + qs[i] * .5f, i); event(15, qx[o] + qs[o] * .5f, qy[o] + qs[o] * .5f, o); return 1; } return 0; }
+/* the black hole of world 6: pulls, swallows what crosses its edge, and gives every ball back once its three anchors (locks 0 to 2) are broken */
+
+API void holeSet(float x, float y, float rad, float reach, float pull, int fresh) { ox = x; oy = y; orad = rad; oreach = reach; opull = pull; hole = 1; if (fresh) for (int v = y - rad - 2; v <= y + rad + 2; v++) for (int u = x - rad - 2; u <= x + rad + 2; u++) if ((u + .5f - x) * (u + .5f - x) + (v + .5f - y) * (v + .5f - y) < (rad + 1.5f) * (rad + 1.5f) && g[v * S + u] == 254) g[v * S + u] = 0; }
+/* what the world does to a flying ball in dt: a change of direction, never of speed. Used by the aim preview too */
+static void bend(float x, float y, float *vx_, float *vy_, float *ac_, int f, float dt) { float a = 0, b = 0;
+  if (windy) { const signed char *w = wind + 2 * (((int)y >> 3) * S8 + ((int)x >> 3)); a = w[0] * (TURN / 127) * dt; b = w[1] * (TURN / 127) * dt; }
+  if (hole) { float c = ox - x, d = oy - y, l = c * c + d * d; if (l < oreach * oreach) { float q = SQ(l) + 1e-3f, k = opull * (orad / q) * (1 - q / oreach) * dt; a += c / q * k; b += d / q * k; } }
+  if (a == 0 && b == 0) return; if (f & DIR) { *ac_ += AB(*vx_) > AB(*vy_) ? b : a; if (*ac_ > 1 || *ac_ < -1) { float s = *ac_ > 0 ? 1 : -1; if (AB(*vx_) > AB(*vy_)) { *vx_ = 0; *vy_ = s; } else { *vy_ = 0; *vx_ = s; } *ac_ = 0; } return; }
+  float p = *vx_ + a, q = *vy_ + b, l = SQ(p * p + q * q); if (l > 1e-4f) { *vx_ = p / l; *vy_ = q / l; } }
+API void holeEaten(int t, int n) { eaten[t] = n; }
+API int holeOf(int t) { return eaten[t]; }
 /* 1 if the pixel broke */
-static int damage(int p, int d, int k, int silver) { int v = g[p]; if (!v || v >= 234) return 0; if (v >= 230) { if (v >= 232 && !silver) return 0; collect(p, k); return 1; } int h = v > 100 ? v - 100 : v; hitsPix++; if (d >= h) { brk(p, k); return 1; } was = v; g[p] = v - d; push(p, 128 + k); return 0; }
+static int damage(int p, int d, int k, int silver) { int v = g[p]; if (!v || v >= 254) return 0; if (v == 229) { wake(p); return 0; } if (v >= 234) return lockHit(p, d, k); if (v >= 230) { if (v >= 232 && !silver) return 0; collect(p, k); return 1; } int h = v > 100 ? v - 100 : v; hitsPix++; if (d >= h) { brk(p, k); return 1; } was = v; g[p] = v - d; push(p, 128 + k); return 0; }
 static u8 pj[NPOI]; static float pw[NPOI]; /* jumps left, given away at the first tick; time to the next tick. Measured on the owner's recording: ticks 1 / rate apart, the first one 1 to 1.4 times that after the contact, a clock per pixel */
 static void poison(int p, int ticks, int jumps) { int v = g[p]; if (v < 1 || v > 100 || npoi >= NPOI) return; g[p] = v + 100; was = v; push(p, 255); poi[npoi] = p; pw[npoi] = poiEvery * (1 + .4f * rf()); pj[npoi] = jumps > 250 ? 250 : jumps; pot[npoi++] = ticks; }
 static const signed char OFF[8][2] = { {1,0},{-1,0},{0,1},{0,-1},{1,1},{-1,1},{1,-1},{-1,-1} };
@@ -52,7 +84,7 @@ static void poisonTick(float dt) { int n = npoi, m = 0, T = 1; for (int i = 0; i
   for (int i = n; i < npoi; i++) { poi[m] = poi[i]; pj[m] = pj[i]; pw[m] = pw[i]; pot[m++] = pot[i]; } npoi = m; }
 static void boltAdd(float a, float b, float c, float d) { if (nbolt < NBOLT) { float *q = bolt + 4 * nbolt++; q[0] = a; q[1] = b; q[2] = c; q[3] = d; } }
 /* lightning: the 8 directions in a random order, the first pixel within reach (in the owner's recordings it never misses when one is) */
-static void strike(int i, const float *p) { int a = rnd() & 7; for (int k = 0; k < 8; k++) { const signed char *o = OFF[(a + k * 3) & 7]; int x = bx[i], y = by[i]; for (int s = 0; s < p[LRANGE]; s++) { x += o[0]; y += o[1]; int q = y * S + x, v = g[q]; if (!v) continue; if (v >= 254 || v == 232 || v == 233) break; boltAdd(bx[i], by[i], x + .5f, y + .5f); damage(q, p[LDMG], 3, 0); return; } } }
+static void strike(int i, const float *p) { int a = rnd() & 7; for (int k = 0; k < 8; k++) { const signed char *o = OFF[(a + k * 3) & 7]; int x = bx[i], y = by[i]; for (int s = 0; s < p[LRANGE]; s++) { x += o[0]; y += o[1]; int q = y * S + x, v = g[q]; if (!v) continue; if (v >= 254 || v == 232 || v == 233 || v == 229) break; boltAdd(bx[i], by[i], x + .5f, y + .5f); damage(q, p[LDMG], 3, 0); return; } } }
 static void norm(int i) { float l = SQ(vx[i] * vx[i] + vy[i] * vy[i]); if (l < 1e-6f) { vx[i] = 1; vy[i] = 0; } else { vx[i] /= l; vy[i] /= l; } }
 /* only the directional ball flies straight along a row or a column */
 #define SKEW .009f /* half a degree, at launch only. Measured on the owner's recording: a speed ball shot 0.6 degrees off kept that exact angle over 14 bounces, so bounces are exact */
@@ -60,40 +92,48 @@ static void skew(int i) { if (AB(vx[i]) < SKEW) vx[i] = (vx[i] > 0 || (vx[i] == 
 #define HITS 3 /* a silver ball bounces off white pixels and disappears at the 3rd in a row; the first ordinary pixel stops it, unless it can go through some */
 /* a ball meets a full cell; returns 1 if it goes through */
 static int meet(int i, int t, int f, const float *p, int q) { int v = g[q]; if (v >= 254) { hitsWall++; if ((f & (SILV | GOLD)) && ++hy[i] >= HITS) fu[i] = 0; return 0; }
-  if (f & (SILV | GOLD)) { if (v == (f & SILV ? 232 : 233)) { damage(q, 200, t, 1); return 1; } if (v >= 232) return 0; if (fu[i] <= 1) { fu[i] = 0; return 0; } damage(q, 200, t, 1); fu[i] -= 1; hy[i] = 0; if ((f & SILV) && fu[i] <= 15) { hx[i] = 2 + (hx[i] - 2) * .6f; sl[i] = .5f; } return 1; } /* hx: speed, hy: hits in a row. The golden ball does with the golden pixel what the silver one does with silver pixels */
+  if (f & (SILV | GOLD)) { if (v == (f & SILV ? 232 : 233)) { damage(q, 200, t, 1); return 1; } if (v >= 232 || v == 229) { if (v == 229) wake(q); return 0; } if (fu[i] <= 1) { fu[i] = 0; return 0; } damage(q, 200, t, 1); fu[i] -= 1; hy[i] = 0; if ((f & SILV) && fu[i] <= 15) { hx[i] = 2 + (hx[i] - 2) * .6f; sl[i] = .5f; } return 1; } /* hx: speed, hy: hits in a row. The golden ball does with the golden pixel what the silver one does with silver pixels */
   if (v == 233) { goldHits++; return 0; } /* an ordinary ball bounces off the golden pixel and earns a golden ball */
-  int h = v >= 230 ? 1 : v > 100 ? v - 100 : v, b = damage(q, p[DMG], t, 0);
-  if (f & SMASH) { int n = p[SCOUNT], a = rnd() & 7, d = p[SDMG], hit[8], m = 0; for (int k = 0; k < 8 && m < n; k++) { const signed char *o = OFF[(a + k * 3) & 7]; int w = q + o[0] + o[1] * S; if (g[w] && g[w] < 232) hit[m++] = w; /* covered ones too, seen in the owner's recording */ } for (int k = 0; k < m; k++) damage(hit[k], d, t, 0); }
+  if (v == 229) { wake(q); return 0; } int h = v >= 234 ? 999 : v >= 230 ? 1 : v > 100 ? v - 100 : v, b = damage(q, p[DMG], t, 0);
+  if (f & SMASH) { int n = p[SCOUNT], a = rnd() & 7, d = p[SDMG], hit[8], m = 0; for (int k = 0; k < 8 && m < n; k++) { const signed char *o = OFF[(a + k * 3) & 7]; int w = q + o[0] + o[1] * S; if (g[w] && g[w] < 232 && g[w] != 229) hit[m++] = w; /* covered ones too, seen in the owner's recording */ } for (int k = 0; k < m; k++) damage(hit[k], d, t, 0); }
   if ((f & POISON) && !b) poison(q, p[PTICKS], p[PSPREAD]);
   if (b && (f & PIERCE) && h <= p[PRC]) return 1; return 0; }
 static void segAdd(float a, float b, float c, float d, int t) { if (nseg < NSEG) { float *q = seg + 5 * nseg++; q[0] = a; q[1] = b; q[2] = c; q[3] = d; q[4] = t; } }
-API int launch(int t, float x, float y, float dx, float dy) { if (nb >= MAXB || x < 1 || y < 1 || x >= S - 1 || y >= S - 1 || g[(int)y * S + (int)x]) return -1; int i = nb++, f = P[t][FLAGS]; float l = SQ(dx * dx + dy * dy); if (l < 1e-6f) { dx = 0; dy = -1; l = 1; } dx /= l; dy /= l; if (f & DIR) { if (AB(dx) > AB(dy)) { dx = dx > 0 ? 1 : -1; dy = 0; } else { dy = dy > 0 ? 1 : -1; dx = 0; } }
-  bx[i] = x; by[i] = y; vx[i] = hx[i] = dx; vy[i] = hy[i] = dy; bt[i] = t; tm[i] = rf(); fu[i] = P[t][FUEL]; ag[i] = cl[i] = sl[i] = 0; if (f & (SILV | GOLD)) { hx[i] = P[t][SPD]; hy[i] = 0; } if (!(f & (DIR | SILV | GOLD))) skew(i); if (f & GRAV) { fu[i] = P[t][SPD]; hx[i] = vx[i]; hy[i] = vy[i]; } return i; }
-static void drop(int i) { nb--; bx[i] = bx[nb]; by[i] = by[nb]; vx[i] = vx[nb]; vy[i] = vy[nb]; hx[i] = hx[nb]; hy[i] = hy[nb]; tm[i] = tm[nb]; fu[i] = fu[nb]; ag[i] = ag[nb]; cl[i] = cl[nb]; sl[i] = sl[nb]; bt[i] = bt[nb]; }
+API int launch(int t, float x, float y, float dx, float dy) { if (nb >= MAXB || x < 1 || y < 1 || x >= S - 1 || y >= S - 1 || g[(int)y * S + (int)x] || (hole && (ox - x) * (ox - x) + (oy - y) * (oy - y) < orad * orad)) return -1; int i = nb++, f = P[t][FLAGS]; float l = SQ(dx * dx + dy * dy); if (l < 1e-6f) { dx = 0; dy = -1; l = 1; } dx /= l; dy /= l; if (f & DIR) { if (AB(dx) > AB(dy)) { dx = dx > 0 ? 1 : -1; dy = 0; } else { dy = dy > 0 ? 1 : -1; dx = 0; } }
+  bx[i] = x; by[i] = y; vx[i] = hx[i] = dx; vy[i] = hy[i] = dy; bt[i] = t; tm[i] = rf(); fu[i] = P[t][FUEL]; ag[i] = cl[i] = sl[i] = ac[i] = 0; pin[i] = pg ? portAt(x, y) : 0; if (f & (SILV | GOLD)) { hx[i] = P[t][SPD]; hy[i] = 0; } if (!(f & (DIR | SILV | GOLD))) skew(i); if (f & GRAV) { fu[i] = P[t][SPD]; hx[i] = vx[i]; hy[i] = vy[i]; } return i; }
+static void drop(int i) { nb--; bx[i] = bx[nb]; by[i] = by[nb]; vx[i] = vx[nb]; vy[i] = vy[nb]; hx[i] = hx[nb]; hy[i] = hy[nb]; tm[i] = tm[nb]; fu[i] = fu[nb]; ag[i] = ag[nb]; cl[i] = cl[nb]; sl[i] = sl[nb]; bt[i] = bt[nb]; ac[i] = ac[nb]; pin[i] = pin[nb]; }
 /* one ball back, as in the original: in flight for 2 s at least, the one that has gone longest without a collision */
 API int recall(int t) { int b = -1; for (int i = 0; i < nb; i++) if (bt[i] == t && ag[i] >= 2 && (b < 0 || cl[i] > cl[b])) b = i; if (b < 0) return 0; event(6, bx[b], by[b], t); drop(b); return 1; }
 static int nearest(float x, float y, int type) { int b = -1; float bd = 1e18f; for (int i = 0; i < nspec; i++) if (st[i] == type && ss[i] != 2) { float a = sx[i] - x, c = sy[i] - y, d = a * a + c * c; if (d < bd) { bd = d; b = i; } } return b; }
-API void clearFrame(void) { nchg = nbolt = nseg = nopen = nev = over = 0; hitsWall = hitsPix = 0; }
+API void clearFrame(void) { nchg = nbolt = nseg = nopen = nev = over = jumps = 0; hitsWall = hitsPix = 0; }
 #define RB .15f
 static inline int cx_(float v, float d) { return (int)(v + (d > 0 ? RB : -RB)); }
 /* pull of the golden pixel on golden balls by distance, and of the nearest silver pixel on silver balls (21 px/s2 measured on the owner's recording, 40 at the pixel itself is an estimate: the wiki gives the curve, not the strength: the wiki only gives the curve) */
 static float pullOf(int f, float d) { if (f & SILV) { float k = 1 - d / 1000; return k > 0 ? 40 * k * k : 0; } static const float D[6] = { 0, 20, 100, 500, 1000, 3000 }, F[6] = { 20000, 10000, 5000, 2500, 1000, 100 }; for (int k = 0; k < 5; k++) if (d < D[k + 1]) return F[k] + (F[k + 1] - F[k]) * (d - D[k]) / (D[k + 1] - D[k]); return 0; }
+/* a ball enters a portal: same place, same direction at the other end */
+static inline void port(int i, int t, int tail, float *x, float *y, float *lx, float *ly) { if (!pg[((int)*y >> 3) * S8 + ((int)*x >> 3)]) { pin[i] = 0; return; } int k = portAt(*x, *y); if (k == pin[i]) return; int o = k ? qo[k - 1] : -1; if (o < 0) { pin[i] = k; return; } if (tail) segAdd(*lx, *ly, *x, *y, t); *x += qx[o] - qx[k - 1]; *y += qy[o] - qy[k - 1]; *lx = *x; *ly = *y; pin[i] = o + 1; jumps++; if (jumps < 40) event(18, *x, *y, t); }
+/* the hole closes: every ball it took comes back, the same angle between any two */
+static void burstOut(void) { pendAll = 1; }
+static void giveBack(void) { int n = 0, left[12], t = 0; for (int k = 0; k < 12; k++) n += left[k] = eaten[k]; hole = 0; pendAll = 0; float a0 = 6.2832f * rf(); for (int j = 0; j < n; j++) { for (int k = 0; k < 12 && !left[t]; k++) t = (t + 5) % 12; left[t]--; float a = a0 + 6.28318f * j / n, dx = cs(a + 1.5707963f), dy = cs(a); int i = launch(t, ox + dx * orad * .5f, oy + dy * orad * .5f, dx, dy); if (i >= 0 && !((int)P[t][FLAGS] & DIR)) { vx[i] = dx; vy[i] = dy; if (!((int)P[t][FLAGS] & (SILV | GOLD))) { hx[i] = dx; hy[i] = dy; } } t = (t + 5) % 12; } for (int k = 0; k < 12; k++) eaten[k] = 0; event(17, ox, oy, n); }
 API void update(float dt, int segs) { if (npoi) poisonTick(dt);
   for (int i = nb - 1; i >= 0; i--) { int t = bt[i], f = P[t][FLAGS]; const float *p = P[t]; float n = p[SPD] * dt; float x = bx[i], y = by[i], lx = x, ly = y; int left = segs, tail = p[SPD] > 6.3f; /* slow balls leave no trail */ ag[i] += dt; cl[i] += dt;
+    if (windy || hole) { if (hole) { float a = ox - x, b = oy - y; if (a * a + b * b < orad * orad) { eaten[t]++; event(16, x, y, t); drop(i); continue; } } if (!(f & (SILV | GOLD))) bend(x, y, vx + i, vy + i, ac + i, f, dt); }
     if (f & (SILV | GOLD)) { tm[i] += dt; if (fu[i] <= 0 || tm[i] > 120) { event(5, x, y, t); drop(i); continue; } int k = nearest(x, y, f & SILV ? 2 : 3); if (k >= 0) { float a = sx[k] + .5f - x, c = sy[k] + .5f - y, l = SQ(a * a + c * c) + 1e-3f, w = pullOf(f, l) * dt, v0 = hx[i], top_ = f & SILV ? 40 : 50; vx[i] = vx[i] * v0 + a / l * w; vy[i] = vy[i] * v0 + c / l * w; float v1 = SQ(vx[i] * vx[i] + vy[i] * vy[i]); norm(i); if (sl[i] > 0) { sl[i] -= dt; if (v1 > v0) v1 = v0; } hx[i] = v1 > top_ ? top_ : v1; } n = hx[i] * dt; }
     else { if (f & GRAV) { float v0 = fu[i], w = p[PULL] * dt; vx[i] = vx[i] * v0 + hx[i] * w; vy[i] = vy[i] * v0 + hy[i] * w; float v1 = SQ(vx[i] * vx[i] + vy[i] * vy[i]); norm(i); fu[i] = v1 > p[SPD] ? p[SPD] : v1; n = fu[i] * dt; } /* accelerates towards where it was shot, up to its speed; bounces lose nothing */ if (f & LIGHT) { tm[i] += p[LRATE] * dt; bx[i] = x; by[i] = y; while (tm[i] >= 1) { tm[i] -= 1; strike(i, p); } } }
     while (n > 1e-4f) { float ax = vx[i], ay = vy[i], m = 0; int b = ((int)y >> 3) * S8 + ((int)x >> 3);
       if (!occ[b]) { float X0 = ((int)x >> 3) * 8, Y0 = ((int)y >> 3) * 8, mx = ax > 1e-4f ? (X0 + 7.8f - x) / ax : ax < -1e-4f ? (X0 + .2f - x) / ax : 99, my = ay > 1e-4f ? (Y0 + 7.8f - y) / ay : ay < -1e-4f ? (Y0 + .2f - y) / ay : 99; m = mx < my ? mx : my; if (m > n) m = n; }
       int skip = m > .8f; float s = skip ? m : n < .8f ? n : .8f; n -= s;
-      if (skip) { x += ax * s; y += ay * s; continue; }
+      if (skip) { x += ax * s; y += ay * s; if (pg) port(i, t, tail, &x, &y, &lx, &ly); continue; }
       int bn = 0; float nx = x + ax * s; int q = (int)y * S + cx_(nx, ax); if (g[q] && !meet(i, t, f, p, q)) { if (vx[i] * ax > 0) vx[i] = -vx[i]; bn = 1; } else x = nx;
       float ny = y + ay * s; q = cx_(ny, ay) * S + (int)x; if (g[q] && !meet(i, t, f, p, q)) { if (vy[i] * ay > 0) vy[i] = -vy[i]; bn = 1; } else y = ny;
-      if (bn) cl[i] = 0; if (bn && left > 0) { left--; if (tail) segAdd(lx, ly, x, y, t); lx = x; ly = y; } if ((f & (SILV | GOLD)) && fu[i] <= 0) break; }
+      if (pg) port(i, t, tail, &x, &y, &lx, &ly); if (bn) cl[i] = 0; if (bn && left > 0) { left--; if (tail) segAdd(lx, ly, x, y, t); lx = x; ly = y; } if ((f & (SILV | GOLD)) && fu[i] <= 0) break; }
     bx[i] = x; by[i] = y; if (tail) segAdd(lx, ly, x, y, t); }
+  if (pendAll) giveBack();
   for (int i = 0; i < nb; i++) { head[3 * i] = bx[i]; head[3 * i + 1] = by[i]; head[3 * i + 2] = bt[i]; } }
 /* path preview: x, y pairs of the first bounces of a ball of type t */
 API int trace(int t, float x, float y, float dx, float dy, float len, int bounces) { int f = P[t][FLAGS], n = 0; float l = SQ(dx * dx + dy * dy) + 1e-6f; dx /= l; dy /= l; if (f & DIR) { if (AB(dx) > AB(dy)) { dx = dx > 0 ? 1 : -1; dy = 0; } else { dy = dy > 0 ? 1 : -1; dx = 0; } } tr[n++] = x; tr[n++] = y;
-  while (len > 0) { len -= .5f; int bn = 0; float nx = x + dx * .5f; if (g[(int)y * S + cx_(nx, dx)]) { dx = -dx; bn = 1; } else x = nx; float ny = y + dy * .5f; if (g[cx_(ny, dy) * S + (int)x]) { dy = -dy; bn = 1; } else y = ny; if (bn) { tr[n++] = x; tr[n++] = y; if (--bounces <= 0) return n / 2; } } tr[n++] = x; tr[n++] = y; return n / 2; }
+  float ac_ = 0, st_ = .5f / (P[t][SPD] > 1 ? P[t][SPD] : 1); int in_ = pg ? portAt(x, y) : 0, cnt_ = 0;
+  while (len > 0) { len -= .5f; int bn = 0; if (windy || hole) { bend(x, y, &dx, &dy, &ac_, f, st_); if (++cnt_ % 6 == 0 && n < 60) { tr[n++] = x; tr[n++] = y; } } if (pg) { int k = portAt(x, y); if (k != in_) { if (k && qo[k - 1] >= 0) { tr[n++] = x; tr[n++] = y; return n / 2; } in_ = k; } } float nx = x + dx * .5f; if (g[(int)y * S + cx_(nx, dx)]) { dx = -dx; bn = 1; } else x = nx; float ny = y + dy * .5f; if (g[cx_(ny, dy) * S + (int)x]) { dy = -dy; bn = 1; } else y = ny; if (bn) { tr[n++] = x; tr[n++] = y; if (--bounces <= 0) return n / 2; } } tr[n++] = x; tr[n++] = y; return n / 2; }
 /* nearest empty cell to a point, within r; -1 if none */
 API int openNear(float X, float Y, int r) { int x = X, y = Y, best = -1, bd = 1 << 30; if (x >= 0 && y >= 0 && x < S && y < S && !g[y * S + x]) return y * S + x; for (int v = y - r; v <= y + r; v++) for (int u = x - r; u <= x + r; u++) if (u > 0 && v > 0 && u < S && v < S && !g[v * S + u]) { int d = (u - x) * (u - x) + (v - y) * (v - y); if (d < bd) { bd = d; best = v * S + u; } } return bd <= r * r ? best : -1; }
 /* ---- terrain: two octaves of value noise bend the hardness, which grows with the distance from the start */
@@ -117,10 +157,10 @@ static int spot(float a, float b, int t) { for (int k = 0; k < 4000; k++) { floa
 API int place(int t, int n, float a, float b) { int k = 0; while (n-- > 0 && nspec < NSPEC) k += spot(a, b, t); return k; }
 API void addSpec(int x, int y, int t, int k) { sx[nspec] = x; sy[nspec] = y; st[nspec] = t; ss[nspec] = k; mark(nspec); nspec++; }
 /* counters from the grid, after generation or loading */
-API double recount(int fresh) { remain = 0; for (int i = 0; i < S8 * S8; i++) occ[i] = dig[i] = 0, lit[i] = 0; npoi = 0; nopen = 0; for (int y = 0; y < S; y++) { u8 *o = occ + (y >> 3) * S8, *d = dig + (y >> 3) * S8, *w = g + y * S; for (int x = 0; x < S; x++) { u8 v = w[x]; if (v) { if (v > 100 && v <= 200) v = w[x] -= 100; o[x >> 3]++; if (v < 234) { d[x >> 3]++; remain++; } } } }
+API double recount(int fresh) { remain = 0; for (int i = 0; i < S8 * S8; i++) occ[i] = dig[i] = 0, lit[i] = 0; npoi = 0; nopen = 0; for (int y = 0; y < S; y++) { u8 *o = occ + (y >> 3) * S8, *d = dig + (y >> 3) * S8, *w = g + y * S; for (int x = 0; x < S; x++) { u8 v = w[x]; if (v) { if (v > 100 && v <= 200) v = w[x] -= 100; o[x >> 3]++; if (v < 254 && v != 229) { d[x >> 3]++; remain++; } } } }
   for (int by_ = 0; by_ < S8; by_++) for (int b = 0; b < S8; b++) { int i = by_ * S8 + b; if (occ[i] < 64) lit[i] = 1; } for (int p = 0; p < S * S; p++) if (!g[p] && near_[((p / S) >> 3) * S8 + ((p % S) >> 3)]) seeAt(p); nev = 0; return remain; }
 /* positions of the last pixels, for the highlight: x, y pairs in out */
-API int lastOnes(u16 *out, int max) { int n = 0; for (int b = 0; b < S8 * S8 && n < max; b++) if (dig[b]) { int X = (b % S8) * 8, Y = (b / S8) * 8; for (int k = 0; k < 64 && n < max; k++) { int p = (Y + (k >> 3)) * S + X + (k & 7); if (g[p] && g[p] < 234) { out[2 * n] = X + (k & 7); out[2 * n + 1] = Y + (k >> 3); n++; } } } return n; }
+API int lastOnes(u16 *out, int max) { int n = 0; for (int b = 0; b < S8 * S8 && n < max; b++) if (dig[b]) { int X = (b % S8) * 8, Y = (b / S8) * 8; for (int k = 0; k < 64 && n < max; k++) { int p = (Y + (k >> 3)) * S + X + (k & 7); if (g[p] && g[p] < 254 && g[p] != 229) { out[2 * n] = X + (k & 7); out[2 * n + 1] = Y + (k >> 3); n++; } } } return n; }
 API int at(int x, int y) { return x < 0 || y < 0 || x >= S || y >= S ? 255 : g[y * S + x]; }
 API int exposed(int i) { int q = sy[i] * S + sx[i]; return !g[q - 1] || !g[q + 1] || !g[q - S] || !g[q + S]; }
 /* rows for the picture: health and visibility side by side. Visibility: 3 next to an opening, 2, then 1, then nothing */
@@ -135,7 +175,7 @@ API void wallHalf(u8 *o) { int H = S >> 1; for (int y = 0; y < H; y++) for (int 
 /* stress test map: a full disc with rings of dots as walls */
 API void testBits(u8 *o, int r) { u32 N = (u32)S * S; u8 *D = o + N / 8; float c = S / 2.f; for (int y = 0; y < S; y++) for (int x = 0; x < S; x++) { float a = x - c, b = y - c; u32 p = y * S + x; float d = a * a + b * b; int u = (x % 400) - 200, v = (y % 400) - 200, w = u * u + v * v; if (d > (float)r * r) { if (d < (r + 5.f) * (r + 5.f)) o[p >> 3] |= 1 << (p & 7); } else if (w > 900 && w < 1300 && (x ^ y) & 16) o[p >> 3] |= 1 << (p & 7); else if (w > 4900) D[p >> 3] |= 1 << (p & 7); } }
 API void setPoison(float s) { poiEvery = s; }
-API void setBall(int i, float x, float y, float a, float b, float c, float d, int t) { if (i >= MAXB) return; bx[i] = x; by[i] = y; vx[i] = a; vy[i] = b; hx[i] = c; hy[i] = d; bt[i] = t; tm[i] = rf(); fu[i] = P[t][(int)P[t][FLAGS] & GRAV ? SPD : FUEL]; if (i >= nb) nb = i + 1; }
+API void setBall(int i, float x, float y, float a, float b, float c, float d, int t) { if (i >= MAXB) return; bx[i] = x; by[i] = y; vx[i] = a; vy[i] = b; hx[i] = c; hy[i] = d; bt[i] = t; ac[i] = 0; pin[i] = pg ? portAt(x, y) : 0; tm[i] = rf(); fu[i] = P[t][(int)P[t][FLAGS] & GRAV ? SPD : FUEL]; if (i >= nb) nb = i + 1; }
 API int count(int t) { int n = 0; for (int i = 0; i < nb; i++) n += bt[i] == t; return n; }
-API double num(int k) { switch (k) { case 0: return remain; case 1: return mined; case 2: return nb; case 3: return nchg; case 4: return nopen; case 5: return nbolt; case 6: return nseg; case 7: return nev; case 8: return over; case 9: return npoi; case 10: return nspec; case 11: return hitsWall; case 12: return hitsPix; case 13: return S; case 14: return S8; case 15: return ST; case 16: return goldHits; } return 0; }
-API void *ptr(int k) { switch (k) { case 0: return g; case 1: return P; case 2: return chg; case 3: return opened; case 4: return bolt; case 5: return seg; case 6: return head; case 7: return ev; case 8: return sx; case 9: return sy; case 10: return st; case 11: return ss; case 12: return bx; case 13: return by; case 14: return vx; case 15: return vy; case 16: return hx; case 17: return hy; case 18: return bt; case 19: return lit; case 20: return tr; case 21: return dirty; } return 0; }
+API double num(int k) { switch (k) { case 0: return remain; case 1: return mined; case 2: return nb; case 3: return nchg; case 4: return nopen; case 5: return nbolt; case 6: return nseg; case 7: return nev; case 8: return over; case 9: return npoi; case 10: return nspec; case 11: return hitsWall; case 12: return hitsPix; case 13: return S; case 14: return S8; case 15: return ST; case 16: return goldHits; case 17: return nlock; case 18: return nport; case 19: return hole; case 20: return jumps; } return 0; }
+API void *ptr(int k) { switch (k) { case 0: return g; case 1: return P; case 2: return chg; case 3: return opened; case 4: return bolt; case 5: return seg; case 6: return head; case 7: return ev; case 8: return sx; case 9: return sy; case 10: return st; case 11: return ss; case 12: return bx; case 13: return by; case 14: return vx; case 15: return vy; case 16: return hx; case 17: return hy; case 18: return bt; case 19: return lit; case 20: return tr; case 21: return dirty; case 22: return khp; case 23: return kx; case 24: return ky; } return 0; }
