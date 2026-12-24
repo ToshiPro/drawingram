@@ -64,6 +64,10 @@ b,h1,h2{font-weight:400}.hide{display:none!important}.num{font-variant-numeric:t
 .st{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 14px}.st div{border:2px solid #16241D;padding:9px 12px;font-size:16px;color:var(--mut)}.st b{display:block;color:var(--ink);font-size:23px}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:#000A06;z-index:6}#load .in{text-align:center;width:240px}#load .ct{font:400 28px/1.2 "Pixel",monospace;margin-bottom:14px}#load .bar{height:6px;background:#1A2A22}#load .bar i{display:block;height:100%;width:0;background:#FF7102}
 #pre{font:600 13px/1.5 ui-monospace,monospace;white-space:pre-wrap;background:#000;padding:12px;-webkit-user-select:text;user-select:text}
+/* a phone on its side */
+@media (max-height:480px){#hint{bottom:calc(var(--sb) + 2px)}#toast{top:calc(var(--clear) + 34px)}#upF{position:absolute;left:0;right:0;bottom:0;background:none;padding-bottom:var(--sb)}#upPts{margin:0;font-size:16px}#upPts b{font-size:26px}
+.ov{padding:10px}.dlg{padding:14px 20px;width:min(560px,100%)}.dlg h2{font-size:26px;margin-bottom:6px}.dlg p{margin-bottom:8px}.dlg .btn{margin-top:8px;padding:8px 14px;min-height:44px}.tg{padding:7px 0}.st{grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}.st div{padding:6px 8px;font-size:14px}.st b{font-size:18px}.st:has(> :nth-child(2):last-child){grid-template-columns:1fr 1fr}
+#dlg.mrg .dlg{gap:5px;padding:0 20px}.mh,#dlg.au .mh{font-size:32px}.ms{font-size:18px}#dlg.au .mh br{display:none}.slots{grid-auto-flow:column;gap:18px;margin:6px 0;min-height:0}.gr{margin:4px 0}#dlg.got .px{margin-bottom:12px}#dlg.au .px{margin:0}.big.sq{--a:3px;width:93px;height:93px;margin:4px auto 14px}#dlg.got .btn{margin-top:6px}}
 </style></head><body>
 <canvas id="cv"></canvas>
 <div id="hud" class="hide">
