@@ -107,6 +107,9 @@ def bubbles(s, x, y, h, n, seed):
     for i in range(n): s.circ(x + r.uniform(-34, 34), y - h * i / n, r.choice((5, 8, 12, 16)), 3)
 def build(R):
     s = Sheet(R)
+    # around the start: two dotted waves and a few bubbles, met in the first minute
+    for i in range(-5, 6): s.px(i * 5, -12 + 3 * sin(i * 1.25)); s.px(i * 5 + 2, 13 + 3 * sin(i * 1.25 + 1.6))
+    for x, y, q in ((-17, -3, 1), (18, 2, 1), (-21, 3, 2), (22, -4, 2), (-9, -22, 2), (12, -25, 1), (-13, 24, 1), (8, 26, 2)): s.px(x, y, q, q)
     # surface
     with s.at(0, -1330, 1): pass
     ship(s, -60, -1410, .92)

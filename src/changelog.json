@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.26",
+  "notes": [
+   "Golden Pixel now uses the original's real numbers: ball speeds, damage, upgrade costs, prices and health of the pixels. The first ball is about three times slower.",
+   "The orange ball starts without piercing. Piercing damage is an upgrade of its own: 4 points per level, and level 1 goes through pixels of 1 health.",
+   "Purple and light blue pixels stay hidden until you are within 30 pixels.",
+   "Much closer view at the start, a short aiming line, and you pull back to shoot, like a slingshot (Pause can turn this around).",
+   "Only the directional ball can fly perfectly straight.",
+   "Pixels swell when hit, and shrink away when they break.",
+   "Silver points can now make every ball faster. Worlds started before this version start again."
+  ]
+ },
+ {
   "v": "0.25",
   "notes": [
    "Golden Pixel, rebuilt closer to 10 Million Pixels: a world opens on nine open pixels, you see three layers of pixels around what is open, and each value of health has its own colour.",

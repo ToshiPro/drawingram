@@ -87,6 +87,10 @@ def arcs(s, r, gaps, w=5, off=0): # an orbit in pieces: the openings are the way
     for g in gaps: s.circ(0, 0, r, w, a + g / 2, a + 2 * pi / n - g / 2) if 2 * pi / n > g else None; a += 2 * pi / n
 def build(R):
     s = Sheet(R); K = R / 2560
+    # around the start: the ticks of a clock and two dotted hands
+    for i in range(12):
+        for q in ((13, 14, 15) if i % 3 == 0 else (15,)): s.px(q * cos(i * pi / 6), q * sin(i * pi / 6))
+    for i in range(5): s.px(20 + 4 * i, -20 - 4 * i); s.px(-20 - 4 * i, -14 - 2 * i)
     # start: a sun with orbits
     for i in range(12): a = i * pi / 6; s.circ(0, 0, 76, 4, a + .13, a + pi / 6 - .13); s.star(118 * cos(a), 118 * sin(a), 20 if i % 3 == 0 else 11, 4, .3, 3, True, a)
     arcs(s, 300, [.5] * 5, 5, .3); arcs(s, 470, [.42] * 7, 5, .9); arcs(s, 690, [.4] * 8, 5, .2)

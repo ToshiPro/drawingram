@@ -56,4 +56,5 @@ class Sheet:
     def star(s, x, y, r, n=4, q=.28, w=None, solid=True, rot=-pi / 2):
         p = [(x + (r if i % 2 == 0 else r * q) * cos(rot + i * pi / n), y + (r if i % 2 == 0 else r * q) * sin(rot + i * pi / n)) for i in range(2 * n)]
         s.fill(p) if solid else s.line(p, w, True)
+    def px(s, x, y, w=1, h=1): s.c.new_path(); s.c.rectangle(round(x), round(y), w, h); s.c.fill() # whole pixels
     def bits(s): s.surf.flush(); a = np.frombuffer(s.surf.get_data(), np.uint8).reshape(s.S, s.surf.get_stride())[:, :s.S]; return (a > 110)
