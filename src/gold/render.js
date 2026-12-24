@@ -8,7 +8,7 @@ precision highp float; precision highp int; precision highp sampler2D;
 const F = {
 scene: H + `uniform sampler2D grid, wall, wtex; uniform float windy; uniform vec2 res, cam; uniform float zoom, S, t; uniform vec3 ramp[28], bgA, bgB; out vec4 o;
 vec3 cell(ivec2 ip, vec2 uv){ vec2 s = texelFetch(grid, ip, 0).rg; int v = int(s.r*255.+.5); float V = s.g > .9 ? 1. : s.g > .5 ? .62 : s.g > .2 ? .2 : 0.;
-  if (v == 0) return bgA; if (V == 0.) return bgB; if (v == 230) return vec3(1.,0.,1.); if (v == 231) return vec3(.31,.94,1.); if (v == 232) return mix(bgB, vec3(1.), .4+.6*V); if (v == 233) return mix(bgB, vec3(1.,.80,.16), .4+.6*V);
+  if (v == 0) return bgA; if (V == 0.) return bgB; if (v == 230) return vec3(1.,0.,1.); if (v == 231) return vec3(.773,.996,1.); if (v == 232) return mix(bgB, vec3(1.), .4+.6*V); if (v == 233) return mix(bgB, vec3(1.,.80,.16), .4+.6*V);
   if (v >= 254) return mix(bgB, vec3(1.), V > .9 ? 1. : V > .5 ? .80 : .38);
   if (v >= 234) { float k = float(v-234)/19.; vec3 c = ((ip.x+ip.y)&1) == 0 ? mix(vec3(1.,.25,.05), vec3(1.,.80,.33), k) : mix(vec3(.34,.03,.0), vec3(.50,.30,.06), k); return mix(bgB, c, max(V,.3)); } // a lock: chequered brass that turns red as it gives way
   bool po = v > 100; vec3 c = ramp[clamp((po ? v-100 : v)-1, 0, 27)]; return mix(bgB, c, V); }
