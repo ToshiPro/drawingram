@@ -485,7 +485,6 @@ function renderHome() {
     if (b.dataset.m === 'grids') for (const id of next(gIds, innerWidth < 700 ? 4 : 6)) { const P = puzzleById(id); paintMini(add(), P, 112); }
     b.onclick = () => ({ paint: showPaintings, fresco: showFrescoes, grids: showGrids, lab: showLab })[b.dataset.m](); });
   const all = Object.values(S.done), tt = all.reduce((a, v) => a + (v.t || 0), 0);
-  $('verBtn').textContent = 'Version ' + VER.v + ' · ' + VER.d + ' · What\'s new';
   $('stats').innerHTML = `<div><b>${all.length}</b>grids painted</div><div><b>${fmt(tt)}</b>painting time</div>`;
 }
 // a started grid on the home page opens a card first: details, continue, or erase its progress
@@ -1124,6 +1123,7 @@ function openSettings() {
   $('oRepaint').checked = !!S.opts.repaint; $('oMist').checked = !!S.opts.mist; $('oZoom').checked = !!S.opts.zoom;
   const inPlay = (!!G && !$('play').classList.contains('hide')) || playing(), dr = GM === 'draw', gm = game(); $('wipeSec').classList.toggle('hide', inPlay || !GM); $('setDraw').classList.toggle('hide', !dr); $('setTimes').classList.toggle('hide', !GM || !(dr || gm.times) || playing()); $('setApp').classList.toggle('hide', playing() || GM === 'ludo'); $('setBk').classList.toggle('hide', !!GM); $('setGame').innerHTML = ''; if (gm && gm.settings) gm.settings($('setGame')); // not while a grid is open: it would be saved again on leaving
   $('wipeAll').classList.remove('gone'); $('wipeTxt').textContent = tx('Slide to erase all ' + (gm ? gm.name : '') + ' progress of ' + curProf().name, 'Glisse pour effacer la progression Ludo ' + deFr(curProf().name)); slideTo(0);
+  $('verBtn').textContent = 'Version ' + VER.v + ' · ' + VER.d + ' · What\'s new'; // here, not on Drawingram's home: opened from the games page first, the button was empty
   trLudo('setOv'); open('setOv');
 }
 // solving times as text (id, seconds, logic depth, size, colours), to paste to whoever tunes the difficulty: saves never leave the device otherwise
