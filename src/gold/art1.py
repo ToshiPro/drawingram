@@ -137,6 +137,14 @@ def build(R):
     for a in ((-820, 1100, 420, 9, 1), (560, 1660, 120, 4, 2), (150, -260, 260, 6, 3), (-1420, 260, 300, 8, 4), (1180, 760, 200, 5, 5)): bubbles(s, *a)
     # further out, a compass rose with room between its points
     for i in range(8): u = i * pi / 4 + pi / 8; r0 = 172; L = 262 if i % 2 == 0 else 218; s.line([(r0 * cos(u - .05), r0 * sin(u - .05)), (L * cos(u), L * sin(u)), (r0 * cos(u + .05), r0 * sin(u + .05))], 3.4, True)
+    # small things along the rim: the golden pixel of a world not finished yet sits on one of them (goldEdge in engine.c)
+    for i, d in enumerate((-8, 5, 17, 31, 44, 57, 70, 97, 110, 123, 136, 149, 162, 174, 187)):
+        u = math.radians(d); x, y = (R - 46) * cos(u), (R - 46) * sin(u); k = i % 3
+        if k == 0: s.star(x, y, 25, 5, .42, rot=.3 * i) # starfish
+        elif k == 1: s.fill([(x - 24, y + 17), (x, y - 25), (x + 24, y + 17)]) # rock
+        else: # shell
+            s.fill([(x + 25 * cos(t), y + 6 + 25 * sin(t)) for t in np.linspace(-pi, 0, 20)] + [(x + 6, y + 17), (x - 6, y + 17)])
+    for d in (-140, -123, -106, -88, -71, -54, -38): u = math.radians(d); x, y = (R - 46) * cos(u), (R - 46) * sin(u); s.dot(x - 15, y + 5, 10); s.dot(x, y - 3, 15); s.dot(x + 16, y + 5, 9); s.fill([(x - 15, y + 4), (x + 16, y + 4), (x + 16, y + 14), (x - 15, y + 15)]) # clouds above the sea
     s.circ(0, 0, R + 1.5, 5); return s
 if __name__ == '__main__':
     import cv2, sys; s = build(1793); b = s.bits(); im = np.where(b, 235, 22).astype(np.uint8); cv2.imwrite('/tmp/g/a1.png', cv2.resize(im, (1500, 1500), interpolation=cv2.INTER_AREA))

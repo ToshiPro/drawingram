@@ -185,8 +185,13 @@ A page of its own (`gold.html` at the root, assets in `../gold/`), because of it
   - Replay of all his balls, upgrades and merges at the same second in our engine (random aim at the rim, no recall): 20 min 13,300 there, 14,900 here; 40 min 153,000 / 126,000; 60 min 820,000 / 794,000; 72 min 3.26 / 3.25 million; 80 min 9.88 / 9.68 million. This is the reference for any change of pace.
   - Ground: second layer read by progress, 220,000 readings. Mean health 5.6 5.3 6.8 6.9 7.5 6.9 at 20k 50k 100k 200k 350k 600k pixels mined, 9 to 10 from a million on: many regions add nothing up to about 560 px from the start, then hardly any (`zero` in `level`).
   - His silver points: merge I (orange + speed) at 48,000 pixels, silver ball 30 at 206,000, merge I (blue + speed) at 1.1 M, auto recall at 2.05 M, silver ball 100 at 2.3 M, merge II (+ lightning) at 2.55 M, golden pixel at 3.2 M, merge III (+ smash) at 4.5 M. The rest was spent after 9.98 M. Replayed with the orange ball alone merged, the game takes the same time.
-  - Owner's rules since then: ONE ball per world gains up to three abilities (`G.merge` = [ball, a, b, c]; costs 1, 2, 4; the third waits for the golden pixel); no income upgrade. The original's Auto Recall, Auto Recall Rifle, unlimited golden balls and golden ball gravity are not here.
+  - Owner's rules since then: ONE ball per world gains up to three abilities (`G.merge` = [ball, a, b, c]; costs 1, 2, 4); no income upgrade. The original's Auto Recall, Auto Recall Rifle, unlimited golden balls and golden ball gravity are not here.
   - "Pixels left" appears when the golden pixel is found: confirmed.
+- 0.42, owner's rules of 27 Dec 2026:
+  - Bottom right, two switches that know nothing of each other: cannon (`G.gun`, a held aim shoots balls in a row; needs its silver node) and recall (`G.rec`, a shot takes a ball in play instead of buying one, and never falls back to buying). No 15 s wait, no recall by a tap on the ball. Whole map and start: pinch, or F and Space.
+  - Golden pixel: while a world has never been finished (`M.w[n].clear`), in the 10 % of pixels furthest from the start and against a drawn shape, best on its tip (`goldEdge` in `engine.c`); afterwards anywhere. A new world needs a dozen shapes or more in that ring (outer 5 % of the radius), as `art1` and `art2` have along their rim. Merge III is therefore free of the golden pixel.
+  - Reset of the whole game (`resetAll`): `M.rs` = when. Sync drops every progress and map last touched before it, on all devices.
+  - World 2 is drawn with `Sheet(R, 7)`: keeps S at 5304, which running games depend on.
 - Next: endless mode after world 6 (offers beyond 50M need a test on the iPad). Open idea: a rotating ring with a few openings.
 - Test: `test/gold.js`.
 

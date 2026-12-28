@@ -170,6 +170,16 @@ static int spot(float a, float b, int t) { for (int k = 0; k < 4000; k++) { floa
     sx[nspec] = x; sy[nspec] = y; st[nspec] = t; ss[nspec] = 0; mark(nspec); nspec++; g[y * S + x] = 230 + t; return 1; } return 0; }
 /* n special pixels of type t between two distances (parts of the radius) */
 API int place(int t, int n, float a, float b) { int k = 0; while (n-- > 0 && nspec < NSPEC) k += spot(a, b, t); return k; }
+/* the golden pixel of a world not finished yet (owner, 27 Dec 2026): among the tenth of the pixels furthest from the start, on top of a drawn shape if there is one: its tip, else its top, else beside it. Returns 4, 3, 2, or 1 without any shape, 0 for none. goldFrom: where that tenth begins */
+static float goldR; static int solid(int x, int y) { float dx = x + .5f - S / 2.f, dy = y + .5f - S / 2.f; return g[y * S + x] == 255 && dx * dx + dy * dy < (R - 6.f) * (R - 6.f); } /* the rim of the map is no shape */
+API float goldFrom(void) { return goldR; }
+API int goldEdge(void) { static u32 h[8192]; for (int i = 0; i < 8192; i++) h[i] = 0; double all = 0, a = 0; float c = S / 2.f; for (int y = 0; y < S; y++) for (int x = 0; x < S; x++) { int v = g[y * S + x]; if (v > 0 && v < 240) { float dx = x + .5f - c, dy = y + .5f - c; h[(int)SQ(dx * dx + dy * dy)]++; all++; } }
+  int r0 = 8191; while (r0 > 0 && (a += h[r0]) < all * .1) r0--; goldR = ++r0; int n[4] = { 0, 0, 0, 0 }, px[4], py[4];
+  for (int y = 12; y < S - 12; y++) for (int x = 12; x < S - 12; x++) { int v = g[y * S + x]; if (v < 1 || v > 100) continue; float dx = x + .5f - c, dy = y + .5f - c, d = dx * dx + dy * dy; if (d < (float)r0 * r0 || d > (R - 10.f) * (R - 10.f)) continue; int L = 0;
+    if (solid(x, y + 1)) { int k = 0, top = 0, low = 0; for (int q = 1; q <= 8; q++) for (int u = -4; u <= 4; u++) k += solid(x + u, y + q); for (int u = -8; u <= 8; u++) { top += solid(x + u, y + 1); low += solid(x + u, y + 8); } L = k >= 14 && top <= 5 && low >= top + 4 ? 3 : k >= 34 ? 2 : k >= 14 ? 1 : 0; }
+    else if (solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1)) { int k = 0; for (int q = -4; q <= 4; q++) for (int u = -4; u <= 4; u++) k += solid(x + u, y + q); L = k >= 14; }
+    int near = 0; if (L) for (int i = 0; i < nspec && !near; i++) { int p = sx[i] - x, q = sy[i] - y; near = p * p + q * q < 30; } else if (!okAt(x, y, 1) || (rnd() & 63)) continue; if (near) continue; if (rnd() % ++n[L] == 0) { px[L] = x; py[L] = y; } }
+  int L = n[3] && (!n[2] || rf() < .6f) ? 3 : n[2] ? 2 : n[1] ? 1 : n[0] ? 0 : -1; if (L < 0 || nspec >= NSPEC) return 0; sx[nspec] = px[L]; sy[nspec] = py[L]; st[nspec] = 3; ss[nspec] = 0; mark(nspec); nspec++; g[py[L] * S + px[L]] = 233; return L + 1; }
 API void addSpec(int x, int y, int t, int k) { sx[nspec] = x; sy[nspec] = y; st[nspec] = t; ss[nspec] = k; mark(nspec); nspec++; }
 /* counters from the grid, after generation or loading */
 static int half(int i) { int n = 0; for (int y = qy[i]; y < qy[i] + qs[i]; y++) for (int x = qx[i]; x < qx[i] + qs[i]; x++) n += g[y * S + x] == 229; return n < qs[i] * qs[i]; }

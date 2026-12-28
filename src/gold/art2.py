@@ -86,7 +86,7 @@ def arcs(s, r, gaps, w=5, off=0): # an orbit in pieces: the openings are the way
     n = len(gaps); a = off
     for g in gaps: s.circ(0, 0, r, w, a + g / 2, a + 2 * pi / n - g / 2) if 2 * pi / n > g else None; a += 2 * pi / n
 def build(R):
-    s = Sheet(R); K = R / 2560
+    s = Sheet(R, 7); K = R / 2560
     # around the start: a clock face and small gears, met from the first seconds
     for i in range(12):
         a = i * pi / 6
@@ -118,4 +118,9 @@ def build(R):
     for _ in range(60):
         a, d = r.uniform(0, 6.28), math.sqrt(r.uniform(.12, .94)) * R; x, y = d * cos(a), d * sin(a); s.surf.flush(); m = np.frombuffer(s.surf.get_data(), np.uint8).reshape(s.S, s.surf.get_stride()); u, v = int(x + s.S / 2), int(y + s.S / 2)
         if m[v - 70:v + 70, u - 70:u + 70].size and not m[v - 70:v + 70, u - 70:u + 70].any(): s.star(x, y, r.choice((7, 9, 14)), 4, .3)
+    # small things along the rim: the golden pixel of a world not finished yet sits on one of them (goldEdge in engine.c)
+    for i in range(18):
+        u = math.radians(20 * i + 7 + 4 * sin(i * 2.4)); x, y = (R - 62) * cos(u), (R - 62) * sin(u)
+        if i % 3 == 0: s.fill([(x + 24 * cos(t), y + 24 * sin(t)) for t in np.linspace(.9, 5.4, 24)] + [(x + 9 + 19 * cos(t), y + 19 * sin(t)) for t in np.linspace(5.2, 1.1, 24)]) # crescent
+        else: s.star(x, y, 32 if i % 3 == 1 else 24, 4 if i % 3 == 1 else 5, .34 if i % 3 == 1 else .44)
     s.circ(0, 0, R + 1.5, 5); return s

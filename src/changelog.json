@@ -1,5 +1,16 @@
 [
  {
+  "v": "0.42",
+  "notes": [
+   "Golden Pixel: two switches at the bottom right. Cannon: hold to shoot balls in a row, or one per touch. Recall: shots use the balls already in play, or buy new ones. Each works with or without the other.",
+   "Golden Pixel: no more 15 seconds between two recalls, and a tap on a ball only selects it. Pinch to see the whole map or to come back to the start.",
+   "Golden Pixel: until you have finished a world, its golden pixel is among the 10 % of pixels furthest from the center, against a drawn shape, often on its tip. Once finished, it can be anywhere. New maps only.",
+   "Golden Pixel, worlds 1 and 2: small drawings along the rim, places for the golden pixel (new maps only).",
+   "Golden Pixel: Merge III no longer waits for the golden pixel, which now comes much later.",
+   "Golden Pixel: a button at the bottom of the worlds page resets the whole game: maps, bonuses and open worlds."
+  ]
+ },
+ {
   "v": "0.41",
   "notes": [
    "Golden Pixel, measured on your whole game of the original (1:22:14): every ball flies 25 % faster. Your game replayed here, ball for ball, now takes the same time.",
