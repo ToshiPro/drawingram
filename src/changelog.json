@@ -1,5 +1,14 @@
 [
  {
+  "v": "0.43",
+  "notes": [
+   "Golden Pixel: a second version, Bedrock. Choose it at the top of the worlds page. The original stays as it is, and each has its own maps, bonuses and worlds.",
+   "Bedrock: the rock gets harder all the way to the rim, up to 100 health instead of 16, with soft veins to follow. The pace stays that of the middle of the original: about 5 to 7 hours for world 1.",
+   "Bedrock: every ball has a job. Directional drills, poison eats a share of the health, smash is strongest in tunnels, lightning reaches behind white pixels, speed breaks soft pixels at once. Piercing goes through a set amount of health, then bounces.",
+   "Golden Pixel: all icons and tiles are drawn anew on one pixel grid, in the tree, the merge screen and the corner."
+  ]
+ },
+ {
   "v": "0.42",
   "notes": [
    "Golden Pixel: two switches at the bottom right. Cannon: hold to shoot balls in a row, or one per touch. Recall: shots use the balls already in play, or buy new ones. Each works with or without the other.",

@@ -1,6 +1,6 @@
 // ---- the maps on every device (see sync/sync.js for the small saves). One document per profile and world, map.<profile>.<world>: the meta record of the save, and for each square where it lies in a block { packs: { id: size }, t: [[id, from, length]] }. A send holds only the squares changed since the last one, in one new block
 SY.version = BUILD;
-const WK = w => 'map.' + PROF.id + '.' + w, tilesOf = w => Math.ceil(WORLDS[w - 1].S / 256) ** 2, rid = () => [...crypto.getRandomValues(new Uint8Array(16))].map(v => v.toString(16).padStart(2, '0')).join('');
+const WK = w => 'map.' + PROF.id + '.' + (GR.deep ? 'd' : '') + w, tilesOf = w => Math.ceil(WORLDS[w - 1].S / 256) ** 2, rid = () => [...crypto.getRandomValues(new Uint8Array(16))].map(v => v.toString(16).padStart(2, '0')).join('');
 let touchHid = 0, entering = 0, pulling = null, sentAt = 0, sentGap = 60000, hidAt = 0;
 for (const t of ['pointerdown', 'keydown']) addEventListener(t, () => { touch = Date.now(); }, true);
 const buf = (C, t) => { const u = SY.un64(t); return new C(u.buffer); }, metaOut = m => ({ v: m.v, t: m.t, G: m.G, spec: m.spec, f: SY.b64(new Uint8Array(m.balls.f.buffer, m.balls.f.byteOffset, m.balls.f.byteLength)), b: SY.b64(m.balls.t), c: m.balls.c ? SY.b64(new Uint8Array(m.balls.c.buffer, m.balls.c.byteOffset, m.balls.c.byteLength)) : null }), metaIn = x => ({ v: x.v, t: x.t, G: x.G, spec: x.spec, balls: { f: buf(Float32Array, x.f), t: SY.un64(x.b), c: x.c ? buf(Float32Array, x.c) : undefined } });
