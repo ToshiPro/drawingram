@@ -1,5 +1,11 @@
 [
  {
+  "v": "0.50",
+  "notes": [
+   "Bedrock: gold pixels are evenly lit now, without the bright band."
+  ]
+ },
+ {
   "v": "0.49",
   "notes": [
    "Bedrock: gold pixels are now warm satin gold, nearly smooth, without an edge. Nothing on them moves."
