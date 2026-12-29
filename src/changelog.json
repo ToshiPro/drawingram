@@ -1,5 +1,11 @@
 [
  {
+  "v": "0.46",
+  "notes": [
+   "Golden Pixel: the cannon and recall buttons only appear once you have unlocked them."
+  ]
+ },
+ {
   "v": "0.45",
   "notes": [
    "Bedrock: bronze pixels. Light bronze pixels hold bronze balls, none of them in the first 8 % of the map. A bronze ball flies to the nearest hidden bronze pixel, the only thing that breaks it, and each one gives a bronze point.",

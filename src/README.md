@@ -201,6 +201,7 @@ A page of its own (`gold.html` at the root, assets in `../gold/`), because of it
   - Enclosures: `CLOSE` = 2, 3, 4, 5, 6 points for 10, 17, 26, 37, 50 % of the disc, shape per world (`w.shape`), moved away from portals. `inside` counts what is left and finds the nearest pixel, `closeRing` refuses while there is one, writes the wall (255, two cells) and moves balls out of it. No shot starts inside. The wall is ordinary 255 in the grid: a save needs only `G.ringR`.
   - Merges: two balls, `G.merge` (three merges) and `G.merge2` (two), no type twice. 2, 4, 6 and 4, 6 points, 30 silver pixels: the owner could merge long before the balls to merge were there. Bot with recall: first merge 93 min, second 179, third 281; 26 % closed at 58 % mined.
   - `catchUp`: maps begun before 0.45 get all that in the ground that is left.
+- 0.46: no button is shown before its feature is unlocked (owner): cannon, recall, silver and bronze trees, special balls.
 - Icons: `icons.py` draws them on 21 x 21 pixels in tiles of 42 x 45 and writes `icons.js`. Same style as the original's (solid, one large sign, a small badge), our own drawings: never trace theirs.
 - Next: endless mode after world 6 (offers beyond 50M need a test on the iPad). Open idea: a rotating ring with a few openings.
 - Test: `test/gold.js`.
