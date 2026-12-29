@@ -72,6 +72,9 @@ def four():
         a = k * math.pi / 2; c, s = round(math.cos(a)), round(math.sin(a)); i.at(poly([(10.5 + 10.4 * c, 10.5 + 10.4 * s), (10.5 + 5 * c - 5.2 * s, 10.5 + 5 * s + 5.2 * c), (10.5 + 5 * c + 5.2 * s, 10.5 + 5 * s - 5.2 * c)]))
     return i
 def merge(): i = I(); i.at(disc(7, 10.5, 6.9)); i.at(disc(14, 10.5, 6.9)); i.cut(lambda x, y: hyp(x - 7, y - 10.5) < 6.9 and hyp(x - 14, y - 10.5) < 6.9 and not (hyp(x - 7, y - 10.5) < 5.2 and hyp(x - 14, y - 10.5) < 5.2)); return i
+def merge2(): i = merge(); i.p = {(x, y - 3) for x, y in i.p}; return badge(i, ['.####.', '##..##', '....##', '..###.', '.##...', '##....', '######'])
+def close(): # an enclosure: a ring closed around the middle
+    i = I(); i.at(lambda x, y: 8.2 < hyp(x - 10.5, y - 10.5) < 10.6); i.at(lambda x, y: 4.2 < hyp(x - 10.5, y - 10.5) < 6.2); i.at(disc(10.5, 10.5, 2)); return i
 def cannon(): i = I(); i.at(seg(2.4, 11.6, 15, 4.4, 7)); i.at(disc(4.8, 10.6, 4)); i.cut(disc(8, 15, 6)); i.at(disc(8, 15, 4.9)); i.cut(disc(8, 15, 2)); i.at(disc(18.8, 1.9, 2.1)); return i
 def stream():
     i = I()
@@ -85,7 +88,7 @@ def gold():
 def cross(): i = I(); i.at(seg(3, 3, 18, 18, 3.4)); i.at(seg(18, 3, 3, 18, 3.4)); return i
 def menu(): i = I(); return i.at(lambda x, y: 2 < x < 19 and (3 < y < 6 or 9 < y < 12 or 15 < y < 18))
 def back(): i = I(); i.at(poly([(0, 7), (8, -.5), (8, 14.5)])); i.at(lambda x, y: 7 < x < 14 and 5 < y < 9); i.at(lambda x, y: 5 < hyp(x - 13, y - 12) < 7.2 + .01 and x > 13); i.cut(lambda x, y: False); i.at(lambda x, y: 8 < x < 14 and 16.8 < y < 19.2); i.cut(lambda x, y: x > 13 and y < 4.8); return i
-ALL = dict(dmg=pick(), spd=speed(), on=newball(), recall=recall(), prc=pierce(), poison=drop(), ticks=badge(drop(.86, 8), PICK), rate=badge(drop(.86, 8), CLOCK), spread=spread(), light=bolt(), lrate=badge(bolt_s(), CLOCK), ldmg=badge(bolt_s(), PICK), count=count(), sdmg=burst(), drill=drill(), soft=soft(), grav=grav(), dir=four(), merge=merge(), hold=cannon(), stream=stream(), sil=star(), gol=gold(), x=cross(), menu=menu(), back=back())
+ALL = dict(dmg=pick(), spd=speed(), on=newball(), recall=recall(), prc=pierce(), poison=drop(), ticks=badge(drop(.86, 8), PICK), rate=badge(drop(.86, 8), CLOCK), spread=spread(), light=bolt(), lrate=badge(bolt_s(), CLOCK), ldmg=badge(bolt_s(), PICK), count=count(), sdmg=burst(), drill=drill(), soft=soft(), grav=grav(), dir=four(), merge=merge(), merge2=merge2(), close=close(), hold=cannon(), stream=stream(), sil=star(), gol=gold(), x=cross(), menu=menu(), back=back())
 def path(p): # one rectangle per run, runs of equal width below each other joined
     out = []; left = set(p)
     for y, x in sorted((y, x) for x, y in p):

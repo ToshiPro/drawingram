@@ -1,5 +1,16 @@
 [
  {
+  "v": "0.45",
+  "notes": [
+   "Bedrock: bronze pixels. Light bronze pixels hold bronze balls, none of them in the first 8 % of the map. A bronze ball flies to the nearest hidden bronze pixel, the only thing that breaks it, and each one gives a bronze point.",
+   "Bedrock: bronze points close off the middle of the map with a wall, in five steps up to half of it, once every pixel inside is gone. The bronze tree shows the nearest pixel left. Balls caught inside come back with recall.",
+   "Bedrock: far fewer silver balls. Two light blue pixels in five became light bronze ones, and there are 30 silver pixels to find instead of 15.",
+   "Bedrock: a second merged ball. The first takes up to four types, the second up to three, and no type is used twice. Merges cost more silver points and come later: 2, 4, 6 for the first ball and 4, 6 for the second.",
+   "Bedrock: the speed ball is fast again, up to 7,800 % like in the original.",
+   "Maps already started get the new pixels in the ground that is left."
+  ]
+ },
+ {
   "v": "0.44",
   "notes": [
    "Bedrock: balls keep the same speed all the time. They no longer speed up after a bounce.",
