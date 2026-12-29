@@ -1,5 +1,11 @@
 [
  {
+  "v": "0.51",
+  "notes": [
+   "Bedrock: the dark matter ball now shows when it is selected."
+  ]
+ },
+ {
   "v": "0.50",
   "notes": [
    "Bedrock: gold pixels are evenly lit now, without the bright band."
