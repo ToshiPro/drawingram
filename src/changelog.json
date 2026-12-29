@@ -1,5 +1,14 @@
 [
  {
+  "v": "0.47",
+  "notes": [
+   "Golden Pixel, both versions: balls bounce off corners like in the original. Closer to the corner, the ball turns further. Measured on 434 bounces of a recorded game.",
+   "Bedrock has new looks. Gold pixels give the upgrade points, rainbow pixels are for the merges, dark matter closes off the middle, and the last pixel is a diamond.",
+   "Bedrock: bank shots. Each bounce off a white pixel adds 25 % to the next hit, up to three times the damage. The ball glows brighter.",
+   "Bedrock: an enclosure is now a plain white wall, and the closed-off area is only a little darker."
+  ]
+ },
+ {
   "v": "0.46",
   "notes": [
    "Golden Pixel: the cannon and recall buttons only appear once you have unlocked them."
