@@ -1,5 +1,11 @@
 [
  {
+  "v": "0.49",
+  "notes": [
+   "Bedrock: gold pixels are now warm satin gold, nearly smooth, without an edge. Nothing on them moves."
+  ]
+ },
+ {
   "v": "0.48",
   "notes": [
    "Bedrock: gold pixels are brushed gold with a polished edge instead of sparkling facets. The light on them shifts when you move the map."
