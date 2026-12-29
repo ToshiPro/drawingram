@@ -1,5 +1,13 @@
 [
  {
+  "v": "0.44",
+  "notes": [
+   "Bedrock: balls keep the same speed all the time. They no longer speed up after a bounce.",
+   "Bedrock: speed upgrades give about twice as much, also those you already have. This makes up for the longer flights.",
+   "Bedrock: clearer text for the drilling of the directional ball."
+  ]
+ },
+ {
   "v": "0.43",
   "notes": [
    "Golden Pixel: a second version, Bedrock. Choose it at the top of the worlds page. The original stays as it is, and each has its own maps, bonuses and worlds.",
