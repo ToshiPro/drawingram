@@ -1,5 +1,11 @@
 [
  {
+  "v": "0.48",
+  "notes": [
+   "Bedrock: gold pixels are brushed gold with a polished edge instead of sparkling facets. The light on them shifts when you move the map."
+  ]
+ },
+ {
   "v": "0.47",
   "notes": [
    "Golden Pixel, both versions: balls bounce off corners like in the original. Closer to the corner, the ball turns further. Measured on 434 bounces of a recorded game.",
