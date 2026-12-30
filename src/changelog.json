@@ -1,5 +1,12 @@
 [
  {
+  "v": "0.52",
+  "notes": [
+   "Bedrock: while you aim a special ball, the preview shows that ball: rainbow, diamond or dark matter, no longer a white dot.",
+   "Bedrock: the stars of dark matter are scattered properly instead of lining up in rows, and the ball shows more of them."
+  ]
+ },
+ {
   "v": "0.51",
   "notes": [
    "Bedrock: the dark matter ball now shows when it is selected."
