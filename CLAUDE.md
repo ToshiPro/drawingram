@@ -71,7 +71,7 @@ Move what is settled into `docs/`, delete it here, and keep the whole file under
 
 ### State (30 Dec 2026)
 
-- Live: 0.58. Golden Pixel shows Bedrock only.
+- Live: 0.59. Golden Pixel shows Bedrock only.
 - The long tests moved to GitHub Actions; `gold.js` is split in parts.
 - The owner is playing 0.55 and later, and will report.
 
@@ -94,6 +94,7 @@ Move what is settled into `docs/`, delete it here, and keep the whole file under
 
 ### Decision log
 
+- 30 Dec 2026: no rules and no "How to play" on Golden Pixel's worlds page (0.59).
 - 30 Dec 2026: documentation split into `docs/`, this file added.
 - 30 Dec 2026: long tests go to GitHub Actions, after the release.
 - 30 Dec 2026: Golden Pixel is Bedrock, the original is hidden (0.57). Its saves may break.
