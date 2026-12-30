@@ -1,5 +1,12 @@
 [
  {
+  "v": "0.55",
+  "notes": [
+   "Bedrock: gravity balls no longer get stuck on white pixels. After five in a row the pull lets go and the ball bounces around like any other. The next real pixel it hits switches the pull back on, in that direction.",
+   "The same goes for balls merged with gravity: with directional it now works both ends of its lane."
+  ]
+ },
+ {
   "v": "0.54",
   "notes": [
    "Bedrock: a pixel that a poison ball kills at once now hands its poison to the hardest pixel around it. Before, a strong poison ball poisoned nothing."
