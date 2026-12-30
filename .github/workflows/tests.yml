@@ -1,0 +1,41 @@
+# The long tests. They run after a release (a push to master), side by side; nobody waits for them. A newer push cancels the older run
+name: Tests
+on:
+  push:
+    branches: [master, 'ci-**']
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+concurrency: { group: 'tests-${{ github.ref }}', cancel-in-progress: true }
+permissions: { contents: read }
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    container: mcr.microsoft.com/playwright:v1.63.0-noble
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: engine, run: engine hint }
+          - { name: sudoku, run: sudoku sudoku-multi sudoku-notes sudoku-seen sudoku-select }
+          - { name: other games, run: suite merge ludo }
+          - { name: pages, run: e2e layout }
+          - { name: gold play, run: 'gold:play' }
+          - { name: gold controller, run: 'gold:controller gold:controller2' }
+          - { name: gold worlds, run: 'gold:worlds' }
+          - { name: gold tree, run: 'gold:tree gold:recall' }
+          - { name: gold graphics, run: 'gold:graphics' }
+          - { name: gold touch, run: 'gold:touch' }
+          - { name: gold finds, run: 'gold:finds gold:aim' }
+          - { name: gold bedrock, run: 'gold:bedrock' }
+          - { name: gold reset, run: 'gold:reset' }
+          - { name: gold stress, run: 'gold:stress' }
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i --no-audit --no-fund playwright@1.63.0
+      - run: mkdir -p /tmp/shots && node src/test/run.js ${{ matrix.run }}
+        env: { PLAYWRIGHT: /tmp/pw/node_modules/playwright, SHOTS: /tmp/shots }
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: 'pictures ${{ matrix.name }}', path: /tmp/shots, if-no-files-found: ignore, retention-days: 7 }
