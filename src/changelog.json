@@ -1,5 +1,25 @@
 [
  {
+  "v": "0.53",
+  "notes": [
+   "Bedrock: a new upgrade of the directional ball frees stuck balls. A button beside the ball counts the ones that only bounce between two white pixels, and a tap takes them back to fly again for free.",
+   "Bedrock: merging the speed ability makes a ball three times faster, four times once the speed ball is fully upgraded. Before, it could add nothing at all.",
+   "The cannon keeps directional balls in the lane you aim at.",
+   "No text any more when a special pixel is found, and the card of an upgrade closes once it is bought. Tap it again to read it.",
+   "The screen darkens only while a special ball flies in view, and lights up again right after.",
+   "Golden Pixel, both versions: recall shows its ball shooting back to its button as a streak of light, as in the original.",
+   "Both versions: a special ball stops dead against its pixel, and both stay until the light covers them, as in the recordings of the original. One ball breaks one special pixel.",
+   "Special balls no longer wander forever: with no pixel of their kind left they pop after 6 seconds. Bedrock: a shot a little off reaches its pixel instead of circling it.",
+   "Bedrock: about half as many pixels that hold rainbow and dark matter balls. A running map loses the ones you have no use for; your balls and all special pixels stay.",
+   "Bedrock: three walls around the middle instead of five, further apart, at 10, 26 and 50 % of the map, for 3, 6 and 8 points. The next wall takes the previous one away.",
+   "Bedrock: between two walls, a new upgrade takes back every ball caught inside. They fly again for free, and their button counts them.",
+   "Bedrock: a wall that would shut off unmined ground for good is refused, and the view goes to the spot.",
+   "Tree buttons glow only when something new can be bought, until you have opened the tree. Dark matter glows only with the points and nothing left inside.",
+   "Bedrock: a new dark matter tree button with trailing stars. Special ball buttons stand still.",
+   "Many small repairs from a full review: saves, controller, small screens, merged balls in worlds 4 and 6, portals in world 5."
+  ]
+ },
+ {
   "v": "0.52",
   "notes": [
    "Bedrock: while you aim a special ball, the preview shows that ball: rainbow, diamond or dark matter, no longer a white dot.",

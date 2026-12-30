@@ -107,6 +107,7 @@ def frames():
     T = {(x, y) for x in range(n) for y in range(n) if tile(x, y)}; C = {(x, y) for x in range(n) for y in range(n) if hyp(x + .5 - 21, y + .5 - 21) < 21}
     edge = lambda A: {q for q in A if any((q[0] + a, q[1] + b) not in A for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))}; o = {}
     for k, A in (('tile', T), ('ring', C)): e = edge(A); o[k] = path(e); o[k + 'In'] = path(A - e); o[k + 'Lo'] = path({(x, y + d) for x, y in A for d in (1, 2, 3)} - A)
+    o['stuck'] = 'M1 3h3v16h-3zM18 3h3v16h-3zM9 7h4v1h-4zM8 8h6v1h-6zM7 9h8v4h-8zM8 13h6v1h-6zM9 14h4v1h-4z'
     A = {(x, y) for x in range(10) for y in range(10) if hyp(x - 4.5, y - 4.5) < 5}; o['soon'] = path((A - {(x, y) for x, y in A if hyp(x - 4.5, y - 4.5) < 3.9}) | {(4, 4), (5, 4), (4, 5), (5, 5)}); return o
 if __name__ == '__main__':
     F = frames(); open('icons.js', 'w').write('// written by icons.py\nconst PIX = ' + json.dumps({**{k: path(v.p) for k, v in ALL.items()}, **F}, separators=(',', ':')) + ';\n')
