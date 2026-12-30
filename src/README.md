@@ -51,6 +51,9 @@ All puzzle-screen sizes are in `--u` (1 u = 1 pt on a 1032-pt-wide iPad; `setUni
 ## Saves
 localStorage per profile: `drawingram.profiles`, `drawingram.save.<profileId>` (`done`, `cur` = in-progress board strings, `opts`).
 
+## Golden Pixel is Bedrock (owner, 30 Dec 2026)
+- Until he clearly says the opposite, Bedrock (`GR.deep`) is the game and the original is hidden (`BOTH` in gold/rules.js). Every request is about Bedrock. A change may break the original: leave that for the day it comes back, no work and no tests for it now.
+
 ## Tests and releases (owner, 30 Dec 2026)
 - He plays while the long tests run; he never waits for them. Order: change, build, `test/smoke.js` (half a minute: engine tests, every page opens, a world plays, saves and opens again), release, tell him it is live. Then the long tests in the background, and a new release if one fails.
 - Several changes in a row: smoke only between them, the long tests once at the end.

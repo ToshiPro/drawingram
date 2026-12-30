@@ -1,5 +1,11 @@
 [
  {
+  "v": "0.57",
+  "notes": [
+   "Golden Pixel is Bedrock from now on. The original version is hidden; its saves stay on your device."
+  ]
+ },
+ {
   "v": "0.56",
   "notes": [
    "Sync between devices is gone, and nothing of the games goes to a server any more. Each device keeps its own saves; those already on it stay as they are.",
