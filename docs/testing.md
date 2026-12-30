@@ -47,6 +47,7 @@ PLAYWRIGHT=<path of the playwright module> node src/test/run.js ludo gold:tree
 | `gold:<part>` | Golden Pixel in the browser. Parts: `play`, `controller`, `worlds`, `tree`, `recall`, `graphics`, `touch`, `controller2`, `finds`, `aim`, `bedrock`, `reset`, `stress`. Each stands alone. `PART=play,reset node src/test/gold.js` runs some of them, without `PART` all run |
 
 - On GitHub: 13 jobs side by side on free Linux runners, about 4 minutes in all (30 Dec 2026; `gold touch` is the longest). Their Chromium draws in software and no map wider than 8,192, so world 6 is skipped there and `stress` is not in the list: run `gold:worlds,stress` by hand when the size of maps or the drawing of the ground changes.
+- The run always ends green (`continue-on-error`): a red run sends the owner an email, and he does not want those. So never read the run's conclusion, read the jobs.
 - Reading a result from a session: `gh api "repos/ToshiPro/drawingram/actions/runs?branch=master"`, then `.../actions/runs/<id>/jobs`, then `.../actions/jobs/<id>/logs`. A failed job keeps its pictures for 7 days on GitHub, but a session cannot download them; the log says in which state the game stopped.
 - A test must not count on time passing at full speed: wait for a state or for frames, not for milliseconds.
 - `SHOTS=<folder>` saves pictures (`gold`, `layout`). Other tests write to `src/test/shots/`, which is not in git.
