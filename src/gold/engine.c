@@ -105,7 +105,7 @@ static int meetDeep(int i, int t, int f, const float *p, int q, int v) { int h =
   if (bk[i]) { d = d * (1 + .25f * bk[i]) + .5f; bk[i] = 0; }
   if (h <= p[SOFT] && d < h) d = h; int b = damage(q, d, t, 0);
   if (f & SMASH) { int n = p[SCOUNT], a = rnd() & 7, hit[8], m = 0, c = 0, z = (int)my * S + (int)mx; for (int k = 0; k < 8; k++) c += g[z + OFF[k][0] + OFF[k][1] * S] != 0; int e = p[SDMG] * (c > 3 ? 1 + .3f * (c - 3) : 1) + rf(); /* a half counts half of the time, not never */ for (int k = 0; k < 8 && m < n; k++) { const signed char *o = OFF[(a + k * 3) & 7]; int w = q + o[0] + o[1] * S; if (g[w] && g[w] < 232 && g[w] != 229) hit[m++] = w; } for (int k = 0; k < m; k++) damage(hit[k], e, t, 0); }
-  if ((f & POISON) && !b) poison(q, p[PTICKS], p[PSPREAD]);
+  if (f & POISON) { if (!b) poison(q, p[PTICKS], p[PSPREAD]); else if (v <= 200) { /* killed at once: the poison jumps to the hardest pixel around, or a strong ball would never poison anything (owner, 30 Dec 2026) */ int a = rnd() & 7, w = -1, e = 0; for (int k = 0; k < 8; k++) { const signed char *o = OFF[(a + k) & 7]; int u = q + o[0] + o[1] * S; if (g[u] > e && g[u] <= 100 && seen(u)) { e = g[u]; w = u; } } if (w >= 0) poison(w, p[PTICKS], p[PSPREAD] * .5f); } }
   if (b && (f & PIERCE) && bud[i] + h <= p[PRC]) { bud[i] += h; return 1; } bud[i] = 0; return 0; }
 /* a ball meets a full cell; returns 1 if it goes through */
 static int meet(int i, int t, int f, const float *p, int q) { int v = g[q]; if (v >= 254) { hitsWall++; bud[i] = 0; if (deep && bk[i] < 8) bk[i]++; if ((f & SEEKS) && ++hy[i] >= HITS) fu[i] = 0; return 0; }

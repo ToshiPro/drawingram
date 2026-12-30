@@ -1,5 +1,11 @@
 [
  {
+  "v": "0.54",
+  "notes": [
+   "Bedrock: a pixel that a poison ball kills at once now hands its poison to the hardest pixel around it. Before, a strong poison ball poisoned nothing."
+  ]
+ },
+ {
   "v": "0.53",
   "notes": [
    "Bedrock: a new upgrade of the directional ball frees stuck balls. A button beside the ball counts the ones that only bounce between two white pixels, and a tap takes them back to fly again for free.",
