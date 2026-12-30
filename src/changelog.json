@@ -1,5 +1,12 @@
 [
  {
+  "v": "0.58",
+  "notes": [
+   "Golden Pixel: a gravity ball that had let go of the white pixels stays free when you close the game and open it again.",
+   "The last leftovers of the old saves service are out of the code."
+  ]
+ },
+ {
   "v": "0.57",
   "notes": [
    "Golden Pixel is Bedrock from now on. The original version is hidden; its saves stay on your device."

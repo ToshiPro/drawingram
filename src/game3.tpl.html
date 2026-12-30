@@ -367,12 +367,7 @@ function normOpts() { S.sort = Object.assign({ done: {}, cur: {} }, S.sort); S.s
 let S = load(); normOpts();
 let saveT = 0; function save() { if (NOSAVE) return; clearTimeout(saveT); const k = skey(), data = JSON.stringify(S); saveT = setTimeout(() => { try { localStorage.setItem(k, data); } catch (e) {} }, 200); }
 function flush() { if (NOSAVE) return; clearTimeout(saveT); try { localStorage.setItem(skey(), JSON.stringify(S)); } catch (e) {} }
-let DB = null, UID = null; const syncT = {};
-const dbPath = () => 'data/users/' + UID + '/progress';
-function sync(id) { if (!DB) return; const k = PR.cur + '__' + id; clearTimeout(syncT[k]); syncT[k] = setTimeout(() => { try { DB.doc(dbPath() + '/' + k).set({ done: S.done[id] || null, cur: S.cur[id] || null, u: Date.now() }).catch(() => {}); } catch (e) {} }, 2500); }
-async function pull() { if (!DB) return; try { const snap = await DB.collection(dbPath()).get(); const pre = PR.cur + '__'; for (const d of snap.docs) { if (!d.id.startsWith(pre)) continue; const v = d.data(), pid = d.id.slice(pre.length); if (VOID.test(pid) && (v.u || 0) < REBUILT) continue; if (v.done) { const l = S.done[pid]; if (!l || v.done.t < l.t) S.done[pid] = v.done; } if (v.cur && !S.done[pid]) { const l = S.cur[pid]; if (!l || (v.cur.u || 0) > (l.u || 0)) S.cur[pid] = v.cur; } } save(); refresh(); } catch (e) {} }
-(async () => { try { if (typeof claude === 'undefined' || !claude.use) return; const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]); if (!db || !user) return; const id = await user.id(); if (!id) return; DB = db; UID = id; pull(); } catch (e) {} })();
-function switchProfile(id) { flush(); PR.cur = id; saveProfiles(); S = load(); normOpts(); applyFont(); pull(); }
+function switchProfile(id) { flush(); PR.cur = id; saveProfiles(); S = load(); normOpts(); applyFont(); }
 
 // ---------- helpers ----------
 function lum(h) { const n = parseInt(h.slice(1), 16), f = v => { v /= 255; return v <= .04 ? v / 12.9 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(n >> 16) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255); }
@@ -507,7 +502,7 @@ function openCont(P) {
 // a grid that was started or solved opens the card first (continue / play again / erase); an untouched one starts right away
 const pick = P => stOf(P.id) ? openCont(P) : start(P);
 $('cGo').onclick = () => { close('contOv'); if (contP) start(contP); };
-$('cErase').onclick = () => { const e = $('cErase'); if (!e.dataset.arm) { e.dataset.arm = '1'; e.textContent = 'Tap again to erase'; return; } if (contP) { delete S.cur[contP.id]; delete S.done[contP.id]; save(); sync(contP.id); } close('contOv'); refresh(); };
+$('cErase').onclick = () => { const e = $('cErase'); if (!e.dataset.arm) { e.dataset.arm = '1'; e.textContent = 'Tap again to erase'; return; } if (contP) { delete S.cur[contP.id]; delete S.done[contP.id]; save(); } close('contOv'); refresh(); };
 $('contOv').onclick = e => { if (e.target === $('contOv')) close('contOv'); };
 $('profBtn').onclick = () => { renderProfiles(); open('profOv'); };
 $('gearBtn').onclick = openSettings;
@@ -688,7 +683,7 @@ function showFresco(fi, hiTile, sweep) {
     const any = Array.from({ length: T }, (_, t) => 'f' + fi + '-' + t).some(id => S.done[id] || S.cur[id]);
     const p = Math.floor(Math.min((Math.min(innerWidth - 36, 900 * u) - 2 * (fb + fm)) / tx, (availH - 2 * (fb + fm) - 150 * u) / (ty * 1.5)));
     $('listBody').innerHTML = `<div class="fbig${sweep ? ' zoom' : ''}" style="--fb:${fb}px;--fm:${fm}px"><div class="pframe"><div class="pmat"><canvas id="frescoCv"></canvas></div></div></div>${any ? '<button class="ebtn" id="fErase">Erase this fresco</button>' : ''}`;
-    if (any) $('fErase').onclick = () => { const e = $('fErase'); if (!e.classList.contains('arm')) { e.classList.add('arm'); e.textContent = 'Tap again to erase all ' + T + ' sections'; return; } for (let t = 0; t < T; t++) { const id = 'f' + fi + '-' + t; if (S.done[id] || S.cur[id]) { delete S.done[id]; delete S.cur[id]; sync(id); } } save(); showFresco(fi, -1, false); };
+    if (any) $('fErase').onclick = () => { const e = $('fErase'); if (!e.classList.contains('arm')) { e.classList.add('arm'); e.textContent = 'Tap again to erase all ' + T + ' sections'; return; } for (let t = 0; t < T; t++) { const id = 'f' + fi + '-' + t; if (S.done[id] || S.cur[id]) { delete S.done[id]; delete S.cur[id]; } } save(); showFresco(fi, -1, false); };
     const cv = $('frescoCv'), d = Math.min(2, devicePixelRatio || 1), w = p * tx, h = p * 1.5 * ty; cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv.style.width = w + 'px'; cv.style.height = h + 'px'; const c = cv.getContext('2d');
     const t0 = performance.now(), STEP = 100, card = (c2, ti, grow) => { const i = ti % tx, j = Math.floor(ti / tx), s = (.8 + (grow || 0)) * p; return [i * p + (p - s) / 2, j * p * 1.5 + (p * 1.5 - s * 1.5) / 2, s, s * 1.5]; };
     const paint = now => {
@@ -742,7 +737,7 @@ function hypLv(i, v) { const st = G.hyp.steps; for (let l = st.length - 1; l >= 
 function hypFirst(h, lv) { let f = -1; for (const [i, q] of h.seq) if (h.base[i] < 0 && G.B[i] >= 0 && (!lv || hypLv(i, G.B[i]) === lv) && (f < 0 || q < h.seq.get(f))) f = i; return f; } // earliest tested cell of a guess that is still on the board
 function hypPush() { G.hyp.steps.push({ base: Int8Array.from(G.B), undoLen: G.undo.length, seq: new Map(), n: 0 }); }
 function boardStr() { const b = G.hyp ? G.hyp.steps[0].base : G.B; let s = ''; for (const v of b) s += v < 0 ? '.' : v; return s; }
-function persist() { if (NOSAVE) return; suitePersist(); if (!G || G.won) return; if (boardStr().replace(/\./g, '') === '' && !S.cur[G.P.id]) return; S.cur[G.P.id] = { b: boardStr(), t: G.t, rb: G.rbUsed, h: G.hints, u: Date.now() }; save(); sync(G.P.id); }
+function persist() { if (NOSAVE) return; suitePersist(); if (!G || G.won) return; if (boardStr().replace(/\./g, '') === '' && !S.cur[G.P.id]) return; S.cur[G.P.id] = { b: boardStr(), t: G.t, rb: G.rbUsed, h: G.hints, u: Date.now() }; save(); }
 function leave(focusNext) {
   persist(); const P = G && G.P, f = P && P.from; let nx = null;
   if (P) { nx = focusNext && !(f && f.t === 'paint') ? nextOf(f) : P; } // a finished painting: back on its own frame, to look at it before moving on (0.15.2)
@@ -1144,7 +1139,7 @@ $('wipeKnob').onpointerdown = e => { slX = e.clientX - slAt; try { $('wipeKnob')
 $('wipeKnob').onpointermove = e => { if (slX != null) slideTo(e.clientX - slX); };
 $('wipeKnob').onpointerup = () => { if (slX == null) return; slX = null; if (slAt >= slMax() - 3) eraseAll(); else slideTo(0); };
 $('wipeKnob').onpointercancel = () => { slX = null; slideTo(0); };
-function eraseAll() { if (GM !== 'draw') { game().wipe(); flush(); slideTo(0); $('wipeAll').classList.add('gone'); $('wipeTxt').textContent = tx('All ' + game().name + ' progress of ' + curProf().name + ' erased', 'Progression Ludo ' + deFr(curProf().name) + ' effacée'); refresh(); return; } const ids = new Set([...Object.keys(S.done), ...Object.keys(S.cur)]); S.done = {}; S.cur = {}; flush(); ids.forEach(sync); slideTo(0); $('wipeAll').classList.add('gone'); $('wipeTxt').textContent = 'All progress of ' + curProf().name + ' erased'; refresh(); }
+function eraseAll() { if (GM !== 'draw') { game().wipe(); flush(); slideTo(0); $('wipeAll').classList.add('gone'); $('wipeTxt').textContent = tx('All ' + game().name + ' progress of ' + curProf().name + ' erased', 'Progression Ludo ' + deFr(curProf().name) + ' effacée'); refresh(); return; } const ids = new Set([...Object.keys(S.done), ...Object.keys(S.cur)]); S.done = {}; S.cur = {}; flush(); slideTo(0); $('wipeAll').classList.add('gone'); $('wipeTxt').textContent = 'All progress of ' + curProf().name + ' erased'; refresh(); }
 $('setClose').onclick = () => close('setOv');
 $('oRepaint').onchange = e => { S.opts.repaint = e.target.checked; save(); };
 $('oMist').onchange = e => { S.opts.mist = e.target.checked; save(); draw(); };
@@ -1154,7 +1149,7 @@ let toastT = 0; function toast(m, ms) { const el = $('toast'); if (!m) { el.clas
 
 // ---------- win ----------
 function win(silent) {
-  G.won = true; G.wonAt = performance.now(); G.hypMark = null; G.hint = null; const id = G.P.id, prev = S.done[id], rec = !prev || G.t < prev.t ? { t: G.t, h: G.hints } : prev; S.done[id] = rec.h ? { t: rec.t, h: rec.h } : { t: rec.t }; delete S.cur[id]; save(); sync(id); draw();
+  G.won = true; G.wonAt = performance.now(); G.hypMark = null; G.hint = null; const id = G.P.id, prev = S.done[id], rec = !prev || G.t < prev.t ? { t: G.t, h: G.hints } : prev; S.done[id] = rec.h ? { t: rec.t, h: rec.h } : { t: rec.t }; delete S.cur[id]; save(); draw();
   const w = Math.min(240, innerWidth - 80), h = Math.min(w * G.P.H / G.P.W, VH() * .45);
   drawThumb($('winCv'), G.P.W, G.P.H, Array.from(G.sol).join(''), pal(), h, 'done');
   $('wTitle').textContent = G.P.from && G.P.from.t === 'paint' ? BOOKS[G.P.from.bk || 'p'][G.P.from.i].name : 'Painted!'; $('wTime').textContent = fmt(G.t); $('wDepth').textContent = G.P.r || '–'; $('wHints').textContent = G.hints; $('wHintBox').classList.toggle('hide', !G.hints);
