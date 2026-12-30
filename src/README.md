@@ -54,7 +54,7 @@ localStorage per profile: `drawingram.profiles`, `drawingram.save.<profileId>` (
 ## Tests and releases (owner, 30 Dec 2026)
 - He plays while the long tests run; he never waits for them. Order: change, build, `test/smoke.js` (half a minute: engine tests, every page opens, a world plays, saves and opens again), release, tell him it is live. Then the long tests in the background, and a new release if one fails.
 - Several changes in a row: smoke only between them, the long tests once at the end.
-- One exception, before the release: a change to what a save holds is tried on a save made by the version online (old build, then new one, same origin). A broken save cannot be repaired by the next release.
+- Saves of Golden Pixel need not survive a change he asked for (owner, 30 Dec 2026: he has started world 1 over 10 to 20 times). If keeping them costs work, don't: say "you'll need to reset" in the release message and the changelog. The other games and Aurore's saves keep theirs.
 - No CI on GitHub, only the Pages deployment. Everything runs on the machine that builds.
 - Long tests: `test/gold.js` (about 25 minutes, WebGL without a graphics card), `suite.js`, `sudoku*.js`, `merge.js`, `ludo.js`, `e2e.js`, `hint.js`, `layout.js`. Never two at once.
 
