@@ -71,9 +71,9 @@ Move what is settled into `docs/`, delete it here, and keep the whole file under
 
 ### State (30 Dec 2026)
 
-- Live: 0.57. Golden Pixel shows Bedrock only.
+- Live: 0.58. Golden Pixel shows Bedrock only.
 - The long tests moved to GitHub Actions; `gold.js` is split in parts.
-- The owner is playing 0.55 to 0.57 and will report.
+- The owner is playing 0.55 and later, and will report.
 
 ### Decided, not built
 
