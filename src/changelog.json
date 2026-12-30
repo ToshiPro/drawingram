@@ -1,5 +1,12 @@
 [
  {
+  "v": "0.56",
+  "notes": [
+   "Sync between devices is gone, and nothing of the games goes to a server any more. Each device keeps its own saves; those already on it stay as they are.",
+   "The backup in Settings still works."
+  ]
+ },
+ {
   "v": "0.55",
   "notes": [
    "Bedrock: gravity balls no longer get stuck on white pixels. After five in a row the pull lets go and the ball bounces around like any other. The next real pixel it hits switches the pull back on, in that direction.",
