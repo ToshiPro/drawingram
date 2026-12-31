@@ -20,7 +20,7 @@ jobs:
         include:
           - { name: engine, run: engine hint }
           - { name: sudoku, run: sudoku sudoku-multi sudoku-notes sudoku-seen sudoku-select }
-          - { name: other games, run: suite merge ludo }
+          - { name: other games, run: suite merge ludo mines }
           - { name: pages, run: e2e layout }
           - { name: gold play, run: 'gold:play' }
           - { name: gold controller, run: 'gold:controller gold:controller2' }

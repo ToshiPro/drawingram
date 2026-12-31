@@ -1,0 +1,24 @@
+<style>
+/* minesweeper */
+.l-min{display:inline-flex;align-items:baseline;font:900 clamp(30px,6vw,60px)/1 "Nunito",sans-serif;letter-spacing:-.5px}.l-min svg{height:.98em;width:.5em;margin:0 .02em -.04em .04em;overflow:visible}
+.hero .l-min{font-size:clamp(30px,6.2vw,56px)}
+#mines{overflow:hidden}
+#msSt{flex:1;min-height:0;position:relative;overflow:hidden}#msCv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#mines .gtt .mscn{display:flex;opacity:1;margin:0;color:inherit;align-items:center;gap:7px;font:600 27px/1 "Oswald",sans-serif;font-variant-numeric:tabular-nums}.mscn svg{width:26px;height:26px;flex:none}#mines .gtt .mscn+.mscn{margin-left:20px}#mines .gtt .mscn span{display:inline;font:inherit;margin:0;opacity:1;color:inherit}
+#mines .gtt{display:flex;align-items:center}
+#mines .gbar .ib{max-width:220px;font-size:15px}#mines .gbar .ib svg{width:30px;height:30px}
+#msSay{bottom:14px}
+.msc canvas{border-radius:10px}
+@media (max-width:620px){.gcard .l-min{font-size:27px}#mines .gtt .mscn{font-size:22px}.mscn svg{width:21px;height:21px}#mines .gtt .mscn+.mscn{margin-left:12px}#mines .gbar .ib{font-size:13px}}
+@media (min-width:1000px) and (max-height:1100px){.gcard:not(:last-child:nth-child(odd)) .l-min{font-size:min(44px,3.2vw)}}
+</style>
+<div id="mines" class="screen themed gplay hide">
+  <div class="gtop"><button class="ib" data-act="leave" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="gtt"><span class="mscn" aria-label="Mines left"><svg viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="12" cy="12" r="6.6"/><path d="M11 2h2v20h-2zM2 11h20v2H2zM4.200 5.600l1.400-1.400 14.200 14.200-1.400 1.400zM18.400 4.200l1.400 1.400L5.600 19.800l-1.400-1.400z"/></g></svg><span id="msL"></span></span><span class="mscn" aria-label="Time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"><circle cx="12" cy="13" r="8.200"/><path d="M12 8.600V13l3 2M9.500 2.200h5"/></svg><span id="msT"></span></span></div><button class="ib" data-act="theme" aria-label="Theme"></button><button class="ib" data-act="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button></div>
+  <div id="msSt"><canvas id="msCv"></canvas><div class="say hide" id="msSay"></div></div>
+  <div class="gbar">
+    <button class="ib" id="msDig"><svg viewBox="0 0 24 24"><path d="M14.500 9.500L4 20M9 4c4-1.500 8.500-.5 11 4-2.500-1-4.500-1.200-6.500-.5M16 5.500c2.500 2.500 4 6.500 2.500 10.500"/></svg>Open</button>
+    <button class="ib" id="msFlg"><svg viewBox="0 0 24 24"><path d="M6 21V4M6 5h11l-2.500 4L17 13H6"/></svg>Flag</button>
+    <button class="ib" id="msNew"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.400-5.700M20 3.500V8h-4.500"/></svg><span>New board</span></button>
+  </div>
+</div>
+<script>/*MINESCORE*/</script>

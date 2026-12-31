@@ -2,7 +2,7 @@
 
 Read this in full at the start of a session. Details are in `docs/`; read the document of the game you work on before you change it.
 
-A collection of games as an installed web app for iPad and iPhone: Drawingram (colour nonograms), Color Sort, Sudoku, Merge, Ludo, Golden Pixel. Served by GitHub Pages from the root of `master`: https://toshipro.github.io/drawingram/
+A collection of games as an installed web app for iPad and iPhone: Drawingram (colour nonograms), Color Sort, Sudoku, Minesweeper, Merge, Ludo, Golden Pixel. Served by GitHub Pages from the root of `master`: https://toshipro.github.io/drawingram/
 
 ## Layout
 
@@ -12,7 +12,7 @@ A collection of games as an installed web app for iPad and iPhone: Drawingram (c
 | root `index.html`, `gold.html`, `sw.js`, `version.json` | **generated** by `cd src && node build.js`, never edit |
 | `gold/` | Golden Pixel's engine (`engine.wasm`, made by `src/gold/make.sh`) and maps (`w1.bin` to `w6.bin`, made by `src/gold/pack.py`) |
 | `src/game3.tpl.html`, `src/core.js` | Drawingram, and the shell of `index.html` |
-| `src/suite.*`, `sort.js`, `sudoku.js`, `merge.*`, `ludo.*`, `goldcard.js` | shared parts, the other games, Golden Pixel's card |
+| `src/suite.*`, `sort.js`, `sudoku.js`, `mines.*`, `merge.*`, `ludo.*`, `goldcard.js` | shared parts, the other games, Golden Pixel's card |
 | `src/gold/` | Golden Pixel, a page of its own: `engine.c`, `rules.js`, `main.js`, `render.js`, `sim.js` (bot) |
 | `src/*.json` and the scripts beside them | levels |
 | `src/changelog.json` | versions, newest first; shown in the app |
@@ -69,9 +69,9 @@ He plays while the long tests run and never waits for them. Don't run them befor
 How to keep this section: update it at the end of every session, newest first, dates on everything.
 Move what is settled into `docs/`, delete it here, and keep the whole file under 150 lines.
 
-### State (30 Dec 2026)
+### State (31 Dec 2026)
 
-- Live: 0.59. Golden Pixel shows Bedrock only.
+- Live: 0.60, with the new Minesweeper. Golden Pixel shows Bedrock only.
 - The long tests moved to GitHub Actions; `gold.js` is split in parts.
 - The owner is playing 0.55 and later, and will report.
 
@@ -85,6 +85,7 @@ Move what is settled into `docs/`, delete it here, and keep the whole file under
   - the **orbit**: balls captured around a gravity ball for a moment, then let go. Proposed start 1 s in 6 from 15 px, upgrades to 2 s and 25 px;
   - the **magnet**: pulled by the nearest special pixel instead of gravity.
   - Both are measured, see "Ideas" in the Golden Pixel document. **Do not build them before he says so.**
+- Minesweeper: he said "a classic one first", so the giant map with regions may come later. Not before he asks.
 - Endless mode after world 6. Rock that heals ("maybe").
 
 ### Deliberately not repaired
@@ -94,6 +95,7 @@ Move what is settled into `docs/`, delete it here, and keep the whole file under
 
 ### Decision log
 
+- 31 Dec 2026: Minesweeper, classic, several sizes, never a guess (0.60). The tidy-up library game is refused: moving in 3D at that pace is bad on touch and on a controller.
 - 30 Dec 2026: no rules and no "How to play" on Golden Pixel's worlds page (0.59).
 - 30 Dec 2026: documentation split into `docs/`, this file added.
 - 30 Dec 2026: long tests go to GitHub Actions, after the release.

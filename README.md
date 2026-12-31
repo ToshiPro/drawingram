@@ -9,6 +9,7 @@ A small collection of games for iPad and iPhone, as one web app that also works 
 | Drawingram | colour nonograms: logic grids, paintings and large frescoes. The first game of the collection |
 | Color Sort | sort coloured units into tubes, with padlocks and tubes of different heights |
 | Sudoku | classic and 13 variants, from Easy to Expert |
+| Minesweeper | five sizes, up to 40 × 60. Every board can be solved without guessing |
 | Merge | merge items, fill orders, build a street. No energy, no timers, no payments |
 | Ludo | petits chevaux and international Ludo, in French. Shown for one profile only |
 | Golden Pixel | shoot balls through millions of pixels, with an engine in C (WebAssembly) and WebGL. Inspired by 10 Million Pixels, with maps and drawings of its own |

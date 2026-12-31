@@ -52,6 +52,18 @@ Play rules asked by the owner:
 - 0.20.2: a tap on a selected cell unselects it, also inside a group; with no cell selected a number key highlights that digit; with several cells the seen-cells highlight is the intersection; with several cells selected a digit is always written as a note (last type picked, centre at first), never big; mistakes are never shown (red digits are a setting, off).
 - 0.21: no Check, no Hint, no rule text or switches on the play screen (they are in the settings behind the gear), number keys as large as the room allows with only the digit on them, and only the colours in Color mode.
 
+## Minesweeper (`mines/`), since 0.60
+
+The classic game. He asked for several sizes and no luck at all: "always solvable".
+
+- `mines/engine.js`, global `MS`. The board is made at the first tap (at most some tens of ms, so no packs and no worker): the 3×3 around the tap is free of mines, so it always opens a patch.
+- `make` starts from a random board, solves it, and when the solver is stuck moves mines at the stuck edge, keeping what leaves fewer cells unsolved. The spread of the numbers stays that of a random board.
+- `solve` uses only certain conclusions: a number alone, two numbers compared, all arrangements of a stretch of the edge, the count of mines left. The last one is why the counter of mines must stay on screen.
+- `mines/check.js [n]` makes n boards per size and checks each conclusion of the solver on random boards too. Once it caught a wrong one in the "mines left" step, on large boards only: keep the random boards in the check.
+- `mines.js`: tap opens, long press (330 ms) flags, the Flag button swaps the two, a tap on a number with all its flags opens the rest. The board is turned on a wide screen (`MV.turned`); a cell's index never changes. Cells smaller than 28 px are not used at the start: the board is then larger than the screen, drag and pinch.
+- After a mine: the same board again (its best time does not count then, `re`), or a new one. No hints and no warning about a wrong flag.
+- Save: `S.mine = { cur: { size: { m, s, t, over, hit, first, re } }, st: { size: { won, lost, best } } }`.
+
 ## Merge (`merge/`)
 
 `engine.js` holds rules, families, recipes, buildings and prices; `sim.js` plays whole games with a bot.

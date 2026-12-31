@@ -43,7 +43,7 @@ PLAYWRIGHT=<path of the playwright module> node src/test/run.js ludo gold:tree
 | `e2e` | the nonograms |
 | `layout` | every page scrolls to its end, on five screen sizes, also when `innerHeight` lies |
 | `sudoku`, `sudoku-multi`, `sudoku-notes`, `sudoku-seen`, `sudoku-select` | Sudoku |
-| `merge`, `ludo` | Merge, Ludo |
+| `merge`, `ludo`, `mines` | Merge, Ludo, Minesweeper |
 | `gold:<part>` | Golden Pixel in the browser. Parts: `play`, `controller`, `worlds`, `tree`, `recall`, `graphics`, `touch`, `controller2`, `finds`, `aim`, `bedrock`, `reset`, `stress`. Each stands alone. `PART=play,reset node src/test/gold.js` runs some of them, without `PART` all run |
 
 - On GitHub: 13 jobs side by side on free Linux runners, about 4 minutes in all (30 Dec 2026; `gold touch` is the longest). Their Chromium draws in software and no map wider than 8,192, so world 6 is skipped there and `stress` is not in the list: run `gold:worlds,stress` by hand when the size of maps or the drawing of the ground changes.
@@ -62,5 +62,6 @@ PLAYWRIGHT=<path of the playwright module> node src/test/run.js ludo gold:tree
 | `node src/verify.js` | after a change of nonograms (the build runs it) |
 | `node src/tubes/check.js [N]` | Color Sort; `N` also tries N random positions per level |
 | `node src/sudoku/check.js` | Sudoku, with the search for a second solution (the build runs `--quick`) |
+| `node src/mines/check.js 60` | after any change of Minesweeper's solver or generator; `build.js` runs a short one |
 | `node src/merge/sim.js`, `node src/ludo/sim.js` | after any change of their rules or numbers |
 | `cd src/gold && DEEP=1 node sim.js <world> <seed>` | after any change of Golden Pixel's numbers, see [golden-pixel.md](golden-pixel.md) |

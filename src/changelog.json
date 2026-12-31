@@ -1,5 +1,12 @@
 [
  {
+  "v": "0.60",
+  "notes": [
+   "New game: Minesweeper. Five sizes, from 9 × 9 with 10 mines to 40 × 60 with 500. Your first tap always opens a patch, and every board can be solved by logic alone.",
+   "Tap opens, a long press puts a flag (or the other way round with the Flag button). Tap a number whose flags are all placed to open the rest around it. Pinch to zoom on the large boards."
+  ]
+ },
+ {
   "v": "0.59",
   "notes": [
    "Golden Pixel: the rules and \"How to play\" are gone from the worlds page."
