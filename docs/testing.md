@@ -55,6 +55,24 @@ PLAYWRIGHT=<path of the playwright module> node src/test/run.js ludo gold:tree
 - Serve over http, never `file://`: Chromium loses localStorage between reloads there.
 - The `gold` tests are for Bedrock. `window.GOLD_BOTH = 1` before the page starts brings the original back.
 
+## Writing a test
+
+The owner's three rules (2 Jan 2027) are in [CLAUDE.md](../CLAUDE.md), under "Hard rules". In practice:
+
+- **Bug fix: the new test fails first.** Write the test, run it against the version before the fix, see it fail for the reason you expect, then against the fix:
+
+  ```
+  git worktree add /tmp/old <commit before the fix>
+  ROOT=/tmp/old PLAYWRIGHT=<...> node src/test/run.js <test>
+  ```
+
+  `ROOT` is the folder that is served; the tests stay those of the working copy. Golden Pixel's engine has no page: `node src/test/engine.js /tmp/old/gold/engine.wasm`.
+- **New feature: break it on purpose.** There is no old code to fail on, so put the named fault into a copy of the sources, build, and see the check fail. A fault that gets through is a hole in the test, or a sabotage that changes nothing for the player: find out which.
+- **Name the fault** in a comment beside the check.
+- **Look at the screen**: text, a button that is there, what is drawn. `mines.js` reads the cells from the pixels of the board. The hooks (`__cg`) are for finding the place to tap or for setting up a situation, not for the answer.
+- **No silent skip**: `if (found) ok(...)` passes when nothing was found. Check that it was found, and fix the randomness (`mines.js` replaces `Math.random`).
+- A test that fails is right until shown otherwise. Change one only when the owner changed the behaviour, and say so in the commit. Waiting longer on a slow machine is fine, accepting another result is not.
+
 ## Other checks
 
 | Command | When |

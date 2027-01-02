@@ -41,6 +41,14 @@ He plays while the long tests run and never waits for them. Don't run them befor
 - No request to another server at run time (the smoke test checks it).
 - Other games' drawings, characters, logos and puzzles are never copied or traced.
 
+### Tests (the owner's rules, 2 Jan 2027, always)
+
+1. For a bug fix, run the new test against the old code. If it passes without the fix, it isn't testing anything.
+2. Every new test has to catch a real fault you can name, and test what someone can see or do, not how the page is built.
+3. Never skip, delete or loosen a test to get a pass.
+
+How to do it: "Writing a test" in [testing](docs/testing.md).
+
 ## The owner's standing decisions
 
 - **Golden Pixel is Bedrock** (`GR.deep`). The original is hidden (`BOTH` in `src/gold/rules.js`). All requests are about Bedrock until he clearly says otherwise. Breaking the original is not a concern now.
@@ -95,6 +103,7 @@ Move what is settled into `docs/`, delete it here, and keep the whole file under
 
 ### Decision log
 
+- 2 Jan 2027: three rules for tests, see "Hard rules".
 - 2 Jan 2027: Minesweeper's third button is the question mark, not New board (0.61).
 - 31 Dec 2026: Minesweeper, classic, several sizes, never a guess (0.60). The tidy-up library game is refused: moving in 3D at that pace is bad on touch and on a controller.
 - 30 Dec 2026: no rules and no "How to play" on Golden Pixel's worlds page (0.59).
