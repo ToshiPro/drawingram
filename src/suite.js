@@ -51,9 +51,9 @@ function suiteRefresh() { if (vis('hub')) renderHub(); else if (vis('ghome')) ga
 const playing = () => { const g = game(); return !!(g && g.screen && vis(g.screen)); };
 function suitePersist() { if (playing()) game().persist(); }
 function leaveGame() { const g = game(); g.persist(); g.leave(); }
-function pauseGame() { const g = game(); g.persist(); g.stop && g.stop(); $('pzCheck').classList.toggle('hide', !g.check); const r = $('gPause').querySelector('[data-pz=re]'); r.textContent = 'Restart'; r.dataset.arm = ''; r.classList.toggle('hide', !g.restart); open('gPause'); }
+function pauseGame() { const g = game(); g.persist(); g.stop && g.stop(); $('pzCheck').classList.toggle('hide', !g.check); const r = $('gPause').querySelector('[data-pz=re]'); r.textContent = 'Restart'; r.dataset.arm = ''; r.classList.toggle('hide', !g.restart); const w = $('gPause').querySelector('[data-pz=new]'); w.textContent = 'New board'; w.dataset.arm = ''; w.classList.toggle('hide', !g.fresh); open('gPause'); }
 $('gPause').onclick = e => { const g = game(), b = e.target.closest('[data-pz]'), k = b ? b.dataset.pz : e.target === $('gPause') ? 'go' : ''; if (!k) return;
-  if (k === 're' && !b.dataset.arm) { b.dataset.arm = 1; b.textContent = 'Tap again to restart'; return; } close('gPause'); if (k === 're') g.restart(); if (k === 'set') { openSettings(); return; } if (k === 'out') leaveGame(); if (k === 'check') g.check(); };
+  if (k === 're' && !b.dataset.arm) { b.dataset.arm = 1; b.textContent = 'Tap again to restart'; return; } if (k === 'new' && !b.dataset.arm) { b.dataset.arm = 1; b.textContent = 'Tap again for a new board'; return; } close('gPause'); if (k === 're') g.restart(); if (k === 'new') g.fresh(); if (k === 'set') { openSettings(); return; } if (k === 'out') leaveGame(); if (k === 'check') g.check(); };
 // started or solved level: same card as in Drawingram (continue / play again / erase)
 let gcard = null;
 function openGCard(c) { gcard = c; $('gcT').textContent = c.title; c.draw($('gcCv')); $('gcI').innerHTML = c.info; $('gcGo').textContent = c.cur ? 'Continue' : 'Play again'; const e = $('gcErase'); e.textContent = 'Erase progress'; e.dataset.arm = ''; open('gCard'); }

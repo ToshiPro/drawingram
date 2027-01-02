@@ -60,8 +60,8 @@ The classic game. He asked for several sizes and no luck at all: "always solvabl
 - `make` starts from a random board, solves it, and when the solver is stuck moves mines at the stuck edge, keeping what leaves fewer cells unsolved. The spread of the numbers stays that of a random board.
 - `solve` uses only certain conclusions: a number alone, two numbers compared, all arrangements of a stretch of the edge, the count of mines left. The last one is why the counter of mines must stay on screen.
 - `mines/check.js [n]` makes n boards per size and checks each conclusion of the solver on random boards too. Once it caught a wrong one in the "mines left" step, on large boards only: keep the random boards in the check.
-- `mines.js`: tap opens, long press (330 ms) flags, the Flag button swaps the two, a tap on a number with all its flags opens the rest. The board is turned on a wide screen (`MV.turned`); a cell's index never changes. Cells smaller than 28 px are not used at the start: the board is then larger than the screen, drag and pinch.
-- After a mine: the same board again (its best time does not count then, `re`), or a new one. No hints and no warning about a wrong flag.
+- `mines.js`: tap opens, long press (330 ms) flags, the Flag button swaps the two, the Unsure button puts a `?` (0.61, his request: "idk yet but probably a bomb"). A `?` stops a tap like a flag, is not counted as a mine, and opens with its surroundings; a long press makes it a flag. A tap on a number with all its flags opens the rest. The board is turned on a wide screen (`MV.turned`); a cell's index never changes. Cells smaller than 28 px are not used at the start: the board is then larger than the screen, drag and pinch.
+- After a mine: the same board again (its best time does not count then, `re`), or a new one. New board is offered only at the end and in the pause (`fresh`), not in the bottom bar. No hints and no warning about a wrong flag.
 - Save: `S.mine = { cur: { size: { m, s, t, over, hit, first, re } }, st: { size: { won, lost, best } } }`.
 
 ## Merge (`merge/`)

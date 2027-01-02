@@ -1,5 +1,12 @@
 [
  {
+  "v": "0.61",
+  "notes": [
+   "Minesweeper: the third button now puts a ? on a cell, for the ones you are not sure about. Like a flag, a ? can't be opened by accident, but it doesn't count as a mine.",
+   "New board comes when a board is finished, or from the pause."
+  ]
+ },
+ {
   "v": "0.60",
   "notes": [
    "New game: Minesweeper. Five sizes, from 9 × 9 with 10 mines to 40 × 60 with 500. Your first tap always opens a patch, and every board can be solved by logic alone.",

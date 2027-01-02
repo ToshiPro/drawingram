@@ -69,9 +69,9 @@ He plays while the long tests run and never waits for them. Don't run them befor
 How to keep this section: update it at the end of every session, newest first, dates on everything.
 Move what is settled into `docs/`, delete it here, and keep the whole file under 150 lines.
 
-### State (31 Dec 2026)
+### State (2 Jan 2027)
 
-- Live: 0.60, with the new Minesweeper. Golden Pixel shows Bedrock only.
+- Live: 0.61, Minesweeper with question marks. Golden Pixel shows Bedrock only.
 - The long tests moved to GitHub Actions; `gold.js` is split in parts.
 - The owner is playing 0.55 and later, and will report.
 
@@ -95,6 +95,7 @@ Move what is settled into `docs/`, delete it here, and keep the whole file under
 
 ### Decision log
 
+- 2 Jan 2027: Minesweeper's third button is the question mark, not New board (0.61).
 - 31 Dec 2026: Minesweeper, classic, several sizes, never a guess (0.60). The tidy-up library game is refused: moving in 3D at that pace is bad on touch and on a controller.
 - 30 Dec 2026: no rules and no "How to play" on Golden Pixel's worlds page (0.59).
 - 30 Dec 2026: documentation split into `docs/`, this file added.
